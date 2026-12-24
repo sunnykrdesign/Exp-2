@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Wizard tower island</title>
-<meta name="claude:search" content="An interactive low-poly 3D scene of a wizard's tower on a floating island, with a bent witch-hat roof, glowing windows, smoking chimney, brass telescope, pine trees, toadstools, a bubbling green cauldron and a blocky bearded dwarf with an axe who walks laps around the tower. Drag to orbit, scroll or pinch to zoom, follow the dwarf up close, and switch between dusk and night. Stylised diorama in three.js, like a small game model viewer.">
+<meta name="claude:search" content="An interactive low-poly 3D scene of a wizard's tower on a floating island, with a bent witch-hat roof, glowing windows, smoking chimney, brass telescope, pine trees, toadstools, a bubbling green cauldron and a blocky bearded dwarf with an axe who walks laps around the tower and can go inside to a small furnished room. Drag to orbit, scroll or pinch to zoom, follow the dwarf up close, and switch between dusk and night. Stylised diorama in three.js, like a small game model viewer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark}
@@ -19,7 +19,7 @@ nav{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;
 button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:none;color:#fff;font:inherit;white-space:nowrap;cursor:pointer}
 button:hover{background:#ffffff1c}
 button[aria-pressed=true]{background:#ffd566;color:#2d2547}
-@media(max-width:480px){button{padding:0 11px}}
+@media(max-width:560px){nav{display:grid;grid-template-columns:repeat(3,1fr);width:min(330px,94vw);bottom:12px}button{padding:0 8px}}
 :focus-visible{outline:3px solid #ffd566;outline-offset:2px}
 #msg{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#2d2547;font-size:17px;pointer-events:none}
 </style>
@@ -34,6 +34,7 @@ button[aria-pressed=true]{background:#ffd566;color:#2d2547}
   <button id="bSpin" aria-pressed="true">Spin</button>
   <button id="bWalk" aria-pressed="true">Walk</button>
   <button id="bDwarf" aria-pressed="false">Dwarf</button>
+  <button id="bHome" aria-pressed="false">Go inside</button>
   <button id="bReset">Reset</button>
 </nav>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -58,9 +59,10 @@ const at = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => new THREE.Matrix4().compo
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d)
 
 /* Joins rings of points (ordered by az, listed bottom to top) into a faceted skin. */
-function loft(rings, capA = true, capB = true) {
+function loft(rings, capA = true, capB = true, skip = -1) { // skip leaves out one column of faces
   const p = [], n = rings[0].length, tri = (...v) => v.forEach(q => p.push(q.x, q.y, q.z))
   for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < n; j++) {
+    if (j === skip) continue
     const a = rings[i][j], b = rings[i][(j + 1) % n], c = rings[i + 1][(j + 1) % n], d = rings[i + 1][j]
     if (a.distanceToSquared(b) > 1e-9) tri(a, b, c)
     if (c.distanceToSquared(d) > 1e-9) tri(a, c, d)
@@ -77,7 +79,7 @@ const ring = (r, y, n, az0 = 0) => Array.from({ length: n }, (_, j) => {
   const a = rad(az0) + j / n * Math.PI * 2; return V(Math.sin(a) * r, y, Math.cos(a) * r)
 })
 /* Solid of revolution: profile is [radius, y] from the bottom, round the outside, to the top. */
-const lathe = (prof, n, az0 = 0, a = true, b = true) => loft(prof.map(([r, y]) => ring(r, y, n, az0)), a, b)
+const lathe = (prof, n, az0 = 0, a = true, b = true, skip) => loft(prof.map(([r, y]) => ring(r, y, n, az0)), a, b, skip)
 const extrude = (shape, depth) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 5 })
 const poly = pts => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)))
 const block = (w, h, d, c = .035) => { w /= 2; h /= 2; return extrude(poly([[-w + c, -h], [w - c, -h], [w, -h + c], [w, h - c], [w - c, h], [-w + c, h], [-w, h - c], [-w, -h + c]]), d) }
@@ -96,6 +98,9 @@ function beam(a, b, w, d = w) {
 const inkMat = new THREE.LineBasicMaterial({ color: '#2b1a2e', transparent: true, opacity: .42 })
 const solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, flatShading: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
 const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
+// The tower has its own copies, sliced by a level plane that drops when the camera looks indoors
+const slice = new THREE.Plane(new THREE.Vector3(0, -1, 0), 50), sliced = m => Object.assign(m.clone(), { clippingPlanes: [slice], clipShadows: true })
+const towerMat = sliced(solidMat), towerInk = sliced(inkMat), towerGlow = sliced(glowMat)
 class Batch {
   pos = []; col = []; ink = []
   add(geo, color, m, { vary = .025, ink = true, crease = 24, quads = false } = {}) {
@@ -110,14 +115,14 @@ class Batch {
     if (ink) for (const v of new THREE.EdgesGeometry(g, crease).attributes.position.array) this.ink.push(v)
     return this
   }
-  build(mat = solidMat, name = '') {
+  build(mat = solidMat, name = '', ink = inkMat) {
     const attr = a => new THREE.Float32BufferAttribute(a, 3)
     const g = new THREE.BufferGeometry().setAttribute('position', attr(this.pos)).setAttribute('color', attr(this.col))
     g.computeVertexNormals()
     const mesh = new THREE.Mesh(g, mat)
     mesh.name = name
-    mesh.castShadow = mesh.receiveShadow = mat === solidMat
-    if (this.ink.length) mesh.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', attr(this.ink)), inkMat))
+    mesh.castShadow = mesh.receiveShadow = !mat.isMeshBasicMaterial
+    if (this.ink.length) mesh.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', attr(this.ink)), ink))
     return mesh
   }
 }
@@ -131,7 +136,7 @@ const C = {
 
 /* ---------- model ---------- */
 const world = new THREE.Group(); world.name = 'WizardTowerIsland'
-const S = new Batch(), G = new Batch(), H = new Batch() // solids, glowing parts, chimney
+const S = new Batch(), G = new Batch(), H = new Batch(), W = new Batch(), WG = new Batch() // solids, glowing parts, chimney, tower, tower windows
 
 { // Floating island
   const n = 15, wob = Array.from({ length: n }, () => rnd(-.16, .16))
@@ -157,8 +162,8 @@ function face(az, y, u = 0, p = prof, out = 0) { // frame lying on a wall face: 
 }
 const DOOR = { ri: .47, hj: .98 }, DOOR_H = (DOOR.ri + DOOR.hj) * .94 // clear height of the doorway, in world units
 const tower = new THREE.Matrix4().makeScale(1, .94, 1).setPosition(.12, 0, -.15)
-const put = (g, c, m, o) => S.add(g, c, tower.clone().multiply(m || new THREE.Matrix4()), o)
-const lit = (g, m, c = C.glow) => G.add(g, c, tower.clone().multiply(m), { vary: .02, ink: false })
+const put = (g, c, m, o) => W.add(g, c, tower.clone().multiply(m || new THREE.Matrix4()), o)
+const lit = (g, m, c = C.glow) => WG.add(g, c, tower.clone().multiply(m), { vary: .02, ink: false })
 
 function windowAt(m, w, h, bars = true) {
   const mm = (x, y, z) => m.clone().multiply(at(x, y, z)), t = .1
@@ -172,9 +177,16 @@ function windowAt(m, w, h, bars = true) {
   }
 }
 
+// Outline of a wall panel with an arched doorway cut up from its foot
+const doorWall = (w0, w1, h, dh) => { const a = arch(1, dh); return [[-w0, 0], a[0], ...a.slice(2).reverse(), a[1], [w0, 0], [w1, h], [-w1, h]] }
+const doorLeaf = new THREE.Group(); doorLeaf.name = 'Door'
+
 { // Stone shaft
-  put(lathe([[2.02, -.05], [1.98, .26], [1.8, .36]], 8, T0), C.plinth)
-  put(lathe(prof, 8, T0), C.stone, null, { vary: .012 })
+  // The ground floor leaves out the face with the door (face 0), and a wall with a doorway goes in its place
+  put(lathe([[2.02, -.05], [1.98, .26], [1.8, .36]], 8, T0, false, false, 0), C.plinth)
+  put(lathe(prof.slice(0, 2), 8, T0, false, false, 0), C.stone, null, { vary: .012 })
+  put(lathe(prof.slice(1), 8, T0, false, false), C.stone, null, { vary: .012 })
+  put(extrude(poly(doorWall(.696, .612, 1.861, 1.5)), .24), C.stone, face(35, 0, 0, prof, -.24), { vary: .012 })
   put(lathe([[1.6, 1.68], [1.78, 1.7], [1.74, 1.96], [1.5, 1.98]], 8, T0), C.timber)
   const bricks = [[305, 4.25, -.1], [305, 3.85, .22], [305, 2.3, -.12], [305, 1.4, -.25], [305, 1.12, .28], [305, .7, .2],
     [350, 4.2, -.28], [350, 2.95, .08], [350, 2.6, -.26], [350, 2.2, .36], [350, 1.3, -.36], [350, .8, -.45],
@@ -190,10 +202,14 @@ function windowAt(m, w, h, bars = true) {
 { // Doorway
   const base = at(Math.sin(rad(35)) * 1.6, 0, Math.cos(rad(35)) * 1.6, 0, rad(35)), m = (...a) => base.clone().multiply(at(...a))
   const { ri, hj } = DOOR, ro = .78, dep = .52
-  put(extrude(poly(arch(ri * 2 + .1, hj + ri + .05)), .16), C.timberDk, m(0, .05, 0))
-  for (const [x, h] of [[-.31, 1.24], [0, 1.4], [.31, 1.24]]) put(box(.27, h, .07), '#a16742', m(x, h / 2 + .05, .2))
-  put(new THREE.TorusGeometry(.095, .025, 5, 10), C.iron, m(.27, .72, .29))
-  put(box(.09, .09, .1), C.iron, m(.27, .83, .27))
+  { // The door itself, built around its hinge on the left so it can swing inwards
+    const L = new Batch(), l = (...a) => at(...a).premultiply(at(ri, 0, 0))
+    L.add(extrude(poly(arch(.92, 1.42)), .06), C.timberDk, l(0, .03, -.1))
+    for (const [x, h] of [[-.305, 1.2], [0, 1.38], [.305, 1.2]]) for (const z of [0, -.14]) L.add(box(.27, h, .07), '#a16742', l(x, h / 2 + .03, z))
+    for (const z of [.09, -.23]) { L.add(new THREE.TorusGeometry(.095, .025, 5, 10), C.iron, l(.27, .6, z)); L.add(box(.09, .09, .1), C.iron, l(.27, .71, z * .8)) }
+    doorLeaf.add(L.build(towerMat, 'DoorLeaf', towerInk))
+    doorLeaf.applyMatrix4(tower.clone().multiply(m(-ri, .12, .2)))
+  }
   for (const s of [-1, 1]) [.33, .33, .3].reduce((y, h, i) => {
     put(block(ro - ri + (i % 2 ? .03 : .08), h, dep + (i % 2 ? 0 : .05), .04), i % 2 ? '#8d8892' : C.brick, m(s * (ro + ri) / 2, y + h / 2, 0)); return y + h
   }, .02)
@@ -203,6 +219,7 @@ function windowAt(m, w, h, bars = true) {
   }
   put(box(1.15, .12, .62), C.path, m(0, .06, .38))
   put(block(.34, .5, .34), C.brick, m(-1.0, .24, .12))
+  for (const [x, w, d, z] of [[-.63, .3, .5, .27], [.63, .3, .5, .27], [-1, .3, .3, .28]]) S.add(box(w, .11, d), C.brick, tower.clone().multiply(m(x, .06, z)), { ink: false }) // solid footings, seen when the tower is sliced
 }
 
 { // Half-timbered top floor
@@ -260,7 +277,75 @@ function windowAt(m, w, h, bars = true) {
   seg([[.12, -.56], [.13, -.12]], C.gold); seg([[.16, -.16], [.17, .34]], C.timber)
   seg([[.19, -.18], [.19, -.08]], C.gold)
   seg([[.18, .3], [.22, .32], [.23, .56], [.18, .56], [.17, .48]], C.gold)
-  S.add(lathe([[.17, .47], [.17, .5]], 12), '#b9cfdc', tower.clone().multiply(tube), { ink: false })
+  W.add(lathe([[.17, .47], [.17, .5]], 12), '#b9cfdc', tower.clone().multiply(tube), { ink: false })
+}
+
+/* Ground-floor room. Its walls face inwards only, so whichever wall is nearest the camera vanishes, like a doll's house. */
+const FLOOR = .12 * .94, room = new THREE.Group(); room.name = 'Room'
+let flames
+{
+  const keep = seed, R = new Batch(), E = new Batch(), F = new Batch(), inner = [[1.55, .1], [1.42, 1.78]]
+  const add = (T, g, c, m, o) => T.add(g, c, tower.clone().multiply(m || new THREE.Matrix4()), o)
+  add(R, lathe([...inner].reverse(), 8, T0, false, false, 0), '#cdb795', null, { vary: .01 })
+  add(R, lathe([[1.5, .5], [1.525, .1]], 8, T0, false, false, 0), C.timberDk)
+  add(R, lathe([[1.43, 1.76], [1.44, 1.62]], 8, T0, false, false), C.timber)
+  add(R, loft([ring(1.6, 1.77, 8, T0)], true, false), C.timberDk)
+  add(R, new THREE.ShapeGeometry(poly(doorWall(.593, .545, 1.69, 1.42))), '#cdb795', face(35, .1, 0, inner).multiply(at(0, 0, 0, 0, Math.PI)), { vary: .01 })
+  // floorboards: strips of the octagon
+  const oct = ring(1.97, 0, 8, T0)
+  add(F, lathe([[1.96, .02], [1.96, .1]], 8, T0), C.timberDk, null, { ink: false })
+  for (let i = -8; i < 8; i++) {
+    let q = oct.map(v => [v.x, v.z])
+    for (const [lim, sg] of [[i * .26 + .006, 1], [i * .26 + .254, -1]]) q = q.flatMap((a, k) => { const b = q[(k + 1) % q.length], da = (a[0] - lim) * sg, db = (b[0] - lim) * sg, o = da >= 0 ? [a] : []; if (da * db < 0) { const f = da / (da - db); o.push([lim, a[1] + (b[1] - a[1]) * f]) } return o })
+    if (q.length > 2) add(F, loft([q.map(([x, z]) => V(x, .02, z)), q.map(([x, z]) => V(x, .117, z))]), i % 2 ? '#a06a42' : '#8f5c39')
+  }
+  add(F, lathe([[.62, .12], [.6, .135]], 12), '#6b4f8a'); add(F, lathe([[.5, .13], [.49, .142]], 12), '#b08a4a'); add(F, lathe([[.44, .14], [.43, .148]], 12), '#6b4f8a')
+
+  // Furniture stands against a wall: x runs along it, z points into the room
+  const wall = (az, d = 1.4) => { const b = at(Math.sin(rad(az)) * d, .12, Math.cos(rad(az)) * d, 0, rad(az + 180)); return (g, c, x, y, z, rx = 0, ry = 0, rz = 0, T = F, o) => add(T, g, c, b.clone().multiply(at(x, y, z, rx, ry, rz)), o) }
+  { // hearth, opposite the door
+    const w = wall(215)
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) w(block(.22, .25, .36), i % 2 ? C.brick : C.stone, s * .33, .13 + i * .25, 0)
+    w(box(.5, .75, .06), '#2a2024', 0, .38, .04); w(box(.96, .1, .46), C.timber, 0, .8, .2); w(box(.62, .8, .26), C.stone, 0, 1.24, .13)
+    w(box(.5, .05, .34), C.brick, 0, .03, .2)
+    for (const s of [-1, 1]) w(lathe([[.045, -.17], [.045, .17]], 6), C.timberDk, 0, .1, .2, 0, s * .5, Math.PI / 2)
+    w(lathe([[.05, 0], [.07, .1], [.03, .16]], 8), C.gold, -.3, .85, .24); w(lathe([[.06, 0], [.06, .12]], 8), C.red, .28, .85, .24)
+    flames = [[-.09, .2, .2], [.08, .24, .18], [0, .34, .22]].map(([x, h, z], i) => {
+      const m = new Batch().add(lathe([[.03, 0], [.075, .28], [.045, .62], [.004, 1]], 6), ['#ff8a2a', '#ffb03a', '#ffe27c'][i], null, { ink: false }).build(glowMat, 'Flame')
+      m.applyMatrix4(tower.clone().multiply(at(Math.sin(rad(215)) * 1.4, .12, Math.cos(rad(215)) * 1.4, 0, rad(35))).multiply(at(x, .12, z)).scale(V(1, h, 1))); m.userData.h = m.scale.y; return m })
+  }
+  { // bookshelf
+    const w = wall(170, 1.42)
+    for (const s of [-1, 1]) w(box(.06, 1.3, .24), C.timberDk, s * .4, .65, .12)
+    w(box(.8, 1.3, .03), C.timberDk, 0, .65, .02)
+    for (let k = 0; k < 4; k++) {
+      w(box(.78, .05, .24), C.timber, 0, .06 + k * .41, .12)
+      if (k < 3) for (let x = -.34; x < .32;) { const b = rnd(.045, .08), h = rnd(.2, .3); if (rnd() < .86) w(box(b - .008, h, .15), ['#a8443c', '#4d6f8c', '#5f8550', '#c0913f', '#6b4f8a'][Math.floor(rnd(0, 5))], x + b / 2, .09 + k * .41 + h / 2, .13); x += b }
+    }
+    for (const [x, c] of [[-.24, '#9cd263'], [0, '#c9569a'], [.22, '#58b4d8']]) { w(lathe([[.05, 0], [.07, .07], [.025, .13], [.03, .18]], 8), c, x, 1.32, .12, 0, 0, 0, E, { ink: false }); w(lathe([[.028, .17], [.028, .21]], 6), C.timberDk, x, 1.32, .12) }
+  }
+  { // bed, along its wall
+    const w = wall(302, 1.4)
+    w(box(1.12, .2, .5), C.timberDk, 0, .14, .27); w(box(1.06, .12, .46), C.cream, 0, .28, .27); w(box(.74, .1, .52), '#a8443c', -.16, .33, .27); w(box(.12, .11, .53), C.cream, .2, .335, .27)
+    w(block(.24, .34, .1), '#fff3e2', .4, .39, .27, -Math.PI / 2); w(box(.07, .62, .54), C.timber, .57, .31, .27); w(box(.07, .42, .54), C.timber, -.57, .21, .27)
+  }
+  { // table with a candle, book, mug
+    const w = wall(125, 1.38)
+    w(box(.78, .06, .44), C.timber, 0, .5, .26); for (const x of [-.32, .32]) for (const z of [.1, .42]) w(box(.07, .48, .07), C.timberDk, x, .24, z)
+    w(lathe([[.025, 0], [.025, .16]], 6), C.cream, -.27, .53, .2); w(lathe([[.012, 0], [.022, .03], [.002, .08]], 6), C.glow, -.27, .7, .2, 0, 0, 0, E, { ink: false }); w(lathe([[.07, 0], [.06, .02]], 8), C.gold, -.27, .53, .2)
+    for (const s of [-1, 1]) w(box(.14, .02, .19), '#f7ead2', s * .07, .55, .28, 0, 0, s * .12)
+    w(lathe([[.05, 0], [.055, .12]], 8), C.timberDk, .27, .53, .3)
+  }
+  { // ladder to the floor above, with a barrel beside it
+    const w = wall(258, 1.32)
+    for (const s of [-1, 1]) w(box(.05, 1.7, .05), C.timber, s * .15, .82, .1, -.12); for (let k = 0; k < 6; k++) w(box(.3, .04, .04), C.timberDk, 0, .18 + k * .26, .1 + (.82 - .18 - k * .26) * .12)
+  }
+  for (const [az, d, q] of [[82, 1.18, 1], [352, 1.2, .8]]) { const w = wall(az, d); w(lathe([[.15 * q, 0], [.2 * q, .2 * q], [.15 * q, .42 * q]], 10), C.timber, 0, 0, 0); for (const y of [.07, .33]) w(lathe([[.185 * q, y * q], [.185 * q, y * q + .04]], 10), C.iron, 0, 0, 0) }
+
+  R.ink = [] // no outlines, or those of the hidden walls would hang in the air
+  const walls = R.build(solidMat, 'RoomWalls'); walls.castShadow = false
+  room.add(walls, F.build(solidMat, 'Furniture'), E.build(glowMat, 'RoomGlow'), ...flames)
+  seed = keep
 }
 
 /* Garden */
@@ -409,42 +494,80 @@ const pathLen = path.getLength(), azOf = q => Math.atan2(q.x - HUB.x, q.z - HUB.
 const uAt = deg => { let best = 0, err = 9; for (let i = 0; i < 720; i++) { const d = azOf(path.getPointAt(i / 720)) - rad(deg), e = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); if (e < err) { err = e; best = i / 720 } } return best }
 // Places he pauses, how long for, and what he turns to face
 const stops = [{ u: uAt(12), hold: 3, face: () => rad(12) }, { u: uAt(54), hold: 3.5, face: q => Math.atan2(pot.x - q.x, pot.z - q.z) }]
-const walk = { on: true, u: stops[0].u, stop: stops[0], hold: 3.5, v: 0, gait: 0, phase: 0, face: rad(12), turn: 0 }
+// Indoors: he steps along the line through the door, then potters between these spots
+const DOOR_AZ = rad(35), uDoor = uAt(35), inHub = (az, d) => V(HUB.x + Math.sin(az) * d, 0, HUB.z + Math.cos(az) * d)
+const R_OUT = Math.hypot(path.getPointAt(uDoor).x - HUB.x, path.getPointAt(uDoor).z - HUB.z), R_IN = .3, R_DOOR = 1.8
+const spots = [[215, .42], [170, .45], [125, .4], [302, .36], [12, .1]].map(([a, d]) => ({ p: inHub(rad(a), d), face: rad(a) })) // the last is the rug, facing the camera
+const walk = { place: 'loop', home: false, r: R_OUT, p: V(0, 0, 0), spot: 0, open: 0, carry: 0, on: true, u: stops[0].u, stop: stops[0], hold: 3.5, v: 0, gait: 0, phase: 0, face: rad(12), turn: 0 }
 const near01 = (a, b, k, dt) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * (1 - Math.exp(-k * dt)) // ease an angle the short way
 const ground = q => stones.reduce((h, [x, z, r]) => Math.max(h, .07 * (1 - THREE.MathUtils.smoothstep(Math.hypot(q.x - x, q.z - z), r, r + .2))), 0)
 function stepDwarf(dt, t, turning) {
   const w = walk, damp = THREE.MathUtils.damp, was = w.u
-  if (w.on) w.hold -= dt
-  const going = w.on && w.hold <= 0
-  if (going) w.stop = null
-  w.v = damp(w.v, going ? .42 : 0, going ? 3 : 9, dt); if (w.v < .002) w.v = 0
-  w.u = (w.u + w.v * dt / pathLen) % 1
-  if (going) for (const s of stops) if ((w.u - s.u + 1) % 1 < .02 && (was - s.u + 1) % 1 > .9) { w.stop = s; w.hold = s.hold }
-  const q = path.getPointAt(w.u), d = path.getTangentAt(w.u)
-  w.face = near01(w.face, w.stop ? w.stop.face(q) : Math.atan2(d.x, d.z), going ? 6 : 4, dt)
+  let want = 0, dir = 1, head = w.face, q // want: speed he is after, head: where he should look
+  // The door opens while he is on his way through, and he waits for it
+  w.open = damp(w.open, w.place === 'door' ? 1 : 0, 5, dt); doorLeaf.rotation.y = DOOR_AZ + w.open * 1.6
+  if (w.on && w.hold > 0) w.hold -= dt
+  if (w.place === 'loop') {
+    let gap = 0
+    if (w.home) { // called in: take the shorter way round, a bit faster
+      gap = ((uDoor - w.u + 1.5) % 1 - .5) * pathLen; dir = Math.sign(gap) || 1; w.stop = null; w.hold = 0
+      want = Math.min(.85, Math.abs(gap) * 3 + .05)
+    } else if (w.hold <= 0) { want = .42; w.stop = null }
+    if (!w.on) want = 0
+    w.v = damp(w.v, want, want ? 4 : 9, dt); if (w.v < .002) w.v = 0
+    w.u = (w.u + dir * w.v * dt / pathLen + 1) % 1
+    if (w.home && w.on && Math.abs(gap) < .04) { w.u = uDoor; w.place = 'door'; w.r = R_OUT; w.v = 0 }
+    if (!w.home && want) for (const s of stops) if ((w.u - s.u + 1) % 1 < .02 && (was - s.u + 1) % 1 > .9) { w.stop = s; w.hold = s.hold }
+    q = path.getPointAt(w.u); const d = path.getTangentAt(w.u)
+    head = w.stop ? w.stop.face(q) : Math.atan2(d.x * dir, d.z * dir)
+  } else if (w.place === 'door') {
+    const inward = w.home; head = inward ? DOOR_AZ + Math.PI : DOOR_AZ
+    const facing = Math.cos(w.face - head) > .998 || w.v > .1 // square up first, so the axe clears the jamb
+    want = w.on && w.open > .93 && facing ? .5 : 0
+    w.v = damp(w.v, want, want ? 6 : 9, dt); w.r += (inward ? -1 : 1) * w.v * dt
+    if (inward && w.r <= R_IN) { w.place = 'room'; w.p.copy(inHub(DOOR_AZ, w.r)); w.spot = 0; w.hold = 0 }
+    if (!inward && w.r >= R_OUT) { w.place = 'loop'; w.u = uDoor; w.stop = null; w.hold = 0 }
+    q = inHub(DOOR_AZ, w.r)
+  } else {
+    const s = w.home ? spots[w.spot] : { p: inHub(DOOR_AZ, R_IN), face: DOOR_AZ }, d = s.p.clone().sub(w.p), gap = d.length()
+    if (!w.home) w.hold = 0
+    if (w.hold > 0) head = s.face
+    else if (gap > .03) { want = w.on ? Math.min(.38, gap * 3 + .05) : 0; head = Math.atan2(d.x, d.z) }
+    else if (!w.home) { w.place = 'door'; w.r = R_IN }
+    else if (w.on) { if (w.resting) { w.resting = false; w.spot = (w.spot + 1) % spots.length } else { w.resting = true; w.hold = 3.5; head = s.face } }
+    if (gap > .03 && want && Math.cos(w.face - head) < .5) want = 0 // turn before setting off
+    w.v = damp(w.v, want, want ? 6 : 10, dt); if (gap > .001) w.p.addScaledVector(d.normalize(), Math.min(gap, w.v * dt))
+    q = w.p
+  }
+  const going = want > 0
+  w.face = near01(w.face, head, going ? 6 : 4, dt)
   w.turn = turning && !going ? (w.turn + dt * .45) % (Math.PI * 2) : near01(w.turn, 0, 5, dt)
   w.gait = damp(w.gait, Math.min(1, w.v / .3), 8, dt); w.phase += w.v * dt / .36 * Math.PI * 2
   const g = w.gait, a = Math.sin(w.phase), lift = Math.abs(Math.cos(w.phase))
-  dwarf.position.set(q.x, ground(q) * .9, q.z); dwarf.rotation.y = w.face + w.turn
+  const hub = Math.hypot(q.x - HUB.x, q.z - HUB.z), indoors = w.place !== 'loop'
+  dwarf.position.set(q.x, Math.max(ground(q) * .9, indoors ? FLOOR * (1 - THREE.MathUtils.smoothstep(hub, 2.26, 2.5)) : 0), q.z)
+  dwarf.rotation.y = w.face + w.turn
   limbs.legR.rotation.x = -a * .55 * g; limbs.legL.rotation.x = a * .55 * g
   limbs.arm.rotation.x = -a * .5 * g
   body.position.y = (lift - 1) * .1 * g; body.rotation.set(.05 * g, a * .07 * g, a * .035 * g)
-  const lean = lerp(.3, .96, THREE.MathUtils.smoothstep(Math.hypot(q.x - pot.x, q.z - pot.z), 1.1, 1.7)) // held upright to squeeze past the cauldron
-  limbs.axe.rotation.set(-g * (lean + .03 * lift), -g * Math.PI / 2, 0) // on the move the axe rests on his shoulder; standing, he plants it
+  // held closer to upright past the cauldron and around the furniture
+  const lean = Math.min(lerp(.3, .96, THREE.MathUtils.smoothstep(Math.hypot(q.x - pot.x, q.z - pot.z), 1.1, 1.7)), indoors ? lerp(.3, .96, THREE.MathUtils.smoothstep(hub, .5, 1.2) * (1 - THREE.MathUtils.smoothstep(hub, 2.4, 2.7))) : 1)
+  w.carry = damp(w.carry, indoors ? 1 : Math.min(1, w.v / .3), 8, dt)
+  limbs.axe.rotation.set(-w.carry * (lean + .03 * lift * g), -w.carry * Math.PI / 2, 0) // on the move the axe rests on his shoulder; standing, he plants it
   body.scale.y = 1 + Math.sin(t * 1.7) * .006 * (1 - g)
   dwarfHead.rotation.y = .16 * Math.sin(t * .5) * THREE.MathUtils.smoothstep(Math.sin(t * .23), -.2, .5) * (1 - g * .5) - body.rotation.y
 }
 
 const glow = G.build(glowMat, 'Glow')
-const chimney = H.build(solidMat, 'Chimney'); chimney.receiveShadow = false
-world.add(S.build(solidMat, 'Model'), glow, chimney, ...trees)
+const chimney = H.build(towerMat, 'Chimney', towerInk); chimney.receiveShadow = false
+world.add(S.build(solidMat, 'Island'), W.build(towerMat, 'Tower', towerInk), WG.build(towerGlow, 'TowerWindows'), doorLeaf, room, glow, chimney, ...trees)
 
 /* Moving parts */
 const lump = (r, color) => { const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position, seen = {}
   for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(3)).join(), s = seen[k] ??= rnd(.9, 1.08); p.setXYZ(i, p.getX(i) * s, p.getY(i) * s, p.getZ(i) * s) }
   return new Batch().add(g, color, null, { ink: false }) }
 /* Smoke: one soft column whose swellings travel upward, and two puffs that break off its top. */
-const smokeMat = new THREE.MeshStandardMaterial({ color: '#d3d1d6', roughness: 1 })
+const smokeMat = sliced(new THREE.MeshStandardMaterial({ color: '#d3d1d6', roughness: 1 }))
 const N = 9, ROWS = 20, colGeo = new THREE.BufferGeometry(), colIdx = []
 for (let i = 0; i < ROWS - 1; i++) for (let j = 0; j < N; j++) {
   const a = i * N + j, b = i * N + (j + 1) % N; colIdx.push(a, b, b + N, a, b + N, a + N)
@@ -481,13 +604,14 @@ function pose(t) {
     const k = (t * .45 + i * .37) % 1, { a, r } = m.userData
     m.position.set(pot.x + Math.sin(a) * r, pot.y + .74 + k * k * .28, pot.z + Math.cos(a) * r); m.scale.setScalar(Math.sin(k * Math.PI) * 1.1 + .01)
   })
+  flames.forEach((m, i) => { m.scale.y = m.userData.h * (1 + .22 * Math.sin(t * (7 + i * 2.3) + i * 2)) })
   world.position.y = Math.sin(t * .8) * .09
 }
 
 /* ---------- renderer, light, camera ---------- */
 const canvas = document.getElementById('c'), $ = id => document.getElementById(id)
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
-renderer.shadowMap.enabled = true
+renderer.shadowMap.enabled = renderer.localClippingEnabled = true
 renderer.shadowMap.type = THREE.PCFSoftShadowMap
 const scene = new THREE.Scene(); scene.add(world)
 
@@ -500,6 +624,7 @@ scene.add(sun, sun.target, hemi, rim)
 // Pools of light that come up at night
 const lamp = (x, y, z, c, d) => { const l = new THREE.PointLight(c, 0, d, 1.6); l.position.set(x, y, z); world.add(l); return l }
 const lamps = [lamp(1.75, 3.1, 2.1, '#ffb347', 5), lamp(1.6, 5.6, 1.9, '#ffb347', 4), lamp(-1.9, 5.6, 1.3, '#ffb347', 4), lamp(1.4, 7.5, 1.8, '#ffb347', 3)]
+const fire = lamp(HUB.x + Math.sin(rad(215)) * .85, .62, HUB.z + Math.cos(rad(215)) * .85, '#ff9a4a', 2.6), candle = lamp(HUB.x + Math.sin(rad(125)) * .9, 1.0, HUB.z + Math.cos(rad(125)) * .9, '#ffc66e', 2)
 const brew = lamp(pot.x, pot.y + 1.15, pot.z, '#7dff4a', 4)
 const haloTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32)
   g.addColorStop(0, '#fff'); g.addColorStop(.35, '#ffffff55'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c) })()
@@ -511,14 +636,16 @@ const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position
 scene.add(stars)
 
 const mix = (o, a, b, n) => o.set(a).lerp(new THREE.Color(b), n)
-let night = 0, nightTo = 0
+let night = 0, nightTo = 0, cut = 0 // cut: 0 whole tower, 1 sliced open
 function light(t) {
   const n = night, f = 1 + Math.sin(t * 7) * .03 + Math.sin(t * 17.3) * .02
   mix(sun.color, '#ffc98c', '#8fa4ff', n); sun.intensity = lerp(5.5, .85, n)
   mix(hemi.color, '#c4c9e4', '#5a62b4', n); mix(hemi.groundColor, '#9a8f90', '#2b2748', n); hemi.intensity = lerp(1.55, .75, n)
   rim.intensity = lerp(.4, .4, n)
   lamps.forEach(l => l.intensity = lerp(.4, 9, n) * f); brew.intensity = lerp(1.2, 8, n) * f
-  halos.forEach(h => h.material.opacity = lerp(.035, .5, n) * f)
+  const lit = Math.max(cut, walk.open * .7); fire.intensity = lit * lerp(2.2, 4, n) * f; candle.intensity = lit * lerp(.8, 1.8, n) * f
+  halos.forEach((h, i) => h.material.opacity = lerp(.035, .5, n) * f * (i < 5 ? 1 - cut : 1))
+  slice.constant = world.position.y + (cut < .002 ? 50 : lerp(FLOOR + .002, 11, (1 - cut) ** 2))
   stars.material.opacity = n; stars.visible = n > .01
   $('night').style.opacity = n
 }
@@ -547,12 +674,14 @@ resize(); home(); addEventListener('resize', resize)
 const toggle = (b, fn) => $(b).addEventListener('click', e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); fn(on) })
 toggle('bNight', on => nightTo = +on); toggle('bSpin', on => { if (!glide && !near) controls.autoRotate = on })
 // Glide between the whole island and a close-up of the dwarf
+let inView = false, camAz = 0 // inView: the follow camera is looking into the room
+const indoors = () => walk.place === 'room' || (walk.place === 'door' && walk.r < (walk.home ? 2.1 : 1.5))
 const press = (b, on) => $(b).setAttribute('aria-pressed', on)
 function visit(on) {
-  near = on; press('bDwarf', on)
+  inView = on && indoors(); near = on; press('bDwarf', on)
   controls.minDistance = on ? 2.5 : 0
-  const d = on ? Math.max(3.1, 2.7 / camera.aspect) / (Math.tan(rad(12)) * 2) : fit
-  glide = { k: 0, t0: controls.target.clone(), a: new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)), b: new THREE.Spherical(d, rad(65), 0) }
+  const span = !on ? 0 : inView ? Math.max(3.5, 3.9 / camera.aspect) : Math.max(3.1, 2.7 / camera.aspect), d = on ? span / (Math.tan(rad(12)) * 2) : fit
+  glide = { k: 0, t0: controls.target.clone(), a: new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)), b: new THREE.Spherical(d, rad(on && inView ? 47 : 65), 0) }
   controls.autoRotate = false; swing(-Infinity, Infinity)
 }
 const swing = (lo, hi) => { controls.minAzimuthAngle = lo; controls.maxAzimuthAngle = hi }
@@ -561,11 +690,14 @@ const aim = V(0, 0, 0), UP = V(0, 1, 0)
 let lastAz = 0
 function stepGlide(dt) {
   // Watch from a little ahead of him, to see his face, but from behind while the cauldron would be in the way
-  const pos = azOf(dwarf.position), az = pos + .65 - 1.05 * ease(pos, rad(18), rad(46)) * (1 - ease(pos, rad(84), rad(125)))
-  if (near) aim.set(dwarf.position.x, .62, dwarf.position.z); else aim.set(0, 2.6, 0)
+  const pos = azOf(dwarf.position), lead = walk.place === 'loop' ? pos + .65 - 1.05 * ease(pos, rad(18), rad(46)) * (1 - ease(pos, rad(84), rad(125))) : rad(12)
+  const az = camAz = walk.place === 'loop' && Math.abs(Math.sin((lead - camAz) / 2)) < .03 ? lead : near01(camAz, lead, walk.place === 'loop' ? 5 : 2.5, dt)
+  if (near && inView !== indoors()) visit(true) // he has just gone in or come out
+  cut = THREE.MathUtils.damp(cut, near && inView ? 1 : 0, 4.5, dt)
+  if (near && inView) aim.set(HUB.x, .55, HUB.z); else if (near) aim.set(dwarf.position.x, .62, dwarf.position.z); else aim.set(0, 2.6, 0)
   if (near && !glide) { // follow him, always looking in from his side of the island
     const d = Math.atan2(Math.sin(az - lastAz), Math.cos(az - lastAz)), off = camera.position.clone().sub(controls.target).applyAxisAngle(UP, d)
-    controls.target.copy(aim); camera.position.copy(aim).add(off); swing(az - 1.2, az + 1.2)
+    controls.target.copy(aim); camera.position.copy(aim).add(off); inView ? swing(-Infinity, Infinity) : swing(az - 1.2, az + 1.2)
   }
   lastAz = az
   for (const m of trees) { // fade any tree standing between the camera and him
@@ -586,6 +718,11 @@ function stepGlide(dt) {
 $('bDwarf').addEventListener('click', () => visit(!near))
 $('bReset').addEventListener('click', () => visit(false))
 toggle('bWalk', on => walk.on = on)
+$('bHome').addEventListener('click', e => {
+  const on = walk.home = !walk.home
+  press('bHome', on); e.currentTarget.textContent = on ? 'Come out' : 'Go inside'
+  walk.on = true; press('bWalk', true); if (!near) visit(true) // follow him, or there would be nothing to see
+})
 walk.on = !still; press('bWalk', !still)
 canvas.addEventListener('keydown', e => {
   const d = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, -.08], ArrowDown: [0, .08] }[e.key]; if (!d) return
@@ -601,7 +738,7 @@ renderer.setAnimationLoop(() => {
   night = still ? nightTo : THREE.MathUtils.damp(night, nightTo, 4, dt)
   pose(t); light(t); stepDwarf(dt, t, near && spinning()); stepGlide(dt); controls.update(dt); renderer.render(scene, camera)
 })
-window.tower = { walk, stepDwarf, path, trees, shrooms, pot, HUB, dwarf, DOOR_H, THREE, scene, world, camera, controls, renderer } // handy in the console
+window.tower = { doorLeaf, get cut() { return cut }, walk, stepDwarf, path, trees, shrooms, pot, HUB, dwarf, DOOR_H, THREE, scene, world, camera, controls, renderer } // handy in the console
 $('msg').remove()
 </script>
 </body>
