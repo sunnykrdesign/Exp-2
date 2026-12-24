@@ -26,3 +26,7 @@ Drag to orbit, scroll or pinch to zoom, right-drag or use two fingers to move ac
 
 - `wizard-tower/index.html`: the interactive scene. All geometry is built in code; three.js loads from a CDN, so it needs an internet connection.
 - `wizard-tower/wizard-tower.glb`: the same model for Blender, Unity, Godot and other 3D tools. It has vertex colours, simple textures on the water, and no animation. Buildings, trees, animals and the dwarf's head, legs, left arm and axe are separate parts.
+
+## The film
+
+`wizard-tower/film/the-littlest-pumpkin.mp4` is a 30-second story (1920×1080) acted out in the village. `film.js` holds the shots, captions and titles, `render.mjs` draws the frames from the scene, and `mix.py` cuts the soundtrack. The narration, music and sound effects in `audio/` were generated with ElevenLabs. To rebuild it, run `npm install` and `npm run film` in that folder.
