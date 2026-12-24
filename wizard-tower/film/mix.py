@@ -1,4 +1,5 @@
-"""Soundtrack: ElevenLabs narration, music and effects, cut to the film's timing. python3 mix.py out.wav"""
+"""Soundtrack: ElevenLabs narration, music and effects, cut to the film's timing. python3 mix.py out.wav [christmas]
+The Christmas film reuses the same music and effects; only its narration is new."""
 import subprocess, sys, os, numpy as np
 R, A, L = 48000, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'audio'), 30
 def load(n, *f):
@@ -9,11 +10,13 @@ def fade(x, i=.02, o=.03):
 def lay(track, x, t):
     i = int(t * R); n = min(len(x), len(track) - i); track[i:i + n] += x[:n]
 def rms(x): return np.sqrt((x ** 2).mean())
+XMAS = 'christmas' in sys.argv
 PACE = 1.05; VOICE = [(.12, 5, 1.5), (5.45, 9.55, 6.5), (10, 15.55, 10.75), (16.02, 17.2, 16.4), (17.45, 20.4, 17.52), (20.73, 22.45, 20.7), (22.9, 25.12, 22.95), (25.64, 28.75, 25.4)]  # as in film.js
+if XMAS: PACE = 1; VOICE = [(.04, 5.35, 1.3), (5.45, 7.08, 7), (7.1, 8.36, 8.85), (8.38, 9.78, 10.35), (10.33, 12.86, 12.4), (13.4, 14.95, 15.25), (15.68, 16.6, 17.1), (17.74, 19.8, 18.7), (19.86, 21.5, 22.35), (21.95, 25.4, 24.3), (26.02, 27.11, 28)]  # as in christmas.js
 voice = np.zeros((L * R, 2), np.float32)
 speaking = np.zeros(L * R, np.float32)
 for a, b, t in VOICE:  # the soft lines are lifted so every line sits at a similar level
-    x = fade(load('voice', '-af', f'atrim={a}:{b},asetpts=N/SR/TB,atempo={PACE},highpass=f=70,acompressor=threshold=0.06:ratio=2.5:attack=8:release=160'))
+    x = fade(load('voice-christmas' if XMAS else 'voice', '-af', f'atrim={a}:{b},asetpts=N/SR/TB,atempo={PACE},highpass=f=70,acompressor=threshold=0.06:ratio=2.5:attack=8:release=160'))
     e = np.abs(x).max(1); x *= 10 ** (-17 / 20) / rms(x[e > e.max() * .08]); lay(voice, x, t); speaking[int((t - .1) * R):int(t * R) + len(x)] = 1
 voice = np.tanh(voice * 1.0 / .8) * .8
 # Music: the swell comes at 20 s but is wanted at 22.5 s, so repeat about 2.5 s of the opening, joined where the two sides match best
@@ -31,8 +34,22 @@ duck = np.convolve(speaking, np.ones(14400) / 14400, 'same')
 lvl = np.sqrt(np.convolve((music ** 2).mean(1), np.ones(R) / R, 'same')) + 1e-6
 under = np.minimum(.6, 10 ** (-29 / 20) / lvl)  # while Bram's story is being told, hold the music about 12 dB under the voice
 music *= (10 ** (-1 / 20) * (1 + (under - 1) * duck))[:, None]
-amb = load('amb')[:L * R]; amb = np.pad(amb, ((0, L * R - len(amb)), (0, 0))) * (10 ** (-33 / 20) / rms(amb))
-fx = np.zeros_like(voice); lay(fx, fade(load('water')) * 1.3, 13.4); lay(fx, fade(load('water', '-af', 'atrim=0.45:1.6,asetpts=N/SR/TB')) * .8, 14.95); lay(fx, fade(load('pop')) * 1.5, 21.95)
+amb = load('amb', *(['-af', 'lowpass=f=700,lowpass=f=700,highpass=f=90'] if XMAS else []))[:L * R]  # muffled, it is winter wind and water instead of birdsong
+amb = amb; amb = np.pad(amb, ((0, L * R - len(amb)), (0, 0))) * (10 ** (-33 / 20) / rms(amb))
+fx = np.zeros_like(voice);
+if XMAS:
+    def bells(t, n, gap, vol):  # sleigh bells, made here: a cluster of small high rings for each shake
+        rng = np.random.default_rng(int(t * 100))
+        for q in range(n):
+            u = np.arange(int(.3 * R)) / R; x = np.zeros((len(u), 2))
+            for _ in range(14): f = rng.uniform(4200, 9800); d = rng.uniform(0, .02); x += (np.sin(6.2832 * f * u) * np.exp(-u * rng.uniform(16, 34)) * (u > d))[:, None] * rng.uniform(.3, 1, 2)
+            lay(fx, fade((x * vol * (1 if q % 2 == 0 else .55) / 14).astype(np.float32), .002, .03), t + q * gap)
+    chime = lambda rate, vol: fade(load('pop', '-af', f'atrim=1.0:2.4,asetpts=N/SR/TB,asetrate={int(48000 * rate)},aresample=48000,highpass=f=900'), .01, .3) * vol
+    bells(.15, 6, .2, .3); bells(22.5, 8, .2, .3); bells(27.7, 8, .2, .26)
+    for t, rate in ((7.5, 1.0), (9.2, 1.12), (10.75, 1.26), (25.6, 1.0)): lay(fx, chime(rate, 2.2), t)
+    lay(fx, fade(load('pop')) * 1.5, 21.95)
+else:
+    lay(fx, fade(load('water')) * 1.3, 13.4); lay(fx, fade(load('water', '-af', 'atrim=0.45:1.6,asetpts=N/SR/TB')) * .8, 14.95); lay(fx, fade(load('pop')) * 1.5, 21.95)
 mix = voice + music + amb + fx; n = int(.6 * R); mix[-n:] *= np.linspace(1, 0, n)[:, None] ** 1.5
 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(R), '-ac', '2', '-i', '-', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000', sys.argv[1]], input=mix.astype(np.float32).tobytes(), check=True)
 for a, b, t in VOICE:
