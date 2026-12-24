@@ -24,13 +24,15 @@ The dwarf tours the village on his own, finding his way around obstacles. He fet
 
 Drag to orbit, scroll or pinch to zoom, right-drag or use two fingers to move across the island. The other buttons switch night, spin and his tour on and off, follow the dwarf, and reset the view.
 
-A bridge leads east to Bram's family farm: a farmhouse, big barn, treehouse, greenhouse, his brother's caravan, an orchard, cows, pigs, a pond and fields. "Drive" puts him in Ember, a tractor built around a bathtub. She follows the farm lane by herself until you steer with the arrow keys, WASD or the on-screen pad. "Look at…" switches between the village, the farm and everything. Every building belongs to someone in Bram's life; tap one to read its story. The stories are in `STORIES` in `index.html`, ready to use for new films.
+A bridge leads east to Bram's family farm: a farmhouse, big barn, treehouse, greenhouse, his brother's caravan, an orchard, cows, pigs, a pond and fields. "Drive" sends him to Ember, his red tractor. He climbs the steps, hangs his axe on the rack behind the cab and sits down in the bathtub that serves as her seat. She follows the farm lane by herself until you steer with the arrow keys, WASD or the on-screen pad, and "Get off" lets him climb down again. "Look at…" switches between the village, the farm and everything. Every building belongs to someone in Bram's life; tap one to read its story. The stories are in `STORIES` in `index.html`, ready to use for new films.
 
 The village and the farm sit in one big floating island, a rounded diamond that the page shows corner-on: a rock castle with Echo Cave in it, a second river that flows out of the cave, under the long bridge and into a lake, two waterfalls over the edge, turf hanging in long tongues over slate cliffs, and a front meadow with a stepped path, a jetty and a small garden. This wider land is scenery; the dwarf stays in the village and on the farm.
 
 It is built in the "wider land" part of `index.html`. `shore` is the outline of the island and `landY` gives the height at any point. `banks` are the river edges, `mouths` are where they meet the rim, `trails` are the paths and `TORS` are the rock towers. `woodline` is an older, smaller outline that still decides where the first woods grow. Leave it, the points of the two rivers and the recorded `seed` values alone unless you want those trees to move.
 
 Fences, signposts, lamp posts, barrels, bridge rails and the farm gate share one set of rough wooden parts (`post`, `plank`, `railing`, `lampPost`, `cooper`) in the "wooden props" part of `index.html`. Build new ones inside `ownDraws`, which keeps the random numbers of everything after them unchanged. The film files share the page's names, so check a new helper's name isn't already used there.
+
+Ember is modelled in the "Ember, the tractor" part of `index.html`, in units of her back wheel's radius, and scaled by `TR`. `drive.hop` runs from 0 to 1 as Bram gets in, and `climb` turns it into where he is and how far the cab door is open. Her roof is higher than the "Bram's Farm" sign at the gate, so `swingSign` lifts the sign on its chains when she drives under it.
 
 Trees, logs and stumps are grown by `growPine`, `growLeafy`, `growLog` and `growStump` in the "trees and wood" part of `index.html`.
 

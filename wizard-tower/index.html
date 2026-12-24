@@ -742,7 +742,7 @@ const STORIES = {
   mill: ['Papa’s windmill', 'His father built it, and its flour goes to Granny’s oven. Bram oils the sails every spring, just as Papa showed him.'],
   farmhouse: ['The family farmhouse', 'Bram was born here. The notches on the porch post are his height each birthday. They stop very early.'],
   bigbarn: ['The big red barn', 'Bram and Papa raised it in one summer. The star over the door was Mama’s idea, so he could always find his way home.'],
-  tractor: ['Ember the tractor', 'Bram built Ember from a broken mill engine and a bathtub. She starts on the third try, never the second.'],
+  tractor: ['Ember the tractor', 'Bram built Ember from a broken mill engine and a bathtub. The tub is still his seat, with a cab around it now. She starts on the third try, never the second.'],
   treehouse: ['The treehouse', 'His secret fort. Through this telescope a small Bram first saw the wizard’s tower, and decided to go and knock.'],
   greenhouse: ['Mama’s greenhouse', 'Mama’s flowers still bloom here. On the middle shelf are seeds from the littlest pumpkin, saved for next year.'],
   caravan: ['Odo’s caravan', 'Bram’s big brother Odo travels the world and parks here every winter, with a new story and somebody else’s hat.'],
@@ -831,6 +831,7 @@ const wheelOf = (r, w, tyre, hub, spokes = 0, lugs = 0) => { // lies in the y-z 
 const FARM = { x: 43, z: 3 }, SPAN = { x0: 16.7, x1: 24.1, z: 3.7 }, POND = { x: 53.2, z: 10.6, r: 2.2 }, SHED = [39.2, -6.3], CROSS = 7.4
 const farmR = a => (Math.abs(Math.sin(a) / 20) ** 2.4 + Math.abs(Math.cos(a) / 15.6) ** 2.4) ** (-1 / 2.4) * (1 + .025 * Math.sin(3 * a + 2) + .02 * Math.sin(5 * a) + .012 * Math.sin(12 * a))
 const onFarm = (x, z) => Math.hypot(x - FARM.x, z - FARM.z) - farmR(Math.atan2(x - FARM.x, z - FARM.z)) // negative inland
+const farmSign = new THREE.Group(); farmSign.name = 'FarmSign'; farmSign.userData = { a: 0, w: 0, side: 1 }
 const spanY = x => .03 + .42 * Math.sin(Math.PI * THREE.MathUtils.clamp((x - SPAN.x0) / CROSS, 0, 1)), onSpan = (x, z) => Math.abs(z - SPAN.z) < .62 && x > SPAN.x0 - 1.1 && x < SPAN.x1 + .3
 const blades = (x, z, h, c, k = 4) => { for (let i = 0; i < k; i++) FC.add(new THREE.ConeGeometry(.026, h * rnd(.8, 1.1), 3), c, at(x + Math.sin(i * 2.4) * .06, h / 2, z + Math.cos(i * 2.4) * .06, Math.cos(i * 2.4) * .2, 0, -Math.sin(i * 2.4) * .2), { ink: false, vary: .03 }) }
 const FC = new Batch(), pumpFan = new THREE.Group(), swing = new THREE.Group(), farmRoad = []
@@ -844,10 +845,10 @@ const FC = new Batch(), pumpFan = new THREE.Group(), swing = new THREE.Group(), 
   // Bridge between the islands, and the farm gate
   for (let x = SPAN.x0, i = 0; x <= SPAN.x1; x += .23, i++) add(E, box(.2, .09, 1.9 + rnd(-.08, .08)), ['#966a46', '#a4764f', '#8a5f40'][i % 3], x, spanY(x) - .035, SPAN.z, 0, rnd(-.02, .02), Math.atan(.42 * Math.PI / CROSS * Math.cos(Math.PI * (x - SPAN.x0) / CROSS)))
   ownDraws(840, SPAN.x0, SPAN.z, () => { for (const s of [-1, 1]) { const y = k => SPAN.x0 + CROSS * k, p = (k, h) => V(y(k), spanY(y(k)) + h, SPAN.z + s * .95); railing(FB, Array.from({ length: 9 }, (_, i) => p(i / 8, -.06)), { side: V(0, 0, s), w: .16, h: .86, y: [.34, .64], plankH: .16, id: s > 0 ? 0 : 1 }); for (let i = 0; i < 8; i++) { const [g, m] = beam(p(i / 8, -.18), p((i + 1) / 8, -.18), .2, .2); FB.add(g, C.timberDk, m, NOINK) } for (const k of [.22, .78]) { const [g, m] = beam(p(k, -.2), V(k < .5 ? 16.9 : 23.7, -2, SPAN.z + s * .7), .15, .15); FB.add(g, C.timberDk, m, NOINK) } solidBox((SPAN.x0 + SPAN.x1) / 2, SPAN.z + s * .98, CROSS, .1) } })
-  { const m = fr(25.3, 3.7, -90), M = m(0, 0, 0); ownDraws(192, 25.3, 3.7, () => {
+  { const m = fr(25.3, 3.7, -90), M = m(0, 0, 0), HB = new Batch(); ownDraws(192, 25.3, 3.7, () => { // the sign is a part of its own, because it swings
       for (const s of [-1, 1]) { post(FB, m(s * 1.5, 0, 0), .27, 2.95, { bands: [1.25, 2.2], ringAz: 0 }); add(m, lathe([[.34, 0], [.3, .3], [.17, .42]], 7), C.stone, s * 1.5, 0, 0); plank(FB, M, V(s * 1.44, 1.85, 0), V(s * .86, 2.54, 0), .13, .12, { c: PLANKS[2] }); solid(25.3, 3.7 + s * 1.5, .26) }
-      plank(FB, M, V(-2, 2.62, 0), V(2, 2.62, 0), .23, .2, { c: POST }); for (const s of [-1, 1]) { for (const f of [-1, 1]) add(m, lathe([[.04, 0], [.04, .02], [.02, .04]], 6, 0, false), BAND, s * 1.5, 2.62, f * .14, f * Math.PI / 2); add(m, box(.07, .25, .22), BAND, s * .7, 2.62, 0); chain(FB, m(s * .7, 0, 0), 2.29, 2.51) } })
-    sign(FB, 'Bram’s Farm', m(0, 2.05, 0), 1.9, '#7d4a35') }
+      plank(FB, M, V(-2, 2.62, 0), V(2, 2.62, 0), .23, .2, { c: POST }); for (const s of [-1, 1]) { for (const f of [-1, 1]) add(m, lathe([[.04, 0], [.04, .02], [.02, .04]], 6, 0, false), BAND, s * 1.5, 2.62, f * .14, f * Math.PI / 2); add(m, box(.07, .25, .22), BAND, s * .7, 2.62, 0); chain(HB, m(s * .7, 0, 0), 2.29, 2.51) } })
+    sign(HB, 'Bram’s Farm', m(0, 2.05, 0), 1.9, '#7d4a35'); farmSign.position.set(25.3, 2.51, 3.7); farmSign.add(HB.build(solidMat, 'SignBoard'), extras.pop()); farmSign.children.forEach(o => o.position.sub(farmSign.position)); extras.push(farmSign) }
 
   const building = (name, id, x, z, r, B, L) => { const mesh = B.build(solidMat, name); if (L.pos.length) mesh.add(L.build(glowMat, 'Windows')); tell(mesh, id); fadeable(mesh, x, z, r); return mesh }
   { // THE FARMHOUSE: long roof, cross gable, stone wing, porch
@@ -1432,63 +1433,137 @@ function stepFarm(dt, t) {
 }
 
 /* ---------- Ember, the tractor ----------
-   Bram sits in the bathtub. Left alone she follows the farm lane; the arrow keys or the on-screen pad steer her. */
-const ember = new THREE.Group(), cart = new THREE.Group(), emberWheels = [], steerers = []; ember.name = 'Tractor'; cart.name = 'Trailer'
+   Her parts are measured in rear-wheel radii, with x to the driver's left, y up, z ahead and the rear axle at z 0; TR turns that into world units.
+   Left alone she follows the farm lane; the arrow keys or the on-screen pad steer her. */
+const TR = .64, REAR = -.5, WHEELBASE = 2.77 * TR, trac = (x, y, z) => V(x * TR, y * TR, REAR + z * TR)
+const ember = new THREE.Group(), cart = new THREE.Group(), cabDoor = new THREE.Group(), helm = new THREE.Group(), emberWheels = [], steerers = [], spare = limbs.axe.clone()
+ember.name = 'Tractor'; cart.name = 'Trailer'; cabDoor.name = 'CabDoor'; helm.name = 'SteeringWheel'
 {
-  const keep = seed; seed = 77; const B = new Batch(), L = new Batch(), q = (g, c, ...p) => B.add(g, c, at(...p), { ink: false, vary: .025 }), red = '#c4473d', dk = '#8f3430'
-  const oval = (w, l, y, z = -.38, n = 14) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.283, p = v => Math.sign(v) * Math.abs(v) ** .75; return V(p(Math.sin(a)) * w, y, z + p(Math.cos(a)) * l) })
-  q(box(.36, .16, 2.0), '#3f3a48', 0, .48, .15); q(box(1.1, .12, .14), '#3f3a48', 0, .54, -.42); q(box(.78, .1, .12), '#3f3a48', 0, .32, .92)
-  q(box(.52, .44, .92), red, 0, .8, .72); q(box(.44, .1, .92), red, 0, 1.06, .72); q(box(.54, .05, .94), C.cream, 0, .86, .72); q(box(.46, .46, .06), dk, 0, .8, 1.2); for (let i = 0; i < 5; i++) q(box(.36, .03, .03), C.gold, 0, .66 + i * .07, 1.24)
-  for (const s of [-1, 1]) { q(new THREE.CylinderGeometry(.1, .08, .14, 9), C.gold, s * .26, 1.04, 1.2, Math.PI / 2); L.add(new THREE.CircleGeometry(.08, 9), C.glow, at(s * .26, 1.04, 1.275), NOINK); for (let i = 0; i < 3; i++) q(box(.03, .2, .1), dk, s * .27, .76, .45 + i * .22) }
-  q(new THREE.CylinderGeometry(.2, .2, .07, 14), '#a19faa', .31, .8, .72, 0, 0, Math.PI / 2); q(new THREE.CylinderGeometry(.05, .05, .1, 7), C.gold, .33, .8, .72, 0, 0, Math.PI / 2) // the old mill's stone, now a flywheel
-  q(new THREE.CylinderGeometry(.045, .045, .6, 7), C.iron, -.16, 1.36, .85); q(new THREE.CylinderGeometry(.07, .06, .16, 7), C.iron, -.16, 1.68, .85)
-  B.add(loft([oval(.27, .36, .56), oval(.37, .5, .68), oval(.42, .56, 1.0), oval(.47, .61, 1.03), oval(.47, .61, 1.08), oval(.41, .55, 1.08), oval(.36, .5, .8)], true, false), '#f4efe4', null, { vary: .008, ink: false }); B.add(loft([oval(.37, .51, .79), oval(.37, .51, .8)], false, true), '#6e4a35', null, NOINK); q(new THREE.TorusGeometry(.05, .02, 5, 8), C.gold, 0, 1.13, -.98)
-  for (const s of [-1, 1]) { q(box(.3, .05, .34), red, s * .66, 1.13, -.42); for (const z of [-1, 1]) q(box(.3, .05, .34), red, s * .66, 1.03, -.42 + z * .29, z * .65); for (const z of [-.68, -.08]) q(new THREE.IcosahedronGeometry(.06, 0), C.gold, s * .26, .56, z) }
-  q(new THREE.CylinderGeometry(.02, .02, .4, 6), C.iron, 0, 1.08, .2, -.6); q(new THREE.TorusGeometry(.14, .024, 5, 12), '#3f3a48', 0, 1.24, .07, -.6 - .3)
-  q(box(.03, .8, .03), C.timberDk, .42, 1.35, -.95); q(extrude(poly([[0, 0], [-.02, -.26], [.34, -.13]]), .02), C.gold, .43, 1.74, -.95, 0, Math.PI / 2); q(box(.1, .06, .2), C.iron, 0, .46, -1.0)
-  const body = B.build(petMat, 'TractorBody'); body.add(L.build(glowMat, 'Headlights')); ember.add(body)
-  const wheel = (o, r, w, x, z, turns, tyre = '#34303a') => { const g = new THREE.Group(), m = wheelOf(r, w, tyre, C.gold, 0, r > .4 ? 13 : 9).build(petMat, 'Wheel'); g.add(m); g.position.set(x, r + .02, z); m.userData.r = r; o.add(g); emberWheels.push(m); if (turns) steerers.push(g) }
-  for (const s of [-1, 1]) { wheel(ember, .54, .27, s * .66, -.42); wheel(ember, .3, .17, s * .46, .92, true) }
+  const keep = seed; seed = 77
+  const red = '#c4473d', dk = '#8f3430', coal = '#2b2833', frame = '#3f3b48', roof = '#5e5a69', steel = '#9390a0', K = at(0, 0, REAR, 0, 0, 0, TR)
+  const B = new Batch(), L = new Batch(), D = new Batch(), PANE = new Batch(), DPANE = new Batch() // body, lights, the driver's door, and the glass of each
+  const put = (T, g, c, m, vary = .014) => T.add(g, c, K.clone().multiply(m), { ink: false, vary }), q = (g, c, ...p) => put(B, g, c, at(...p)), lit = (g, c, ...p) => put(L, g, c, at(...p), 0)
+  const bar = (T, c, a, b, w, d) => { const [g, m] = beam(V(...a), V(...b), w, d); put(T, g, c, m) }
+  const tube = (c, r, ...pts) => { for (let i = 1; i < pts.length; i++) { const a = V(...pts[i - 1]), b = V(...pts[i]); put(B, new THREE.CylinderGeometry(r, r, a.distanceTo(b) + r * .6, 7).rotateX(Math.PI / 2), c, beam(a, b, 1)[1]) } }
+  const prism = (c, x0, x1, pts) => put(B, extrude(poly(pts), x1 - x0), c, at(x1, 0, 0, 0, -Math.PI / 2)) // an outline in (z, y), from x0 to x1
+
+  // The bonnet is one skin: cut away under the engine, with a nose that leans out over the front axle
+  const nose = y => 3.04 + .162 * (y - .75), hood = (z, foot, w = .54, k = 1.57, e = .3, top = 1.8) => [[-w, foot], [w, foot], [w, k], [e, top], [-e, top], [-w, k]].map(([x, y]) => V(x, y, z ?? nose(y)))
+  const grille = d => hood(null, .92, .47, 1.53, .27, 1.72).map(p => p.setZ(p.z - d))
+  put(B, loft([hood(1.56, .76, .54, 1.57, .3, 1.74), hood(1.84, .76, .54, 1.57, .3, 1.75), hood(1.9, 1.12, .54, 1.57, .3, 1.75), hood(2.28, 1.14), hood(2.37, 1.02), hood(2.43, .8), hood(null, .75), grille(0), grille(.07)], false, false), red, at(0, 0, 0))
+  put(B, loft([grille(.08), grille(.07)], false, true), coal, at(0, 0, 0))
+  for (let i = -3; i <= 3; i++) bar(B, '#7f7c8b', [i * .13, .93, nose(.93) - .035], [i * .13, 1.72 - Math.max(0, Math.abs(i) - 2) * .12, nose(1.7) - .035], .028); for (const y of [1.08, 1.5]) bar(B, '#7f7c8b', [-.46, y, nose(y) - .02], [.46, y, nose(y) - .02], .035)
+  q(box(.62, .62, 1.3), coal, 0, .92, 2.3); q(box(.44, .3, 2.9), coal, 0, .62, 1.3); q(box(1.4, .13, .16), coal, 0, .42, 2.77); for (const s of [-1, 1]) { tube(steel, .03, [s * .36, 1.2, 2.0], [s * .36, .86, 2.02], [s * .36, .8, 2.3]); q(new THREE.CylinderGeometry(.09, .09, .22, 8), frame, s * .38, .96, 2.16) }
+
+  // Between the back wheels: a chamfered hull that narrows behind the cab, and the drawbar under it
+  const hull = (z, w, foot, top, lw, tw) => [[-lw, foot], [lw, foot], [w, foot + .3], [w, top - .22], [tw, top], [-tw, top], [-w, top - .22], [-w, foot + .3]].map(([x, y]) => V(x, y, z))
+  put(B, loft([hull(-.34, .48, 1.2, 1.92, .36, .42), hull(-.24, .54, 1.16, 2.07, .4, .46), hull(.2, .62, 1.1, 2.15, .4, .6)], true, false), red, at(0, 0, 0))
+  q(box(1.5, .3, .34), coal, 0, 1, 0); q(box(.6, .5, .5), coal, 0, .9, -.05); q(box(.13, .08, 1.0), frame, 0, .7, -.62); q(new THREE.CylinderGeometry(.05, .05, .22, 7), steel, 0, .72, -1.08)
+  for (const s of [-1, 1]) { q(new THREE.CylinderGeometry(.075, .075, .05, 9), coal, s * .36, 1.48, -.35, Math.PI / 2); q(new THREE.CylinderGeometry(.075, .075, .05, 9), coal, s * .36, 1.31, -.35, Math.PI / 2); lit(new THREE.CylinderGeometry(.055, .055, .03, 9), '#fff6da', s * .36, 1.48, -.37, Math.PI / 2); lit(new THREE.CylinderGeometry(.055, .055, .03, 9), '#ff8a3c', s * .36, 1.31, -.37, Math.PI / 2) }
+
+  // Mudguards: folded plates, open on the outside
+  const guard = (s, x0, x1, t, pts) => { const [a, b] = s > 0 ? [x0, x1] : [-x1, -x0], n = pts.map((p, i) => { const u = pts[Math.max(0, i - 1)], v = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]); return [p[0] - (v[1] - u[1]) / l * -t, p[1] - (v[0] - u[0]) / l * t] }); prism(red, a, b, [...pts, ...n.reverse()]) }
+  for (const s of [-1, 1]) {
+    guard(s, .63, 1.25, .065, [[-.74, 1.8], [-.25, 2.13], [.48, 2.13], [1.025, 1.52], [1.055, .72]]); prism(dk, s > 0 ? .59 : -.63, s > 0 ? .63 : -.59, [[-.68, 1.76], [-.25, 2.08], [.46, 2.08], [.98, 1.5], [1.03, .72], [.6, .72], [0, 1.2], [-.4, 1.5]])
+    guard(s, .54, .86, .045, [[2.3, .41], [2.3, .72], [2.48, 1.02], [2.72, 1.06], [2.95, .91]])
+    q(new THREE.CylinderGeometry(.095, .08, .13, 9), frame, s * .65, 1.17, 2.82, Math.PI / 2); lit(new THREE.CylinderGeometry(.075, .075, .03, 9), '#fff1c2', s * .65, 1.17, 2.89, Math.PI / 2); q(box(.05, .14, .06), frame, s * .62, 1.08, 2.8)
+  }
+  tube(frame, .036, [.5, 1.44, 2.82], [.65, 1.44, 2.82], [.65, 2.46, 2.82], [.65, 2.72, 2.67]); q(new THREE.CylinderGeometry(.075, .075, .43, 8), frame, .65, 1.98, 2.82); q(new THREE.CylinderGeometry(.085, .085, .035, 8), steel, .65, 2.2, 2.82)
+
+  // The cab. Its sides lean, so they are drawn flat in (z, y) and then pushed out to cabX
+  const cabX = (z, y) => .66 + (3.28 - y) * lerp(.036, -.023, (z - .18) / 1.37)
+  const skin = (T, c, s, t, pts, holes = [], deep = 0) => { const o = poly(pts); o.holes.push(...holes.map(h => poly(h))); const g = extrude(o, t), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getX(i), y = p.getY(i), d = p.getZ(i); p.setXYZ(i, s > 0 ? cabX(z, y) - deep - d : t - d + deep - cabX(z, y), y, z) } put(T, g, c, at(0, 0, 0)) }
+  const side = [[.24, 3.28], [1.495, 3.28], [1.495, 1.34], [1.065, 1.34], [1.065, 1.53], [.5, 2.15], [.24, 2.15]], holes = [[[.3, 3.22], [1.44, 3.22], [1.44, 1.95], [.763, 1.95], [.54, 2.2], [.3, 2.2]], [[.836, 1.87], [1.44, 1.87], [1.44, 1.4], [1.115, 1.4], [1.115, 1.565]]], blue = '#3f7be0'
+  for (const s of [-1, 1]) {
+    const T = s > 0 ? D : B, P = s > 0 ? DPANE : PANE // the left side is his door
+    skin(T, frame, s, .05, side, holes); for (const h of holes) skin(P, blue, s, .012, h, [], .02); skin(B, frame, s, .08, [[.15, 3.3], [.235, 3.3], [.235, 2.13], [.15, 2.13]]); skin(B, frame, s, .08, [[1.5, 3.3], [1.58, 3.3], [1.68, 1.86], [1.62, 1.72], [1.6, .62], [1.5, .62]]); skin(B, coal, s, .04, [[1.04, 1.34], [1.5, 1.34], [1.5, .62], [1.04, .62]])
+    for (const z of [1.2, 1.58]) bar(B, frame, [s * .7, 1.3, z], [s * .7, .62, z], .045); for (let i = 0; i < 4; i++) q(box(.12, .035, .36), frame, s * .7, .68 + i * .19, 1.39)
+    for (const y of [2.93, 2.39]) bar(T, frame, [s * .64, y, 1.5], [s * .85, y, 1.6], .022); bar(T, frame, [s * .85, 2.93, 1.6], [s * .85, 2.39, 1.6], .022); for (const [y, h] of [[2.74, .27], [2.5, .13]]) { put(T, box(.21, h, .035), red, at(s * .87, y, 1.62, 0, s * .12)); put(T, box(.17, h - .04, .012), '#b9d3e6', at(s * .868, y, 1.597, 0, s * .12)) }
+  }
+  q(box(1.2, .09, .07), frame, 0, 3.255, 1.545); q(box(1.2, .12, .07), frame, 0, 1.83, 1.645); put(PANE, box(1.2, 1.36, .012), blue, at(0, 2.55, 1.605, -.066)); q(box(1.26, .09, .07), frame, 0, 3.255, .19); q(box(1.36, .08, .07), frame, 0, 2.17, .185); put(PANE, box(1.24, 1.03, .012), blue, at(0, 2.71, .19))
+  const plate = (y, w, a, b) => [V(-w, y, b), V(w, y, b), V(w, y, a), V(-w, y, a)]; put(B, loft([plate(3.29, .7, .15, 1.59), plate(3.33, .74, .125, 1.62), plate(3.4, .74, .125, 1.62)]), frame, at(0, 0, 0)); put(B, loft([plate(3.4, .6, .2, 1.5), plate(3.47, .6, .2, 1.5), plate(3.525, .565, .235, 1.465)], false), roof, at(0, 0, 0), 0)
+  q(box(1.0, .085, .02), coal, -.01, 3.44, 1.5); for (let i = 0; i < 6; i++) lit(new THREE.CylinderGeometry(.034, .034, .04, 8), '#ff9a4a', -.41 + i * .16, 3.442, 1.505, Math.PI / 2); for (const s of [-1, 1]) { q(box(.1, .085, .02), coal, s * .53, 3.44, .2); lit(new THREE.CylinderGeometry(.034, .034, .04, 8), '#fff6da', s * .53, 3.442, .195, Math.PI / 2) }
+
+  // Inside: the floor, the steering wheel, and the old bathtub, which is still his seat
+  const oval = (w, l, y, n = 14) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.283, p = v => Math.sign(v) * Math.abs(v) ** .75; return V(p(Math.sin(a)) * w, y, .78 + p(Math.cos(a)) * l) })
+  q(box(1.14, .06, 1.28), coal, 0, 1.2, .88); q(box(1.12, .62, .05), coal, 0, 1.5, 1.52); put(B, loft([oval(.34, .4, 1.23), oval(.46, .52, 1.32), oval(.5, .56, 1.64), oval(.54, .6, 1.67), oval(.54, .6, 1.72), oval(.48, .54, 1.72), oval(.42, .48, 1.28)], true, false), '#f4efe4', at(0, 0, 0), .008); put(B, loft([oval(.43, .49, 1.26), oval(.43, .49, 1.27)], false, true), '#6e4a35', at(0, 0, 0))
+  bar(B, coal, [0, 1.3, 1.5], [0, 2.02, 1.42], .05); bar(B, steel, [-.37, 1.25, 1.36], [-.35, 2.24, 1.17], .035); q(new THREE.IcosahedronGeometry(.055, 0), C.gold, -.35, 2.29, 1.16) // his right hand rests on the gear lever
+  const H = new Batch(); H.add(new THREE.TorusGeometry(.115, .017, 5, 12), coal, null, NOINK); for (let i = 0; i < 3; i++) H.add(box(.11, .02, .014), steel, at(0, 0, 0, 0, 0, Math.PI / 2 + i * 2.094).multiply(at(.055, 0, 0)), NOINK); helm.add(H.build(petMat, 'Helm')); helm.position.copy(trac(0, 2.04, 1.41)); helm.rotation.x = 1.05
+
+  const glass = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: .36, roughness: .18, depthWrite: false }), pane = (T, name) => { const m = T.build(glass, name); m.castShadow = false; return m }
+  const body = B.build(petMat, 'TractorBody'), hinge = trac(.6, 0, 1.495), leaf = [D.build(petMat, 'Door'), pane(DPANE, 'DoorGlass')]; body.add(L.build(glowMat, 'Headlights')); leaf.forEach(m => m.position.copy(hinge).negate()); cabDoor.add(...leaf); cabDoor.position.copy(hinge); ember.add(body, pane(PANE, 'CabGlass'), cabDoor, helm)
+  const badge = (w, m) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshStandardMaterial({ map: signTex('Ember', '#f4efe4', '#8f3430'), roughness: .9 })); p.applyMatrix4(K.clone().multiply(m)); p.name = 'NamePlate'; ember.add(p) }; badge(.52, at(0, .835, nose(.835) + .012, .16)); q(box(.4, .09, .02), C.cream, 0, 1.26, -.35)
+
+  // His axe rides on a rack behind the cab while he drives; this one takes its place there
+  for (const s of [-1, 1]) for (const z of [-.13, .08]) q(box(.07, .17, .045), frame, s * .86, 2.2, z)
+  spare.position.copy(trac(0, 2.23, -.025)); spare.rotation.set(Math.PI / 2, 0, 1.475); spare.name = 'AxeOnRack'; spare.visible = false; ember.add(spare)
+
+  // Field tyres: lugs in a V across the tread, lapping over the shoulders, round a grey rim. r is measured to the tips of the lugs
+  const axle = (o, m, r, x, z, turns) => { const g = new THREE.Group(); g.add(m); g.position.set(x, r + .02, z); m.userData.r = r; o.add(g); emberWheels.push(m); if (turns) steerers.push(g) }
+  const tyre = (r, w, n) => {
+    const T = new Batch(), h = w / 2, X = at(0, 0, 0, 0, 0, Math.PI / 2, r), both = p => [...p.map(([a, b]) => [a, -b]), ...p.reverse()]
+    T.add(lathe(both([[.62, h * .45], [.66, h * .97], [.84, h], [.89, h * .8]]), 20, 0, false, false), '#25222b', X, { ink: false, vary: 0 }); T.add(lathe(both([[.02, h * .95], [.12, h * .95], [.15, h * .62], [.42, h * .6], [.46, h * .4], [.64, h * .46]]), 16, 0, true, true), '#4d4958', X, { ink: false, vary: .008 })
+    for (const s of [-1, 1]) for (let i = 0; i < n; i++) T.add(extrude(poly([[-.03, .86], [h * .94, .77], [h * 1.07, .8], [h * 1.07, .93], [h * .86, 1], [-.03, 1]].map(([x, y]) => [x * s, y])), .105), '#2c2933', at(0, 0, 0, (i + (s > 0 ? .5 : 0)) / n * 6.283, 0, 0, r).multiply(new THREE.Matrix4().makeShear(0, -s * .55, 0, 0, 0, 0)).multiply(at(0, 0, -.052)), { ink: false, vary: 0 })
+    return T.build(petMat, 'Wheel')
+  }
+  for (const s of [-1, 1]) { axle(ember, tyre(TR, .46, 20), TR, s * .93 * TR, REAR); axle(ember, tyre(.41 * TR, .4, 16), .41 * TR, s * .72 * TR, REAR + WHEELBASE, true) }
   const T = new Batch(), k = (g, c, ...p) => T.add(g, c, at(...p), { ink: false, vary: .03 }) // the trailer: hay, pumpkins, a churn, and room for the dog
   k(box(.07, .07, 1.0), '#3f3a48', 0, .44, 1.2); k(box(1.1, .08, .1), '#3f3a48', 0, .4, 0); for (let i = 0; i < 6; i++) k(box(.18, .07, 1.7), i % 2 ? C.timber : '#a4764f', -.46 + i * .184, .56, 0)
   for (const s of [-1, 1]) { for (const y of [.68, .84]) { k(box(.05, .11, 1.7), '#5f8a86', s * .56, y, 0); k(box(1.1, .11, .05), '#5f8a86', 0, y, s * .85) } for (const z of [-.8, 0, .8]) k(box(.08, .42, .08), C.timberDk, s * .57, .74, z) }
   for (const [x, y, z] of [[-.28, .74, -.52], [.24, .74, -.52], [0, 1.02, -.54]]) k(box(.48, .27, .44), '#d8b25c', x, y, z, 0, x * .2); for (const x of [-.28, .24]) k(box(.49, .28, .04), '#a8813f', x, .74, -.52)
   for (const [x, z, s] of [[-.36, .02, 1], [-.33, .4, .8]]) { k(lathe([[.05, 0], [.18, .05], [.2, .13], [.15, .23], [.03, .24]], 9), '#e08a3c', x, .6, z, 0, x, 0, s); k(box(.04, .1, .04), '#6d7f3f', x, .6 + .27 * s, z) } k(lathe([[.13, 0], [.14, .26], [.08, .34], [.1, .42]], 9), '#b9bcc6', .38, .6, -.12)
-  cart.add(T.build(petMat, 'TrailerBody')); for (const s of [-1, 1]) wheel(cart, .32, .14, s * .68, -.1)
+  cart.add(T.build(petMat, 'TrailerBody')); for (const s of [-1, 1]) axle(cart, wheelOf(.32, .14, '#34303a', C.gold, 0, 9).build(petMat, 'Wheel'), .32, s * .68, -.1)
   tell(ember, 'tractor'); tell(cart, 'tractor'); extras.push(ember, cart); seed = keep
 }
 const fumeMat = new THREE.MeshStandardMaterial({ color: '#b9b6c0', roughness: 1, transparent: true, opacity: .8 }), fumes = Array.from({ length: 6 }, (_, i) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.1, 0), fumeMat); m.name = 'Fumes'; m.visible = false; m.userData.k = i / 6; extras.push(m); return m })
-const HITCH = 2.35, parked = [{ x: 0, z: 0, r: .86 }, { x: 0, z: 0, r: .84 }], drive = { p: V(39.2, 0, -2.3), face: 0, v: 0, steer: 0, cf: 0, cp: V(39.2, 0, -4.65), manual: false, i: 0, hop: 0, keys: {} }
-const LOOP = new THREE.CatmullRomCurve3([[39.8, 1], [42, .95], [45, .9], [47.8, 1.7], [49.1, 3.8], [49.25, 6.5], [48.9, 9], [47, 10.4], [44, 10.45], [40.6, 10.4], [38.5, 9.5], [37.75, 7], [37.75, 4], [38.3, 1.9]].map(([x, z]) => V(x, 0, z)), true).getSpacedPoints(150)
+// Parked, she is three circles to walk round: cab, trailer and bonnet. HOME is where she waits, in front of her shed
+const HITCH = 2.75, PIN = 1.2, HOME = V(39.42, 0, -2.3), parked = [.86, .84, .66].map(r => ({ x: 0, z: 0, r }))
+const drive = { p: HOME.clone(), face: 0, v: 0, steer: 0, cf: 0, cp: V(HOME.x, 0, HOME.z - HITCH), manual: false, i: 0, hop: 0, from: HOME.clone(), keys: {} }
+const LOOP = new THREE.CatmullRomCurve3([[39.8, 1], [42, .95], [45, .9], [47.8, 1.7], [49.1, 3.8], [49.25, 6.5], [48.9, 9], [47, 10.4], [44, 10.45], [40.6, 10.4], [38.5, 9.5], [38, 7], [37.85, 4], [38.3, 1.9]].map(([x, z]) => V(x, 0, z)), true).getSpacedPoints(150)
 solids.push(...parked)
-const canDrive = (x, z) => clear(x, z, .62) && !onDeck(x, z)
+const canDrive = (x, z) => clear(x, z, .62) && !onDeck(x, z), LOCK = .68, DOORSTEP = trac(2.25, 0, 1.3)
 function poseTractor(dt, t) {
-  const d = drive, f = V(Math.sin(d.face), 0, Math.cos(d.face)), nose = d.p.clone().addScaledVector(f, .9), tail = d.p.clone().addScaledVector(f, -.5), pin = d.p.clone().addScaledVector(f, -.95)
-  const back = d.cp.clone().sub(pin).setY(0); if (back.lengthSq() < .01) back.copy(f).negate(); d.cp.copy(pin).addScaledVector(back.normalize(), HITCH - .95); d.cf = Math.atan2(-back.x, -back.z)
+  const d = drive, f = V(Math.sin(d.face), 0, Math.cos(d.face)), nose = d.p.clone().addScaledVector(f, REAR + WHEELBASE), tail = d.p.clone().addScaledVector(f, REAR), pin = d.p.clone().addScaledVector(f, -PIN)
+  const bend = Math.atan2(pin.x - d.cp.x, pin.z - d.cp.z) - d.face; d.cf = d.face + THREE.MathUtils.clamp(Math.atan2(Math.sin(bend), Math.cos(bend)), -1.2, 1.2) // the drawbar stops before the trailer meets a wheel
+  d.cp.set(pin.x - Math.sin(d.cf) * (HITCH - PIN), 0, pin.z - Math.cos(d.cf) * (HITCH - PIN))
   const yn = ground(nose), yt = ground(tail), buzz = walk.place === 'ride' ? Math.sin(t * 38) * .006 : 0
-  ember.position.set(d.p.x, lerp(yt, yn, .36) + buzz, d.p.z); ember.rotation.set(-Math.atan2(yn - yt, 1.4), d.face, 0, 'YXZ'); cart.position.set(d.cp.x, ground(d.cp), d.cp.z); cart.rotation.set(0, d.cf, 0)
-  emberWheels.forEach(m => m.rotation.x += d.v * dt / m.userData.r); steerers.forEach(g => g.rotation.y = d.steer)
-  fumes.forEach((m, i) => { m.visible = walk.place === 'ride'; if (!m.visible) return; const k = (t * .9 + m.userData.k) % 1; m.position.set(d.p.x + f.x * .85 - f.z * .16 - f.x * k * .8, 1.78 + ember.position.y + k * .9, d.p.z + f.z * .85 + f.x * .16 - f.z * k * .8); m.scale.setScalar(.5 + 1.5 * Math.sin(k * 3.1)) })
+  ember.position.set(d.p.x, lerp(yt, yn, -REAR / WHEELBASE) + buzz, d.p.z); ember.rotation.set(-Math.atan2(yn - yt, WHEELBASE), d.face, 0, 'YXZ'); cart.position.set(d.cp.x, ground(d.cp), d.cp.z); cart.rotation.set(0, d.cf, 0)
+  emberWheels.forEach(m => m.rotation.x += d.v * dt / m.userData.r); steerers.forEach(g => g.rotation.y = d.steer); helm.rotation.z = -d.steer * 2
+  const pipe = inCab(EXHAUST); fumes.forEach(m => { m.visible = walk.place === 'ride' && d.hop === 1; const k = (t * .9 + m.userData.k) % 1; m.position.copy(pipe).addScaledVector(f, -k * .4); m.position.y += k * 1.1; m.scale.setScalar(.3 + .6 * Math.sin(k * 3.1)) })
+}
+/* The farm sign hangs lower than her roof. Her cab lifts it on its chains as she goes under, and it swings back behind her. */
+function swingSign(dt) {
+  const s = farmSign.userData, d = drive, fx = Math.sin(d.face), fz = Math.cos(d.face), x = farmSign.position.x - d.p.x, z = farmSign.position.z - d.p.z, ahead = x * fx + z * fz, under = Math.abs(x * fz - z * fx) < 1.2
+  if (!under || ahead > 1.25) s.side = 1; else if (ahead < -1.13) s.side = -1 // which edge of the roof meets it first
+  const k = s.side > 0 ? .62 - ahead : ahead + .5, lift = under && k > 0 && Math.abs(ahead - .06) < 1.19 ? Math.min(1.37, Math.atan2(k, .18)) : 0, way = s.side * Math.sign(fx)
+  s.w += (-20 * Math.sin(s.a) - 1.5 * s.w) * dt; s.a += s.w * dt; if (lift && s.a * way < lift) { s.a = way * lift; s.w = 0 } farmSign.rotation.z = s.a
+}
+/* Getting in and out. drive.hop runs from 0, on the ground beside the steps, to 1, at the wheel; the same way back lets him out. */
+const EXHAUST = trac(.65, 2.78, 2.62), STEP = trac(.95, .75, 1.3), SEAT = trac(0, 1.25, .78), inCab = p => p.clone().applyEuler(ember.rotation).add(ember.position)
+function climb() {
+  const k = drive.hop, up = ease(k, .24, .5), over = ease(k, .48, .78), p = drive.from.clone().setY(ground(drive.from)).lerp(inCab(STEP), up).lerp(inCab(SEAT), over)
+  cabDoor.rotation.y = -2.1 * ease(k, 0, .26) * (1 - ease(k, .76, 1)); p.y += .14 * (Math.sin(up * Math.PI) + Math.sin(over * Math.PI)); return p
 }
 function stepRide(dt) {
   const d = drive, k = d.keys, gas = (k.up ? 1 : 0) - (k.down ? 1 : 0), damp = THREE.MathUtils.damp; let want, turn
   if (gas || k.left || k.right) d.manual = true
-  if (d.manual) { want = gas > 0 ? 2.6 : gas < 0 ? -1.2 : 0; turn = ((k.left ? 1 : 0) - (k.right ? 1 : 0)) * .55 }
+  if (d.manual) { want = gas > 0 ? 2.6 : gas < 0 ? -1.2 : 0; turn = ((k.left ? 1 : 0) - (k.right ? 1 : 0)) * LOCK }
   else { // follow the lane, aiming a little way ahead
     let b = 1e9; LOOP.forEach((p, i) => { const e = Math.hypot(p.x - d.p.x, p.z - d.p.z); if (e < b) { b = e; d.i = i } }); const a = LOOP[(d.i + 7) % LOOP.length], e = Math.atan2(a.x - d.p.x, a.z - d.p.z) - d.face
-    turn = THREE.MathUtils.clamp(Math.atan2(Math.sin(e), Math.cos(e)) * 1.1, -.55, .55); want = walk.on ? 1.7 - Math.abs(turn) : 0
+    turn = THREE.MathUtils.clamp(Math.atan2(Math.sin(e), Math.cos(e)) * 1.4, -LOCK, LOCK); want = walk.on ? 1.7 - Math.abs(turn) * .8 : 0
   }
   d.steer = damp(d.steer, turn, 6, dt); d.v = damp(d.v, want, want ? 2 : 4, dt)
-  const face = d.face + d.v * Math.tan(d.steer) / 1.34 * dt, x = d.p.x + Math.sin(face) * d.v * dt, z = d.p.z + Math.cos(face) * d.v * dt, end = d.v >= 0 ? .75 : -.6
-  if (canDrive(x + Math.sin(face) * end, z + Math.cos(face) * end)) { d.face = face; d.p.x = x; d.p.z = z } else d.v = 0
+  const face = d.face + d.v * Math.tan(d.steer) / WHEELBASE * dt, x = d.p.x + Math.sin(face) * d.v * dt, z = d.p.z + Math.cos(face) * d.v * dt, end = d.v >= 0 ? .95 : -.6
+  const backedUp = d.v < 0 && !clear(d.cp.x - Math.sin(d.cf) * .42, d.cp.z - Math.cos(d.cf) * .42, .55) // the trailer has met something behind it
+  if (!backedUp && canDrive(x + Math.sin(face) * end, z + Math.cos(face) * end)) { d.face = face; d.p.x = x; d.p.z = z } else d.v = 0
 }
-const seatTask = () => { const s = V(Math.cos(drive.face), 0, -Math.sin(drive.face)), i = nearest(drive.p.clone().addScaledVector(s, 1.35)); return { id: 'seat', p: V(cx(i), 0, cz(i)), look: drive.p, act: 'look', hold: .3, board: true } }
-function board() { const w = walk; w.place = 'ride'; w.way = []; w.sent = false; w.bucket = false; w.full = 0; w.v = 0; drive.manual = false; drive.hop = 0; parked.forEach(o => o.x = 999); onRide(true) }
-function park() { [drive.p, drive.cp].forEach((p, i) => Object.assign(parked[i], { x: p.x, z: p.z })); regrid() }
+const beside = () => { const i = nearest(inCab(DOORSTEP)); return V(cx(i), 0, cz(i)) }, seatTask = () => ({ id: 'seat', p: beside(), look: inCab(STEP), act: 'look', hold: .3, board: true })
+function board() { const w = walk; w.place = 'ride'; w.way = []; w.sent = false; w.bucket = false; w.full = 0; w.v = 0; drive.manual = false; drive.hop = 0; drive.from.copy(w.p); parked.forEach(o => o.x = 999); onRide(true) }
+function park() { const d = drive; [d.p, d.cp, d.p.clone().add(V(Math.sin(d.face), 0, Math.cos(d.face)))].forEach((p, i) => Object.assign(parked[i], { x: p.x, z: p.z })); regrid() }
 function alight() { // she stays where he leaves her, and he walks round her from then on
-  const d = drive, w = walk, by = d.p.clone().add(V(Math.cos(d.face) * 1.35, 0, -Math.sin(d.face) * 1.35)); d.v = d.steer = 0; d.keys = {}; park()
-  if (!PLACES.every(q => reach[idx(q.p.x, q.p.z)])) { d.p.set(39.2, 0, -2.3); d.cp.set(39.2, 0, -4.65); d.face = 0; poseTractor(0, 0); park() } // in somebody's way: back to her shed
-  const i = nearest(by); w.p.set(cx(i), 0, cz(i)); w.place = 'roam'; w.v = 0; dogTrail.length = 0; onRide(false)
+  const d = drive, w = walk; let by; w.place = 'roam'; w.v = 0; d.v = d.steer = 0; d.keys = {}; poseTractor(0, 0); park(); by = beside()
+  if ([d.p, d.cp].some(p => onSpan(p.x, p.z)) || !PLACES.every(q => reach[idx(q.p.x, q.p.z)])) { d.p.copy(HOME); d.cp.set(HOME.x, 0, HOME.z - HITCH); d.face = d.hop = 0; poseTractor(0, 0); climb(); park(); by = V(cx(nearest(by)), 0, cz(nearest(by))) } // on the bridge or in somebody's way: back to her shed
+  w.p.copy(by); d.from.copy(by); dogTrail.length = 0; onRide(false)
 }
 
 /* His walk. He roams between the places below, finding his own way round whatever is in between. */
@@ -1553,10 +1628,12 @@ pail.position.y = -.4; bucket.position.set(.47, -2.35, .2); bucket.visible = fal
 const dropMats = ['#a8dcea', '#e9c25a'].map(color => new THREE.MeshStandardMaterial({ color, roughness: .5 })), drops = Array.from({ length: 12 }, (_, i) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.035, 0), dropMats[0]); m.name = 'Drop'; m.visible = false; m.userData.o = i / 12; world.add(m); return m })
 
 function stepDwarf(dt, t, turning) {
-  const w = walk, damp = THREE.MathUtils.damp; let want = 0, head = w.face, q, act = null; w.t += dt
+  const w = walk, damp = THREE.MathUtils.damp; let want = 0, head = w.face, q, act = null; w.t += dt; swingSign(dt)
   // The door opens while he is on his way through, and he waits for it
   w.open = damp(w.open, w.place === 'door' ? 1 : 0, 5, dt); doorLeaf.rotation.y = DOOR_AZ + w.open * 1.6
-  if (w.place === 'roam') {
+  if (w.place === 'roam' && drive.hop > 0) { // climbing down, his face to the tractor
+    drive.hop = Math.max(0, drive.hop - dt / 1.2); w.v = 0; q = w.p; if (drive.hop < .75) head = Math.atan2(drive.p.x - w.p.x, drive.p.z - w.p.z); if (!drive.hop) climb() // which shuts the cab door
+  } else if (w.place === 'roam') {
     const go = w.on || w.sent || w.home
     if (w.home && w.task) { w.task = null; w.next = null; w.way = route(w.p, STEP_OUT) }
     if (w.way.length) {
@@ -1584,7 +1661,8 @@ function stepDwarf(dt, t, turning) {
     if (!want) w.v = damp(w.v, 0, 9, dt)
     q = w.p
   } else if (w.place === 'ride') {
-    stepRide(dt); poseTractor(dt, t); w.v = 0; w.face = head = drive.face; w.turn = 0; q = drive.p.clone().addScaledVector(V(Math.sin(head), 0, Math.cos(head)), -.42); w.p.copy(q); drive.hop = Math.min(1, drive.hop + dt * 2)
+    drive.hop = Math.min(1, drive.hop + dt / 1.5); if (drive.hop === 1) stepRide(dt); poseTractor(dt, t); w.v = 0; w.turn = 0; q = drive.p; w.p.copy(q)
+    if (drive.hop > .48) head = drive.face; if (drive.hop === 1) w.face = head
   } else if (w.place === 'door') {
     const inward = w.home; head = inward ? DOOR_AZ + Math.PI : DOOR_AZ
     const facing = Math.cos(w.face - head) > .998 || w.v > .1 // square up first, so the axe clears the jamb
@@ -1605,26 +1683,27 @@ function stepDwarf(dt, t, turning) {
     q = w.p
   }
   const going = want > 0, riding = w.place === 'ride', indoors = !riding && w.place !== 'roam', fast = Math.min(1, w.v / 1.25)
-  w.face = near01(w.face, head, going ? 7 : 4, dt)
+  w.face = near01(w.face, head, drive.hop ? 11 : going ? 7 : 4, dt)
   w.turn = turning && !going && !act ? (w.turn + dt * .45) % (Math.PI * 2) : near01(w.turn, 0, 5, dt)
   w.gait = damp(w.gait, Math.min(1, w.v / .3), 8, dt); w.phase += w.v * dt / lerp(.36, .62, fast) * Math.PI * 2
   const g = w.gait, a = Math.sin(w.phase), lift = Math.abs(Math.cos(w.phase)), swing = lerp(.55, .8, fast)
   const hub = Math.hypot(q.x - HUB.x, q.z - HUB.z)
   dwarf.position.set(q.x, Math.max(ground(q), indoors ? FLOOR * (1 - THREE.MathUtils.smoothstep(hub, 2.26, 2.5)) : 0), q.z)
-  dwarf.rotation.y = w.face + w.turn
-  if (riding) dwarf.position.y = ember.position.y + .74 + Math.sin(drive.hop * Math.PI) * .5
+  const inside = ease(drive.hop, .48, .78); if (drive.hop) dwarf.position.copy(climb())
+  dwarf.rotation.set(ember.rotation.x * inside, w.face + w.turn, 0, 'YXZ'); body.scale.x = 1 - .1 * inside // elbows in, it is a small cab
+  const racked = ease(drive.hop, .4, .52); limbs.axe.scale.setScalar(Math.max(.001, 1 - racked)); spare.visible = racked > 0; spare.scale.setScalar(dwarf.scale.x * racked)
   limbs.legR.rotation.x = -a * swing * g; limbs.legL.rotation.x = a * swing * g
   // What his hands are doing
   const beat = (w.t - (w.began || 0)), hit = act === 'chop' ? (beat * .75) % 1 : 0
   w.bend = damp(w.bend, act === 'fill' ? .34 * ease(beat, .3, 1.4) * (1 - ease(beat, 2.6, 3.6)) : act === 'water' ? .12 : act === 'chop' ? .06 + .2 * ease(hit, .5, .62) * (1 - ease(hit, .7, .95)) : 0, 9, dt)
   w.lift = damp(w.lift, { fill: .55, water: 1.15, warm: 1.25, feed: .75 + .35 * Math.sin(t * 4) }[act] || 0, 6, dt)
   w.chop = damp(w.chop, act === 'chop' ? 1 : 0, 6, dt)
-  limbs.arm.rotation.x = -a * (w.bucket ? .12 : .5) * g - w.lift - (riding ? 1.05 + drive.steer * .4 : 0)
+  limbs.arm.rotation.x = -a * (w.bucket ? .12 : .5) * g - w.lift - (1.05 + drive.steer * .3) * inside
   bucket.visible = w.bucket && !indoors; pail.visible = w.full > .3; bucket.rotation.x = -limbs.arm.rotation.x - w.bend + (act === 'water' ? .95 + .2 * Math.sin(t * 3) : 0)
   body.position.y = (lift - 1) * .1 * g; body.rotation.set(.05 * g * (1 + fast) + w.bend, a * .07 * g, a * .035 * g)
   // On the move the axe rests on his shoulder, closer to upright around the furniture; standing, he plants it
   const lean = indoors ? lerp(.3, .96, THREE.MathUtils.smoothstep(hub, .5, 1.2) * (1 - THREE.MathUtils.smoothstep(hub, 2.4, 2.7))) : .96
-  w.carry = damp(w.carry, indoors || w.bucket || riding ? 1 : Math.min(1, w.v / .3), 8, dt)
+  w.carry = damp(w.carry, indoors || w.bucket || drive.hop ? 1 : Math.min(1, w.v / .3), 8, dt)
   const rest = -w.carry * (lean + .03 * lift * g), swingAxe = lerp(-.75, 1.05, ease(hit, .45, .6) * (1 - ease(hit, .72, 1)))
   limbs.axe.rotation.set(lerp(rest, swingAxe, w.chop), lerp(-w.carry, 1, w.chop) * Math.PI / 2, 0); limbs.axe.position.y = 3.25 + w.chop * .5
   body.scale.y = 1 + Math.sin(t * 1.7) * .006 * (1 - g)
@@ -1721,6 +1800,7 @@ const haloTex = (() => { const c = document.createElement('canvas'); c.width = c
   g.addColorStop(0, '#fff'); g.addColorStop(.35, '#ffffff55'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c) })()
 const halos = [[1.0, 3.0, 1.2, 2, '#ffae3d'], [1.05, 5.3, 1.25, 2, '#ffae3d'], [-1.2, 5.3, .8, 2, '#ffae3d'], [1.1, 6.95, 1.35, 1.9, '#ffae3d'], [1.65, 5.3, .15, 1.8, '#ffae3d'], [pot.x, 1.1, pot.z, 2, '#6dff45'], [FIRE.x, .55, FIRE.z, 2.8, '#ff9a4a'], ...nightGlows.map(p => [p.x, p.y, p.z, 1.7, '#ffae3d'])].map(([x, y, z, s, c]) => {
   const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); h.position.set(x, y, z); h.scale.setScalar(s); h.name = 'Halo'; world.add(h); return h })
+for (const [x, y, z, s] of [[.65, 1.17, 2.99, 1.1], [-.65, 1.17, 2.99, 1.1], [0, 2.75, 1.2, 2.4]]) { const h = halos[7].clone(); h.material = h.material.clone(); h.position.copy(trac(x, y, z)); h.scale.setScalar(s); ember.add(h); halos.push(h) } // Ember's headlights, and a lamp in the cab
 const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 2400 }, () => {
   const y = rnd(-1, 1), a = rnd(0, 6.283), r = Math.sqrt(1 - y * y) * 420; return [Math.sin(a) * r, y * 420, Math.cos(a) * r] }).flat(), 3)),
   new THREE.PointsMaterial({ color: '#fff3d0', size: 2, sizeAttenuation: false, transparent: true, depthWrite: false }))
