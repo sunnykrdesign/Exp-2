@@ -28,6 +28,8 @@ A bridge leads east to Bram's family farm: a farmhouse, big barn, treehouse, gre
 
 The village and the farm sit in one big floating island: wooded hills, a mountain with Echo Cave, a second river that flows under the long bridge, and grass hanging over dark rock cliffs. This wider land is scenery; the dwarf stays in the village and on the farm. It is built in the "wider land" part of `index.html` (`landY` gives its height at any point).
 
+Fences, signposts, lamp posts, barrels, bridge rails and the farm gate share one set of rough wooden parts (`post`, `plank`, `railing`, `lampPost`, `cooper`) in the "wooden props" part of `index.html`. Build new ones inside `ownDraws`, which keeps the random numbers of everything after them unchanged. The film files share the page's names, so check a new helper's name isn't already used there.
+
 Trees, logs and stumps are grown by `growPine`, `growLeafy`, `growLog` and `growStump` in the "trees and wood" part of `index.html`.
 
 - `wizard-tower/index.html`: the interactive scene. All geometry is built in code; three.js loads from a CDN, so it needs an internet connection.

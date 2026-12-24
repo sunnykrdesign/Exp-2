@@ -154,6 +154,69 @@ const C = {
   red: '#c75452', cream: '#f0dfc8', iron: '#625a7c', gold: '#dea148', glow: '#ffe27c', path: '#ab9c98', soil: '#d9ae78', earth: '#8a5f45', earthDk: '#74503c', rock: '#8f8c97', rockDk: '#7d7a88'
 }
 
+/* ---------- wooden props: fences, signposts, lamp posts, barrels ----------
+   Rough carpentry shared by the whole island. M is a matrix that places the prop. */
+const PLANKS = ['#966a46', '#a4764f', '#8a5f40', '#9d7048'], POST = '#74492f', BAND = '#3f3a48'
+const plankTone = () => PLANKS[Math.floor(rnd(0, PLANKS.length))]
+// Props draw random numbers of their own. `used` is how many the earlier props drew, so everything built after them stays put
+const ownDraws = (used, x, z, f) => { const keep = seed; seed = 1 + Math.abs(Math.round(x * 7919 + z * 104729)) % 2147483000; for (let i = 0; i < 3; i++) rnd(); f(); seed = keep; while (used-- > 0) rnd() }
+/* A square post with a bevelled top. lean pushes its middle and top aside, for crooked ones; bands are heights of iron collars, the first with a ring facing `ringAz`. */
+function post(B, M, w, h, { lean = 0, bands = [], ringAz, c = POST } = {}) {
+  const j = w * .05, sq = (k, y, dx = 0) => ring(w * Math.SQRT1_2 * k, y, 4, 45).map(p => p.add(V(dx + rnd(-j, j), 0, rnd(-j, j)))), up = h - w * .4
+  B.add(loft([sq(1.08, 0), ...(lean ? [sq(1.02, h * .3, -lean * .4), sq(.98, h * .62, lean * .7)] : []), sq(1, up, lean), sq(.5, h, lean)]), c, M)
+  bands.forEach((y, i) => {
+    const r = w * Math.SQRT1_2, dx = lean * (y > h * .5 ? .7 : 0)
+    B.add(lathe([[r, y - .035], [r * 1.18, y - .035], [r * 1.18, y + .035], [r, y + .035]], 4, 45, false, false), BAND, M.clone().multiply(at(dx, 0, 0)))
+    if (i || ringAz === undefined) return
+    const q = (g, ...p) => B.add(g, BAND, M.clone().multiply(at(dx, y, 0, 0, ringAz)).multiply(at(...p)), { ink: false }); q(box(.045, .05, .035), 0, 0, w * .6); q(new THREE.TorusGeometry(.05, .013, 4, 8), 0, -.045, w * .6 + .022, -.18)
+  })
+}
+/* A wide plank from a to b (inside M), h tall and d thick: wavy edges, notched ends, or a point at b. bolts are distances in from each end. */
+function plank(B, M, a, b, h, d, { point = false, bolts = [], c = plankTone(), facing = 1 } = {}) {
+  const X = b.clone().sub(a), L = X.length(), l = L / 2, u = h / 2, w = () => rnd(-.09, .09) * h, n = () => Math.min(.05, h * .3) * rnd(.6, 1.2); X.normalize()
+  const end = s => { const e = n(), t = rnd(-.25, .25) * h, k = rnd() < .5; return [[s * l, -u + w()], [s * (l - e * .2), t - h * .16], [s * (l - e), t], [s * (l - (k ? e * .8 : 0)), t + h * .16], [s * (l - (k ? e * .5 : 0)), u + w()]] }
+  const right = point ? [[l - h * .62, -u * 1.12], [l, w()], [l - h * .55, u * 1.12]] : end(1), P = [[-l * .3, -u + w()], [l * .35, -u + w()], ...right, [l * .3, u + w()], [-l * .35, u + w()], ...end(-1).reverse()]
+  const Z = V(0, 1, 0).addScaledVector(X, -X.y).normalize(), Y = Z.clone(); Z.crossVectors(X, Y); const q = M.clone().multiply(new THREE.Matrix4().makeBasis(X, Y, Z).setPosition(a.clone().lerp(b, .5)))
+  B.add(extrude(poly(P), d), c, q.clone().multiply(at(0, 0, -d / 2)))
+  for (const e of bolts) for (const s of [-1, 1]) B.add(lathe([[.026, 0], [.026, .012], [.014, .024]], 6, 0, false), BAND, q.clone().multiply(at(s * (l - e), rnd(-.1, .1) * h, facing * d / 2, facing * Math.PI / 2)), { ink: false })
+}
+/* Posts at each of pts with two planks across every gap. side is the way the planks face. */
+function railing(B, pts, { w = .15, h = .74, y = [.24, .52], plankH = .16, side, closed = true, brace = 3, bands = 4, id = 0 }) {
+  const M = new THREE.Matrix4(), az = Math.atan2(side.x, side.z), off = w / 2 + .022, near = (p, y) => V(p.x + side.x * off, p.y + y, p.z + side.z * off)
+  pts.forEach((p, i) => { if (closed || i < pts.length - 1) post(B, at(p.x, p.y - .06, p.z, 0, az + rnd(-.05, .05), rnd(-.025, .025)), w * rnd(.95, 1.08), h + .06 + rnd(-.02, .05), (i + id) % bands === 1 ? { bands: [h - .13], ringAz: 0 } : {}) })
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], g = b.clone().sub(a).normalize().multiplyScalar(.012), facing = Math.sign(side.x * (a.z - b.z) + side.z * (b.x - a.x)) || 1
+    for (const k of y) plank(B, M, near(a, k + rnd(-.022, .022)).add(g), near(b, k + rnd(-.022, .022)).sub(g), plankH * rnd(.92, 1.08), .042, { bolts: [.05], facing })
+    if ((i + id) % brace === 1) { const o = side.clone().multiplyScalar(.04), f = (i + id) % 2, d = b.clone().sub(a).multiplyScalar(.06); plank(B, M, near(a, f ? y[0] - .06 : y[1] + .06).add(o).add(d), near(b, f ? y[1] + .06 : y[0] - .06).add(o).sub(d), .1, .036, { bolts: [.07], c: PLANKS[2], facing }) }
+  }
+}
+/* A closed paddock, w by d. */
+const paddock = (B, x, z, w, d, o) => { const c = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]]; c.forEach(([ax, az], i) => {
+  const [bx, bz] = c[(i + 1) % 4], l = Math.hypot(bx - ax, bz - az), n = Math.round(l / 1.05); railing(B, Array.from({ length: n + 1 }, (_, k) => V(x + lerp(ax, bx, k / n), 0, z + lerp(az, bz, k / n))), { side: V((bz - az) / l, 0, -(bx - ax) / l), closed: false, id: i * 2, ...o }) }) }
+/* Links of chain hanging from y1 down to y0. */
+const chain = (B, M, y0, y1) => { const n = Math.max(2, Math.round((y1 - y0) / .05)), s = (y1 - y0) / n; for (let i = 0; i < n; i++) B.add(new THREE.TorusGeometry(.021, .008, 3, 6).scale(1, s / .05 * 1.35, 1), BAND, M.clone().multiply(at(0, y0 + (i + .5) * s, 0, 0, i % 2 * Math.PI / 2)), { ink: false }) }
+/* An iron lantern, .36 tall, standing on M's origin; its glass goes in the glowing batch. */
+function hungLantern(B, L, M) {
+  const q = (g, ...p) => B.add(g, BAND, M.clone().multiply(at(...p)), { ink: false })
+  q(lathe([[.07, 0], [.105, .015], [.105, .045]], 6), 0, 0, 0); q(lathe([[.13, .235], [.115, .265], [.035, .335], [.035, .36]], 6), 0, 0, 0)
+  for (let i = 0; i < 6; i++) q(box(.016, .2, .016), Math.sin(i * 1.0472) * .092, .14, Math.cos(i * 1.0472) * .092); L.add(lathe([[.078, .04], [.086, .24]], 6), C.glow, M, { ink: false })
+}
+/* A thick post and beam with a diagonal brace, and a lantern on a chain LAMP.x to one side. */
+const LAMP = { x: .36, y: 1.32 }
+function lampPost(B, L, x, z) {
+  const M = at(x, 0, z), h = 2.06; B.add(lathe([[.2, 0], [.18, .1], [.13, .17]], 6), C.stone, M)
+  post(B, M, .15, h, { bands: [.62, 1.3], ringAz: -Math.PI / 2 }); plank(B, M, V(-.2, 1.86, 0), V(.52, 1.86, 0), .12, .12, { c: POST }); plank(B, M, V(.05, 1.42, 0), V(.27, 1.83, 0), .075, .07, { c: PLANKS[2] })
+  for (const s of [-1, 1]) B.add(lathe([[.026, 0], [.026, .012], [.014, .024]], 6, 0, false), BAND, at(x, 1.86, z + s * .075, s * Math.PI / 2), { ink: false })
+  B.add(box(.05, .13, .13), BAND, at(x + LAMP.x, 1.86, z), { ink: false }); chain(B, M.clone().multiply(at(LAMP.x, 0, 0)), LAMP.y + .35, 1.8); hungLantern(B, L, M.clone().multiply(at(LAMP.x, LAMP.y, 0)))
+}
+/* A faceted barrel, r wide at the belly and h tall, with iron hoops and a plank lid. add takes (geometry, colour, options). */
+function cooper(add, r, h) {
+  const n = 10, belly = [[.78, 0], [.95, .26], [1, .5], [.95, .74], [.78, 1]], rAt = t => { const i = Math.max(1, belly.findIndex(b => b[1] >= t)), [a, b] = [belly[i - 1], belly[i]]; return lerp(a[0], b[0], (t - a[1]) / (b[1] - a[1])) * r }, top = r * .78 - r * .13
+  add(lathe([...belly.map(([k, y]) => [k * r, y * h]), [top, h], [top, h * .94]], n), PLANKS[0], { vary: .035, quads: true })
+  for (const [t, w] of [[.05, .07], [.27, .065], [.665, .065], [.88, .07]]) { const a = rAt(t) - .004, b = rAt(t + w) - .004, o = r * .055; add(lathe([[a, t * h], [a + o, t * h], [b + o, (t + w) * h], [b, (t + w) * h]], n, 0, false, false), BAND) }
+  for (let i = 0; i < 4; i++) { const x0 = (i / 2 - 1) * top * .96, x1 = ((i + 1) / 2 - 1) * top * .96 - .008, z = x => Math.sqrt(Math.max(0, top * top - x * x)) * .93; const g = extrude(poly([[x0, -z(x0) - .004], [x1, -z(x1) - .004], [x1, z(x1) + .004], [x0, z(x0) + .004]]), h * .035); g.rotateX(-Math.PI / 2); g.translate(0, h * (.94 + i % 2 * .014), 0); add(g, PLANKS[(i * 2 + 1) % 4]) }
+}
+
 /* ---------- model ---------- */
 const world = new THREE.Group(); world.name = 'WizardTowerIsland'
 const S = new Batch(), G = new Batch(), H = new Batch(), W = new Batch(), WG = new Batch() // solids, glowing parts, chimney, tower, tower windows
@@ -381,7 +444,7 @@ let flames
     const w = wall(258, 1.32)
     for (const s of [-1, 1]) w(box(.05, 1.7, .05), C.timber, s * .15, .82, .1, -.12); for (let k = 0; k < 6; k++) w(box(.3, .04, .04), C.timberDk, 0, .18 + k * .26, .1 + (.82 - .18 - k * .26) * .12)
   }
-  for (const [az, d, q] of [[82, 1.18, 1], [352, 1.2, .8]]) { const w = wall(az, d); w(lathe([[.15 * q, 0], [.2 * q, .2 * q], [.15 * q, .42 * q]], 10), C.timber, 0, 0, 0); for (const y of [.07, .33]) w(lathe([[.185 * q, y * q], [.185 * q, y * q + .04]], 10), C.iron, 0, 0, 0) }
+  for (const [az, d, q] of [[82, 1.18, 1], [352, 1.2, .8]]) { const w = wall(az, d); cooper((g, c, o) => w(g, c, 0, 0, 0, 0, az, 0, F, o), .2 * q, .42 * q) }
 
   R.ink = [] // no outlines, or those of the hidden walls would hang in the air
   const walls = R.build(solidMat, 'RoomWalls'); walls.castShadow = false
@@ -515,12 +578,10 @@ const fadeable = (m, x, z, r) => { m.traverse(o => { if (o.material) o.material 
 
 { // Bridge, and the jetty where he fills his bucket
   for (let i = -6; i <= 6; i++) { const x = i * .23; V0.add(box(.21, .08, 1.36), i % 2 ? C.timber : '#a4764f', at(BRIDGE.x + x, deckY(x) - .04, BRIDGE.z, 0, 0, -Math.atan(.28 * x))) }
-  for (const s of [-1, 1]) {
-    const pt = (x, y) => V(BRIDGE.x + x, deckY(x) + y, BRIDGE.z + s * .66)
-    for (const x of [-1.4, -.5, .5, 1.4]) V0.add(box(.11, .62, .11), C.timberDk, at(BRIDGE.x + x, deckY(x) + .2, BRIDGE.z + s * .66))
-    for (const [a, b] of [[-1.4, -.5], [-.5, .5], [.5, 1.4]]) V0.add(...beam(pt(a, .43), pt(b, .43), .08).slice(0, 1), C.timber, beam(pt(a, .43), pt(b, .43), .08)[1])
+  ownDraws(192, BRIDGE.x, BRIDGE.z, () => { for (const s of [-1, 1]) {
+    railing(V0, [-1.4, -.5, .5, 1.4].map(x => V(BRIDGE.x + x, deckY(x) - .04, BRIDGE.z + s * .66)), { side: V(0, 0, s), w: .14, h: .68, y: [.25, .49], plankH: .14, bands: 3, id: s > 0 ? 0 : 1 })
     V0.add(box(2.9, .14, .1), C.timberDk, at(BRIDGE.x, -.02, BRIDGE.z + s * .6)); solidBox(BRIDGE.x, BRIDGE.z + s * .66, 2.9, .1)
-  }
+  } })
   for (let i = 0; i < 7; i++) V0.add(box(.2, .07, .95), i % 2 ? C.timber : '#a4764f', at(DOCK.x + .75 - i * .22, .065, DOCK.z))
   for (const x of [-.6, .55]) for (const s of [-1, 1]) V0.add(box(.12, .75, .12), C.timberDk, at(DOCK.x + x, -.12, DOCK.z + s * .5))
 }
@@ -583,15 +644,7 @@ const MILL = [11, -6.9, -12], sails = new THREE.Group(); sails.name = 'Sails'
 }
 
 /* Farms */
-function fence(x, z, w, d, gap) { // gap: leave the side facing +z or -z open
-  const c = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]]
-  c.forEach(([ax, az], i) => {
-    if (gap === i) return
-    const [bx, bz] = c[(i + 1) % 4], n = Math.round(Math.hypot(bx - ax, bz - az) / .8)
-    for (let k = 0; k <= n; k++) V0.add(box(.1, .66, .1), C.timberDk, at(x + lerp(ax, bx, k / n), .32, z + lerp(az, bz, k / n), 0, rnd(-.1, .1)))
-    for (const y of [.28, .5]) { const [g, m] = beam(V(x + ax, y, z + az), V(x + bx, y, z + bz), .05, .09); V0.add(g, C.timber, m) }
-  })
-}
+function fence(x, z, w, d, used) { ownDraws(used, x, z, () => paddock(V0, x, z, w, d)) }
 const tuft = (x, z, h, c, n = 5, r = .06) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + x * 9; CR.add(new THREE.ConeGeometry(.026, h * rnd(.8, 1.1), 3), c, at(x + Math.sin(a) * r, h / 2, z + Math.cos(a) * r, Math.cos(a) * .2, 0, -Math.sin(a) * .2), NOINK) } }
 function field(x, z, w, d, crop) {
   V0.add(lathe([[Math.SQRT1_2, -.02], [Math.SQRT1_2, .05]], 4, 45), C.earthDk, at(x, 0, z).scale(V(w, 1, d))); solidBox(x, z, w, d)
@@ -616,12 +669,12 @@ field(-11.9, -1.2, 3.8, 2.4, wheat); field(-11.9, 2.7, 3.8, 2.8, greens); field(
   for (const [x, y, z, r] of [[-10.35, .28, -7.4, 0], [-10.95, .28, -7.55, .3], [-10.6, .82, -7.5, .1]]) { V0.add(new THREE.CylinderGeometry(.28, .28, .55, 10), '#d8b25c', at(x, y, z, 0, r, Math.PI / 2)); for (const s of [-.14, .14]) V0.add(new THREE.CylinderGeometry(.286, .286, .035, 10), C.timberDk, at(x, y, z, 0, r, Math.PI / 2).multiply(at(0, s, 0)), NOINK) }
   solid(-10.65, -7.5, .6)
 }
-const barrel = (x, z, s = 1) => { const m = at(x, 0, z, 0, x, 0, s); V0.add(lathe([[.19, 0], [.25, .28], [.19, .56]], 10), C.timber, m); for (const y of [.1, .42]) V0.add(lathe([[.235, y], [.235, y + .05]], 10), C.iron, m); solid(x, z, .25 * s) }
+const barrel = (x, z, s = 1) => { const m = at(x, 0, z, 0, x, 0, s); ownDraws(140, x, z, () => cooper((g, c, o) => V0.add(g, c, m, o), .25, .56)); solid(x, z, .25 * s) }
 barrel(9.75, -.4); barrel(-7.9, 8.5); barrel(12.9, 2.6, .9); barrel(9.35, 7.6)
 
 // Sheep pasture, chicken coop, the cow's corner
-const PEN = { x: 5.6, z: 9.9, w: 5.2, d: 2.9 }, YARD = { x: 1, z: 8.6, w: 2.6, d: 2.2 }, COW = { x: -9.9, z: -5.4, w: 1.2, d: 2.2 }
-for (const p of [PEN, YARD]) { fence(p.x, p.z, p.w, p.d); solidBox(p.x, p.z, p.w, p.d) }
+const PEN = { x: 5.6, z: 9.9, w: 5.2, d: 2.9, used: 434 }, YARD = { x: 1, z: 8.6, w: 2.6, d: 2.2, used: 304 }, COW = { x: -9.9, z: -5.4, w: 1.2, d: 2.2 }
+for (const p of [PEN, YARD]) { fence(p.x, p.z, p.w, p.d, p.used); solidBox(p.x, p.z, p.w, p.d) }
 solidBox(COW.x, COW.z, 1.9, 2.9)
 {
   const m = (...a) => at(.35, 0, 9.05, 0, .35).multiply(at(...a)); V0.add(box(.95, .6, .7), '#b1504a', m(0, .52, 0)); for (const x of [-.4, .4]) for (const z of [-.28, .28]) V0.add(box(.08, .3, .08), C.timberDk, m(x, .13, z))
@@ -646,9 +699,13 @@ for (const az of [115, 200, 285]) { const x = FIRE.x + Math.sin(rad(az)) * 1.35,
   for (let r = 0; r < 3; r++) for (let i = 0; i < 5 - r; i++) { V0.add(new THREE.CylinderGeometry(.12, .12, .8, 7), C.trunk, at(-3.55 + (i + r / 2) * .25, .12 + r * .21, 8.3, Math.PI / 2)); V0.add(new THREE.CylinderGeometry(.09, .09, .82, 7), '#d8b083', at(-3.55 + (i + r / 2) * .25, .12 + r * .21, 8.3, Math.PI / 2), NOINK) } solidBox(-3.05, 8.3, 1.3, .9)
 }
 const POSTS = [[3.9, 5.9], [-4.35, 2.1], [-8.35, 1.95], [7.1, -3.6], [10.2, 4.3], [-8.0, 6.6], [-3.75, -4.9]]
-for (const [x, z] of POSTS) { V0.add(box(.1, 1.65, .1), C.timberDk, at(x, .82, z)); V0.add(box(.4, .07, .07), C.timberDk, at(x + .14, 1.6, z)); V0.add(lathe([[.08, 0], [.13, .06], [.13, .1], [.02, .22]], 6), C.iron, at(x + .28, 1.34, z)); G.add(lathe([[.06, 0], [.1, .05], [.1, .2]], 6), C.glow, at(x + .28, 1.12, z), NOINK); solid(x, z, .1); nightGlows.push(V(x + .28, 1.22, z)) }
+for (const [x, z] of POSTS) { ownDraws(108, x, z, () => lampPost(V0, G, x, z)); solid(x, z, .1); nightGlows.push(V(x + LAMP.x, LAMP.y + .14, z)) }
 {
-  V0.add(box(.12, 1.5, .12), C.timberDk, at(4.35, .75, 2.75)); [[.2, 1.3, .2], [-.6, 1.05, -.9]].forEach(([r, y]) => V0.add(extrude(poly([[-.4, -.1], [.32, -.1], [.46, 0], [.32, .1], [-.4, .1]]), .05), C.timber, at(4.35, y, 2.8, 0, r))); solid(4.35, 2.75, .12)
+  ownDraws(44, 4.35, 2.75, () => { // a crooked post with rough pointed boards
+    const M = at(4.35, 0, 2.75, 0, .1, -.05); V0.add(lathe([[.22, 0], [.19, .1], [.12, .16]], 6), C.stone, at(4.35, 0, 2.75)); post(V0, M, .15, 1.68, { lean: .05, bands: [.5], ringAz: 0 })
+    for (const [r, y, l, t] of [[.2, 1.4, .56, .05], [-.6, 1.1, .54, -.06]]) plank(V0, at(4.35 + .05, y, 2.75, 0, r).multiply(at(0, 0, .105, 0, 0, t)), V(-l * .72, 0, 0), V(l, 0, 0), .24, .055, { point: true, c: PLANKS[r > 0 ? 1 : 3] })
+    for (const [r, y] of [[.2, 1.4], [-.6, 1.1]]) for (const k of [-1, 1]) V0.add(lathe([[.026, 0], [.026, .012], [.014, .024]], 6, 0, false), BAND, at(4.4, y, 2.75, 0, r).multiply(at(k * .035, k * .05, .132, Math.PI / 2)), NOINK)
+  }); solid(4.35, 2.75, .12)
 }
 
 // More trees: pines from the garden's own maker, and round leafy ones
@@ -707,9 +764,9 @@ const STORIES = {
 const tell = (m, id) => { m.traverse(o => o.userData.story = id); return m }
 
 /* Hand-made details shared by every building */
-const signTex = (text, bg = '#7d5335', fg = '#fff0d2') => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, 512, 128); x.strokeStyle = fg; x.lineWidth = 6; x.strokeRect(12, 12, 488, 104); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let s = 74; do x.font = `900 ${s}px Nunito,"Avenir Next","Segoe UI",sans-serif`; while (x.measureText(text).width > 440 && (s -= 4)); x.fillText(text, 256, 68); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t }
+const signTex = (text, bg = '#7d5335', fg = '#fff0d2') => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, 512, 128); x.fillStyle = 'rgba(30,14,16,.2)'; for (const [a, y, l] of [[0, 62, 512], [30, 22, 150], [300, 34, 190], [70, 98, 210], [390, 106, 90]]) x.fillRect(a, y, l, y === 62 ? 5 : 3); x.strokeStyle = fg; x.lineWidth = 6; x.strokeRect(12, 12, 488, 104); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let s = 74; do x.font = `900 ${s}px Nunito,"Avenir Next","Segoe UI",sans-serif`; while (x.measureText(text).width > 440 && (s -= 4)); x.fillText(text, 256, 68); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t }
 function sign(B, text, m, w = 1.3, bg) { // painted board, readable from the front
-  const h = w / 4; B.add(box(w + .08, h + .08, .06), C.timberDk, m); const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: signTex(text, bg), roughness: .9 })); p.applyMatrix4(m.clone().multiply(at(0, 0, .034))); p.name = 'Sign'; extras.push(p)
+  const h = w / 4, e = m.elements; ownDraws(12, e[12], e[14], () => { for (const s of [-1, 1]) plank(B, m, V(-w / 2 - .13 - rnd(0, .05), s * (h / 4 + .02), 0), V(w / 2 + .13 + rnd(0, .05), s * (h / 4 + .02) + rnd(-.01, .01), 0), h / 2 + .035, .06, { bolts: [.09], c: PLANKS[s > 0 ? 0 : 2] }) }); const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: signTex(text, bg), roughness: .9 })); p.applyMatrix4(m.clone().multiply(at(0, 0, .034))); p.name = 'Sign'; extras.push(p)
 }
 function slope(B, M, [ax, ay], [bx, by], d, c, size = .32) { // a tiled roof slope from its top edge a down to b, d deep
   const l = Math.hypot(bx - ax, by - ay), an = Math.atan2(by - ay, bx - ax), nx = -Math.sin(an) * Math.sign(Math.cos(an)), ny = Math.abs(Math.cos(an)), rows = Math.max(2, Math.round(l / size)), cols = Math.max(2, Math.round(d / size))
@@ -799,9 +856,11 @@ const FC = new Batch(), pumpFan = new THREE.Group(), swing = new THREE.Group(), 
 
   // Bridge between the islands, and the farm gate
   for (let x = SPAN.x0, i = 0; x <= SPAN.x1; x += .23, i++) add(E, box(.2, .09, 1.9 + rnd(-.08, .08)), ['#966a46', '#a4764f', '#8a5f40'][i % 3], x, spanY(x) - .035, SPAN.z, 0, rnd(-.02, .02), Math.atan(.42 * Math.PI / CROSS * Math.cos(Math.PI * (x - SPAN.x0) / CROSS)))
-  for (const s of [-1, 1]) { const y = k => SPAN.x0 + CROSS * k, p = (k, h) => V(y(k), spanY(y(k)) + h, SPAN.z + s * .95); for (let i = 0; i <= 8; i++) add(E, box(.13, .85, .13), C.timberDk, y(i / 8), spanY(y(i / 8)) + .3, SPAN.z + s * .95); for (let i = 0; i < 8; i++) for (const h of [.38, .66]) { const [g, m] = beam(p(i / 8, h), p((i + 1) / 8, h), .07, .09); FB.add(g, C.timber, m, NOINK) } for (let i = 0; i < 8; i++) { const [g, m] = beam(p(i / 8, -.18), p((i + 1) / 8, -.18), .2, .2); FB.add(g, C.timberDk, m, NOINK) } for (const k of [.22, .78]) { const [g, m] = beam(p(k, -.2), V(k < .5 ? 16.9 : 23.7, -2, SPAN.z + s * .7), .15, .15); FB.add(g, C.timberDk, m, NOINK) } solidBox((SPAN.x0 + SPAN.x1) / 2, SPAN.z + s * .98, CROSS, .1) }
-  { const m = fr(25.3, 3.7, -90); for (const s of [-1, 1]) { add(m, box(.24, 2.7, .24), C.timberDk, s * 1.5, 1.35, 0); add(m, lathe([[.32, 0], [.28, .3], [.16, .4]], 7), C.stone, s * 1.5, 0, 0); const [g, q] = beam(V(s * 1.5, 1.95, 0), V(s * .9, 2.6, 0), .1, .1); FB.add(g, C.timber, m(0, 0, 0).multiply(q), NOINK); solid(25.3, 3.7 + s * 1.5, .26); add(m, box(.28, .1, .28), C.iron, s * 1.5, 2.74, 0) }
-    add(m, box(3.8, .2, .2), C.timberDk, 0, 2.62, 0); for (const s of [-1, 1]) add(m, box(.03, .3, .03), C.iron, s * .7, 2.4, 0); sign(FB, 'Bram’s Farm', m(0, 2.05, 0), 1.9, '#7d4a35') }
+  ownDraws(840, SPAN.x0, SPAN.z, () => { for (const s of [-1, 1]) { const y = k => SPAN.x0 + CROSS * k, p = (k, h) => V(y(k), spanY(y(k)) + h, SPAN.z + s * .95); railing(FB, Array.from({ length: 9 }, (_, i) => p(i / 8, -.06)), { side: V(0, 0, s), w: .16, h: .86, y: [.34, .64], plankH: .16, id: s > 0 ? 0 : 1 }); for (let i = 0; i < 8; i++) { const [g, m] = beam(p(i / 8, -.18), p((i + 1) / 8, -.18), .2, .2); FB.add(g, C.timberDk, m, NOINK) } for (const k of [.22, .78]) { const [g, m] = beam(p(k, -.2), V(k < .5 ? 16.9 : 23.7, -2, SPAN.z + s * .7), .15, .15); FB.add(g, C.timberDk, m, NOINK) } solidBox((SPAN.x0 + SPAN.x1) / 2, SPAN.z + s * .98, CROSS, .1) } })
+  { const m = fr(25.3, 3.7, -90), M = m(0, 0, 0); ownDraws(192, 25.3, 3.7, () => {
+      for (const s of [-1, 1]) { post(FB, m(s * 1.5, 0, 0), .27, 2.95, { bands: [1.25, 2.2], ringAz: 0 }); add(m, lathe([[.34, 0], [.3, .3], [.17, .42]], 7), C.stone, s * 1.5, 0, 0); plank(FB, M, V(s * 1.44, 1.85, 0), V(s * .86, 2.54, 0), .13, .12, { c: PLANKS[2] }); solid(25.3, 3.7 + s * 1.5, .26) }
+      plank(FB, M, V(-2, 2.62, 0), V(2, 2.62, 0), .23, .2, { c: POST }); for (const s of [-1, 1]) { for (const f of [-1, 1]) add(m, lathe([[.04, 0], [.04, .02], [.02, .04]], 6, 0, false), BAND, s * 1.5, 2.62, f * .14, f * Math.PI / 2); add(m, box(.07, .25, .22), BAND, s * .7, 2.62, 0); chain(FB, m(s * .7, 0, 0), 2.29, 2.51) } })
+    sign(FB, 'Bram’s Farm', m(0, 2.05, 0), 1.9, '#7d4a35') }
 
   const building = (name, id, x, z, r, B, L) => { const mesh = B.build(solidMat, name); if (L.pos.length) mesh.add(L.build(glowMat, 'Windows')); tell(mesh, id); fadeable(mesh, x, z, r); return mesh }
   { // THE FARMHOUSE: long roof, cross gable, stone wing, porch
@@ -895,8 +954,8 @@ const FC = new Batch(), pumpFan = new THREE.Group(), swing = new THREE.Group(), 
   for (const [x, z, r] of [[46.3, 1.0 - 3.1, .3], [47.2, -2.4, 0], [46.7, -3.4, .1]]) { hay(E, x, 0, z, r); solid(x, z, .5) } hay(E, 46.75, .72, -2.3, .15); hay(E, 38.9, 0, 12.6, .8); solid(38.9, 12.6, .5)
 
   // Fences, pasture, pigs
-  const pen = (x, z, w, d) => { const c = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]]; c.forEach(([ax, az], i) => { const [bx, bz] = c[(i + 1) % 4], k = Math.round(Math.hypot(bx - ax, bz - az) / .9); for (let j = 0; j < k; j++) add(E, box(.12, .8, .12), C.cream, x + lerp(ax, bx, j / k), .38, z + lerp(az, bz, j / k), 0, rnd(-.1, .1)); for (const y of [.26, .46, .66]) { const [g, m] = beam(V(x + ax, y, z + az), V(x + bx, y, z + bz), .045, .08); FB.add(g, '#f7ead2', m, NOINK) } }); solidBox(x, z, w, d) }
-  pen(53.6, -3.4, 7.6, 5.6); pen(35.6, 15, 3.6, 2.6)
+  const pen = (x, z, w, d, used) => { ownDraws(used, x, z, () => paddock(FB, x, z, w, d, { w: .17, h: .86, y: [.28, .6], plankH: .18 })); solidBox(x, z, w, d) }
+  pen(53.6, -3.4, 7.6, 5.6, 834); pen(35.6, 15, 3.6, 2.6, 0)
   add(E, box(1.8, .3, .5), C.timber, 53, .25, -5.4); add(E, box(1.6, .1, .36), '#d8b25c', 53, .42, -5.4); for (const [x, z, s] of [[55.4, -4.6, .9]]) { for (const k of [-1, 1]) for (const j of [-1, 1]) add(E, box(.1, 1.5, .1), C.timberDk, x + k * .85, .75, z + j * .6); slope(FB, at(x, 0, z, 0, Math.PI / 2), [-.95, 1.75], [.95, 1.35], 2.2, '#8a5148', .3) }
   { const g = new THREE.CircleGeometry(1.05, 12); g.rotateX(-Math.PI / 2); add(E, g, '#6f4c38', 35.1, .02, 15.3); const m = fr(36.7, 14.45, -15); add(m, box(1.1, .75, .8), '#d9a7a0', 0, .4, 0); for (const s of [-1, 1]) slope(FB, m(0, 0, 0, 0, Math.PI / 2), [0, 1.3], [s * .6, .78], 1.35, '#6f7f86', .24); FB.add(extrude(poly(arch(.4, .5)), .03), '#2b1d22', m(-.1, .04, .4), NOINK); add(m, box(.5, .12, .03), C.cream, -.1, .66, .42) }
   // Orchard: ladder, baskets of apples; hives; washing line with his tunics; well; pond
@@ -910,7 +969,7 @@ const FC = new Batch(), pumpFan = new THREE.Group(), swing = new THREE.Group(), 
     for (let i = 0; i < 24; i++) { const a = i * .2618 + rnd(-.08, .08); if (Math.abs(i - 18) < 3) continue; add(E, new THREE.IcosahedronGeometry(rnd(.12, .24), 0), i % 2 ? C.rock : C.rockDk, x + Math.sin(a) * r * 1.05, .04, z + Math.cos(a) * r * .92, i, i * 2); if (i % 4 === 0) blade(x + Math.sin(a) * r * .95, z + Math.cos(a) * r * .8, .7, '#5d8a3c', 6) } for (const [a, k] of [[1, .5], [2.2, .6], [4.6, .45]]) { add(E, new THREE.CylinderGeometry(.2, .2, .02, 9), '#6d9b4c', x + Math.sin(a) * r * k, .045, z + Math.cos(a) * r * k * .8); add(E, new THREE.IcosahedronGeometry(.07, 0), '#f3c6d8', x + Math.sin(a) * r * k, .1, z + Math.cos(a) * r * k * .8) }
     for (let i = 0; i < 6; i++) add(E, box(.2, .06, .8), i % 2 ? C.timber : '#a4764f', x - r + .75 - i * .22, .16, z) }
   // Lamps, trees and toadstools
-  for (const [x, z] of [[24.9, 5.6], [31.6, 3.4], [36.6, 2.6], [41.6, -1.6], [47.4, 3.4], [50.4, 8.2 - .6], [36.9, 10.2 + 1.6], [30.2, 6.2]]) { add(E, box(.11, 1.75, .11), C.timberDk, x, .87, z); add(E, lathe([[.18, 0], [.13, .16]], 6), C.stone, x, 0, z); add(E, box(.42, .07, .07), C.timberDk, x + .15, 1.7, z); add(E, lathe([[.08, 0], [.13, .06], [.13, .1], [.02, .22]], 6), C.iron, x + .3, 1.44, z); G.add(lathe([[.06, 0], [.1, .05], [.1, .2]], 6), C.glow, at(x + .3, 1.22, z), NOINK); solid(x, z, .15); nightGlows.push(V(x + .3, 1.32, z)) }
+  for (const [x, z] of [[24.9, 5.6], [31.6, 3.4], [36.6, 2.6], [41.6, -1.6], [47.4, 3.4], [50.4, 8.2 - .6], [36.9, 10.2 + 1.6], [30.2, 6.2]]) { ownDraws(132, x, z, () => lampPost(FB, G, x, z)); solid(x, z, .15); nightGlows.push(V(x + LAMP.x, LAMP.y + .14, z)) }
   for (const [x, z, h, r] of [[25.6, -1.6, 3.5, .8], [27, -6.2, 4.1, .9], [32.4, -9.4, 4.4, .95], [35, -10.4, 3.7, .85], [38.4, -10.9, 4.5, .95], [41, -11, 3.9, .85], [46, -11.2, 4.3, .9], [53.6, -9.2, 3.9, .85], [58.6, -5.2, 3.6, .8], [59.8, 1.2, 4, .85], [58.8, 5.6, 3.3, .75], [57.4, 11, 3.8, .85], [49.6, 14.8, 3.6, .8], [26, 10.4 + 1, 3.3, .75], [39.2, 16.6, 3.2, .7]]) if (onFarm(x, z) < -.7) { tree(x, z, h, r, ['#4a9c4c', '#3f9150', '#57a650'][Math.round(x) % 3]); solid(x, z, r * .62) }
   for (const a of [[33.4, -10, .8], [26.3, 1.2, .8], [26.7, .8, .5], [57.9, 8.4, .9], [51.6, 14.2, .7], [28.6, 14.4, .75]]) { mushroomIn(FB, ...a); solid(a[0], a[1], .3 * a[2]) }
   extras.push(FB.build(solidMat, 'FarmLand')); seed = keep
