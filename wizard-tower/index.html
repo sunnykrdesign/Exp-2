@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;overflow:hidden;font:600 15px/1.2 "Nunito","Avenir Next","Segoe UI",system-ui,sans-serif;color:#fff;
-  background:radial-gradient(90% 60% at 100% 12%,#e2bcb8 0%,#e2bcb800 100%),linear-gradient(200deg,#c9b0c4 0%,#aaa6c8 42%,#8aa0c4 72%,#7a9abd 100%)}
+  background:radial-gradient(circle farthest-corner at 96% 12%,#d9bfbb 0%,#d4bdbc 14%,#beb3bb 35%,#98a2bb 57%,#8e9ebb 70%,#7f9ab7 100%)}
 #night{position:fixed;inset:0;opacity:0;background:radial-gradient(80% 60% at 80% 10%,#4a3f78 0%,#4a3f7800 100%),linear-gradient(200deg,#2a2858,#1a2148 55%,#16294a)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
 canvas:active{cursor:grabbing}
@@ -121,14 +121,14 @@ class Batch {
 
 /* ---------- palette ---------- */
 const C = {
-  stone: '#a59ea6', brick: '#7e7a85', plinth: '#77737f', timber: '#955a30', timberDk: '#7c4725', plaster: '#dccbb2',
-  hat: '#665b76', hatDk: '#544a70', grass: '#7c9c3c', dirt: '#925a3b', dirtDk: '#85492f', trunk: '#74402a',
-  red: '#cc3f37', cream: '#f0dfc8', iron: '#403a55', gold: '#d99a35', glow: '#ffd75e', path: '#ab9c98'
+  stone: '#a19faa', brick: '#676e7f', plinth: '#6b6d7f', timber: '#966a46', timberDk: '#7d5335', plaster: '#dccbb2',
+  hat: '#69668c', hatDk: '#585381', grass: '#7f9d51', dirt: '#9f6f57', dirtDk: '#915a47', trunk: '#74402a',
+  red: '#c75452', cream: '#f0dfc8', iron: '#625a7c', gold: '#dea148', glow: '#ffe27c', path: '#ab9c98'
 }
 
 /* ---------- model ---------- */
 const world = new THREE.Group(); world.name = 'WizardTowerIsland'
-const S = new Batch(), G = new Batch()
+const S = new Batch(), G = new Batch(), H = new Batch() // solids, glowing parts, chimney
 
 { // Floating island
   const n = 15, wob = Array.from({ length: n }, () => rnd(-.16, .16))
@@ -187,7 +187,7 @@ function windowAt(m, w, h, bars = true) {
   const base = at(Math.sin(rad(35)) * 1.6, 0, Math.cos(rad(35)) * 1.6, 0, rad(35)), m = (...a) => base.clone().multiply(at(...a))
   const ri = .47, ro = .78, hj = .98, dep = .52
   put(extrude(poly(arch(ri * 2 + .1, hj + ri + .05)), .16), C.timberDk, m(0, .05, 0))
-  for (const [x, h] of [[-.31, 1.24], [0, 1.4], [.31, 1.24]]) put(box(.27, h, .07), '#a5602f', m(x, h / 2 + .05, .2))
+  for (const [x, h] of [[-.31, 1.24], [0, 1.4], [.31, 1.24]]) put(box(.27, h, .07), '#a16742', m(x, h / 2 + .05, .2))
   put(new THREE.TorusGeometry(.095, .025, 5, 10), C.iron, m(.27, .72, .29))
   put(box(.09, .09, .1), C.iron, m(.27, .83, .27))
   for (const s of [-1, 1]) [.33, .33, .3].reduce((y, h, i) => {
@@ -237,12 +237,13 @@ function windowAt(m, w, h, bars = true) {
   put(box(.84, .1, .16), C.timber, m(0, .08, 1.66))
   for (const s of [-1, 1]) put(box(.82, .1, 1.5), C.hatDk, m(s * .27, .8, 1.02, 0, 0, -s * .855))
 
-  // Crooked chimney
+  // Crooked chimney: a separate mesh that ignores cast shadows, or the hat would black it out
+  const brickUp = (g, c, m) => H.add(g, c, m ? tower.clone().multiply(m) : tower)
   const sq = (x, y, z, w, tilt = 0) => ring(w * .707, 0, 4, 45 + 12).map(p => V(x + p.x, y + p.x * tilt, z + p.z))
-  put(loft([sq(-.72, 6.9, -.5, .56, .6), sq(-1.34, 7.62, -.55, .56, .5), sq(-1.5, 8.3, -.55, .5)]), C.stone)
-  put(loft([sq(-1.5, 8.26, -.55, .74), sq(-1.5, 8.6, -.55, .78), sq(-1.5, 8.6, -.55, .46), sq(-1.5, 8.4, -.55, .44)]), C.brick)
-  put(block(.24, .16, .06, .03), C.brick, at(-1.4, 7.95, -.3, 0, rad(12)))
-  put(block(.22, .15, .06, .03), C.brick, at(-1.22, 7.62, -.28, 0, rad(12)))
+  brickUp(loft([sq(-.72, 6.9, -.5, .56, .6), sq(-1.34, 7.62, -.55, .56, .5), sq(-1.5, 8.3, -.55, .5)]), C.stone)
+  brickUp(loft([sq(-1.5, 8.26, -.55, .74), sq(-1.5, 8.6, -.55, .78), sq(-1.5, 8.6, -.55, .46), sq(-1.5, 8.4, -.55, .44)]), C.brick)
+  brickUp(block(.24, .16, .06, .03), C.brick, at(-1.4, 7.95, -.3, 0, rad(12)))
+  brickUp(block(.22, .15, .06, .03), C.brick, at(-1.22, 7.62, -.28, 0, rad(12)))
 
   // Telescope on its tripod
   const foot = V(1.55, 6.72, -.72), top = V(1.55, 7.5, -.72)
@@ -268,9 +269,9 @@ function tree(x, z, h, r, c, tiers = 3) {
     S.add(loft([base.map(p => V(p.x * .3, y + .1, p.z * .3)), base, base.map(p => V(p.x * (last ? .02 : .42), tip, p.z * (last ? .02 : .42)))]), c, at(x, 0, z), { vary: .012, crease: 48 })
   }
 }
-tree(-3.12, -.55, 3.45, .8, '#3f6b34'); tree(-2.45, -1.75, 4.35, .86, '#396431'); tree(-1.35, -2.75, 3.75, .7, '#437036')
-tree(-2.2, .85, 3.0, .8, '#5f8f3a')
-tree(.7, -3.0, 2.5, .62, '#4a7836')
+tree(-3.12, -.55, 3.45, .8, '#698a48'); tree(-2.45, -1.75, 4.35, .86, '#5f8144'); tree(-1.35, -2.75, 3.75, .7, '#6e904b')
+tree(-2.2, 1.05, 3.0, .8, '#6a924c')
+tree(.7, -3.0, 2.5, .62, '#67914d')
 
 function mushroom(x, z, s, lean = 0) {
   const m = at(x, 0, z, 0, rnd(0, 6), lean, s)
@@ -297,23 +298,50 @@ for (const [x, z] of [[-1.42, 1.75], [-1.65, 2.75], [2.05, -.35], [3.2, 1.7], [-
 const pot = V(2.95, .2, .55)
 for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28 + .3; S.add(lathe([[.1, -.24], [.1, .24]], 7), i % 2 ? C.timber : C.timberDk, at(pot.x + Math.sin(a) * .3, .1, pot.z + Math.cos(a) * .3, 0, a).multiply(at(0, 0, 0, 1.25))) }
 S.add(lathe([[.22, 0], [.42, .13], [.52, .36], [.47, .6], [.38, .7], [.46, .74], [.46, .82], [.37, .82], [.36, .7]], 12), C.iron, at(pot.x, pot.y, pot.z), { crease: 40 })
-G.add(lathe([[.38, 0], [.36, .03]], 12), '#86e04f', at(pot.x, pot.y + .73, pot.z), { ink: false })
+G.add(lathe([[.38, 0], [.36, .03]], 12), '#9cd263', at(pot.x, pot.y + .73, pot.z), { ink: false })
 
 const glow = G.build(glowMat, 'Glow')
-world.add(S.build(solidMat, 'Model'), glow)
+const chimney = H.build(solidMat, 'Chimney'); chimney.receiveShadow = false
+world.add(S.build(solidMat, 'Model'), glow, chimney)
 
 /* Moving parts */
 const lump = (r, color) => { const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position, seen = {}
   for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(3)).join(), s = seen[k] ??= rnd(.9, 1.08); p.setXYZ(i, p.getX(i) * s, p.getY(i) * s, p.getZ(i) * s) }
   return new Batch().add(g, color, null, { ink: false }) }
-const smoke = Array.from({ length: 6 }, () => { const m = lump(.36, '#e6dcd6').build(solidMat, 'Smoke'); world.add(m); return m })
+/* Smoke: one soft column whose swellings travel upward, and two puffs that break off its top. */
+const smokeMat = new THREE.MeshStandardMaterial({ color: '#d3d1d6', roughness: 1 })
+const N = 9, ROWS = 20, colGeo = new THREE.BufferGeometry(), colIdx = []
+for (let i = 0; i < ROWS - 1; i++) for (let j = 0; j < N; j++) {
+  const a = i * N + j, b = i * N + (j + 1) % N; colIdx.push(a, b, b + N, a, b + N, a + N)
+}
+colGeo.setIndex(colIdx).setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(ROWS * N * 3), 3))
+const column = new THREE.Mesh(colGeo, smokeMat); column.frustumCulled = false
+const puffs = [.27, .59].map(o => { // half faceted, half smooth, like the picture
+  const g = lump(.25, '#fff').build(smokeMat).geometry, p = g.attributes.position, n = g.attributes.normal, q = V(0, 0, 0), f = V(0, 0, 0)
+  g.deleteAttribute('color')
+  for (let i = 0; i < p.count; i++) { q.fromBufferAttribute(p, i).normalize(); f.fromBufferAttribute(n, i).lerp(q, .55).normalize(); n.setXYZ(i, f.x, f.y, f.z) }
+  const m = new THREE.Mesh(g, smokeMat); m.userData.o = o; return m
+})
+for (const m of [column, ...puffs]) { m.name = 'Smoke'; m.castShadow = true; world.add(m) }
+const ease = THREE.MathUtils.smoothstep
+function poseSmoke(t) {
+  const p = colGeo.attributes.position, X = -1.4, Y = 7.86, Z = -.7
+  for (let i = 0; i < ROWS; i++) {
+    const h = i / (ROWS - 1), dome = h > .74 ? Math.sqrt(Math.max(0, 1 - ((h - .74) / .26) ** 2)) : 1
+    const r = lerp(.17, .32, ease(h, .5, .76)) * (1 + .17 * Math.sin(h * 21 - t * .9 - 2.6) * (1 - ease(h, .5, .8))) * dome + .002
+    const cx = X + .05 * Math.sin(h * 4 - t * .5) * h + .09 * h
+    for (let j = 0; j < N; j++) { const a = j / N * Math.PI * 2 + .2, w = r * (1 + .05 * Math.sin(j * 2.6 + h * 5)); p.setXYZ(i * N + j, cx + Math.sin(a) * w, Y + h * 1.36, Z + Math.cos(a) * w) }
+  }
+  p.needsUpdate = true; colGeo.computeVertexNormals()
+  for (const m of puffs) { // start hidden inside the top swelling, drift left, curl back and shrink away
+    const k = (t * .06 + m.userData.o) % 1
+    m.position.set(X + .08 - .45 * Math.sin(Math.min(1, k / .9) * Math.PI) ** 1.3, Y + 1.02 + k * 1.4, Z)
+    m.scale.setScalar(ease(k, -.1, .25) * lerp(.94, .5, ease(k, .5, .82)) * (1 - ease(k, .9, 1)) + .001); m.rotation.set(k, 0, k * 1.5)
+  }
+}
 const bubbles = Array.from({ length: 5 }, (_, i) => { const m = lump(.07, '#a4f268').build(glowMat, 'Bubble'); m.userData = { a: i * 2.4, r: .08 + i * .045 }; world.add(m); return m })
 function pose(t) {
-  smoke.forEach((m, i) => { // tight column at the pot, then it breaks into separate puffs
-    const k = (t * .055 + i / smoke.length) % 1, y = Math.pow(k, 1.25) * 2.1, puff = k < .4 ? .4 + k * 1.45 : .98 - (k - .4) * 1.35
-    m.position.set(-1.38 + Math.sin(k * 5.5) * .17, 8.0 + y, -.7)
-    m.scale.setScalar(puff * Math.min(1, k * 12, (1 - k) * 12) + .001); m.rotation.set(k * 2, i, k)
-  })
+  poseSmoke(t)
   bubbles.forEach((m, i) => {
     const k = (t * .45 + i * .37) % 1, { a, r } = m.userData
     m.position.set(pot.x + Math.sin(a) * r, pot.y + .74 + k * k * .28, pot.z + Math.cos(a) * r); m.scale.setScalar(Math.sin(k * Math.PI) * 1.1 + .01)
@@ -329,7 +357,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap
 const scene = new THREE.Scene(); scene.add(world)
 
 const sun = new THREE.DirectionalLight(), hemi = new THREE.HemisphereLight(), rim = new THREE.DirectionalLight('#8f9be0')
-sun.position.set(8, 11, 6.5); sun.target.position.set(0, 2.5, 0); rim.position.set(-8, 4, -7)
+sun.position.set(12.5, 11.5, 4); sun.target.position.set(0, 2.5, 0); rim.position.set(-8, 4, -7)
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .035; sun.shadow.bias = -.0004; sun.shadow.radius = 3
 Object.assign(sun.shadow.camera, { left: -7.5, right: 7.5, top: 8.5, bottom: -8.5, near: 1, far: 32 })
 scene.add(sun, sun.target, hemi, rim)
@@ -351,10 +379,10 @@ const mix = (o, a, b, n) => o.set(a).lerp(new THREE.Color(b), n)
 let night = 0, nightTo = 0
 function light(t) {
   const n = night, f = 1 + Math.sin(t * 7) * .03 + Math.sin(t * 17.3) * .02
-  mix(sun.color, '#ffdcb4', '#8fa4ff', n); sun.intensity = lerp(3.0, .85, n)
-  mix(hemi.color, '#cbc6e4', '#5a62b4', n); mix(hemi.groundColor, '#9a7a86', '#2b2748', n); hemi.intensity = lerp(1.55, .75, n)
-  rim.intensity = lerp(.55, .4, n)
-  lamps.forEach(l => l.intensity = lerp(.8, 9, n) * f); brew.intensity = lerp(1.2, 8, n) * f
+  mix(sun.color, '#ffc98c', '#8fa4ff', n); sun.intensity = lerp(5.5, .85, n)
+  mix(hemi.color, '#c4c9e4', '#5a62b4', n); mix(hemi.groundColor, '#9a8f90', '#2b2748', n); hemi.intensity = lerp(1.55, .75, n)
+  rim.intensity = lerp(.4, .4, n)
+  lamps.forEach(l => l.intensity = lerp(.4, 9, n) * f); brew.intensity = lerp(1.2, 8, n) * f
   halos.forEach(h => h.material.opacity = lerp(.035, .5, n) * f)
   stars.material.opacity = n; stars.visible = n > .01
   $('night').style.opacity = n
