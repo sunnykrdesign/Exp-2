@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Wizard tower island</title>
-<meta name="claude:search" content="An interactive low-poly 3D scene of a wizard's tower on a floating island, with a bent witch-hat roof, glowing windows, smoking chimney, brass telescope, pine trees, toadstools and a bubbling green cauldron. Drag to orbit, scroll or pinch to zoom, and switch between dusk and night. Stylised diorama in three.js, like a small game model viewer.">
+<meta name="claude:search" content="An interactive low-poly 3D scene of a wizard's tower on a floating island, with a bent witch-hat roof, glowing windows, smoking chimney, brass telescope, pine trees, toadstools, a bubbling green cauldron and a blocky bearded dwarf with an axe by the door. Drag to orbit, scroll or pinch to zoom, visit the dwarf up close, and switch between dusk and night. Stylised diorama in three.js, like a small game model viewer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark}
@@ -19,6 +19,7 @@ nav{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;
 button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:none;color:#fff;font:inherit;white-space:nowrap;cursor:pointer}
 button:hover{background:#ffffff1c}
 button[aria-pressed=true]{background:#ffd566;color:#2d2547}
+@media(max-width:380px){button{padding:0 11px}}
 :focus-visible{outline:3px solid #ffd566;outline-offset:2px}
 #msg{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#2d2547;font-size:17px;pointer-events:none}
 </style>
@@ -31,6 +32,7 @@ button[aria-pressed=true]{background:#ffd566;color:#2d2547}
 <nav aria-label="Scene controls">
   <button id="bNight" aria-pressed="false">Night</button>
   <button id="bSpin" aria-pressed="true">Spin</button>
+  <button id="bDwarf" aria-pressed="false">Dwarf</button>
   <button id="bReset">Reset view</button>
 </nav>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -95,12 +97,12 @@ const solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness:
 const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
 class Batch {
   pos = []; col = []; ink = []
-  add(geo, color, m, { vary = .025, ink = true, crease = 24 } = {}) {
+  add(geo, color, m, { vary = .025, ink = true, crease = 24, quads = false } = {}) {
     let g = geo.index ? geo.toNonIndexed() : geo.clone()
     if (m) g.applyMatrix4(m)
     const p = g.attributes.position.array, c = new THREE.Color()
     for (let i = 0; i < p.length; i += 9) {
-      c.set(color).offsetHSL(0, 0, rnd(-vary, vary))
+      if (!quads || i % 18 === 0) c.set(color).offsetHSL(0, 0, rnd(-vary, vary)) // quads: one shade per square, not per triangle
       for (let k = 0; k < 3; k++) this.col.push(c.r, c.g, c.b)
     }
     for (const v of p) this.pos.push(v)
@@ -152,6 +154,7 @@ function face(az, y, u = 0, p = prof, out = 0) { // frame lying on a wall face: 
   const X = V(c, 0, -s), Y = V(s * k * COS8, 1, c * k * COS8).normalize(), Z = X.clone().cross(Y)
   return new THREE.Matrix4().makeBasis(X, Y, Z).setPosition(V(s * a, y, c * a).addScaledVector(X, u).addScaledVector(Z, out))
 }
+const DOOR = { ri: .47, hj: .98 }, DOOR_H = (DOOR.ri + DOOR.hj) * .94 // clear height of the doorway, in world units
 const tower = new THREE.Matrix4().makeScale(1, .94, 1).setPosition(.12, 0, -.15)
 const put = (g, c, m, o) => S.add(g, c, tower.clone().multiply(m || new THREE.Matrix4()), o)
 const lit = (g, m, c = C.glow) => G.add(g, c, tower.clone().multiply(m), { vary: .02, ink: false })
@@ -185,7 +188,7 @@ function windowAt(m, w, h, bars = true) {
 
 { // Doorway
   const base = at(Math.sin(rad(35)) * 1.6, 0, Math.cos(rad(35)) * 1.6, 0, rad(35)), m = (...a) => base.clone().multiply(at(...a))
-  const ri = .47, ro = .78, hj = .98, dep = .52
+  const { ri, hj } = DOOR, ro = .78, dep = .52
   put(extrude(poly(arch(ri * 2 + .1, hj + ri + .05)), .16), C.timberDk, m(0, .05, 0))
   for (const [x, h] of [[-.31, 1.24], [0, 1.4], [.31, 1.24]]) put(box(.27, h, .07), '#a16742', m(x, h / 2 + .05, .2))
   put(new THREE.TorusGeometry(.095, .025, 5, 10), C.iron, m(.27, .72, .29))
@@ -300,6 +303,92 @@ for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28 + .3; S.add(lathe([[.1, -.2
 S.add(lathe([[.22, 0], [.42, .13], [.52, .36], [.47, .6], [.38, .7], [.46, .74], [.46, .82], [.37, .82], [.36, .7]], 12), C.iron, at(pot.x, pot.y, pot.z), { crease: 40 })
 G.add(lathe([[.38, 0], [.36, .03]], 12), '#9cd263', at(pot.x, pot.y + .73, pot.z), { ink: false })
 
+/* Dwarf. Drawn in his own units (feet at 0, crown at 5.4, facing +z), then scaled to fit the doorway. */
+const dwarf = new THREE.Group(), dwarfHead = new THREE.Group(); dwarf.name = 'Dwarf'; dwarfHead.name = 'DwarfHead'
+{
+  const keep = seed, B = new Batch(), F = new Batch()
+  const D = { tunic: '#a85c4b', tunicLt: '#bb705b', tunicDk: '#8a4839', skin: '#ee9068', skinLt: '#f6c596', nose: '#e2604f', leather: '#4a372e', leatherDk: '#33272a',
+    boot: '#6e4a35', slate: '#565766', beard1: '#b3c3d3', beard2: '#838fa3', beard3: '#626b7e', beard4: '#373d50', steel: '#b4c9da', steelDk: '#3c475c', wood: '#7f5036', brow: '#343947', roll: '#5b4132', tie: '#6f8a6c' }
+  const O = (vary = .025) => ({ vary, ink: false, quads: true })
+  // Boxes are cut into squares, each a slightly different shade, for the pixel-block look.
+  const cut = v => Math.max(1, Math.round(v / .42))
+  const bx = (T, c, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0, vary) => T.add(new THREE.BoxGeometry(w, h, d, cut(w), cut(h), cut(d)), c, at(x, y, z, rx, ry, rz), O(vary))
+  const limb = (T, c, a, b, w, d) => { const [g, m] = beam(V(...a), V(...b), w, d); T.add(g, c, m, O()) }
+  const gem = (T, c, pts, z0, z1, z2, k = .5, vary) => { // flat outline (counter-clockwise) swelling to a smaller front face
+    const cx = pts.reduce((a, q) => a + q[0], 0) / pts.length, cy = pts.reduce((a, q) => a + q[1], 0) / pts.length
+    T.add(loft([pts.map(q => V(q[0], q[1], z0)), pts.map(q => V(q[0], q[1], z1)), pts.map(q => V(cx + (q[0] - cx) * k, cy + (q[1] - cy) * k, z2))]), c, null, O(vary))
+  }
+  const flip = pts => pts.map(([x, y]) => [-x, y]).reverse()
+
+  for (const s of [-1, 1]) { // legs
+    bx(B, D.boot, 1, .36, 1.35, s * .8, .18, .16); bx(B, D.leatherDk, .8, .4, .85, s * .8, .52, 0); bx(B, D.boot, .98, .32, 1.0, s * .8, .8, 0)
+  }
+  bx(B, D.leatherDk, 1.9, .4, 1.1, 0, .98, 0)
+  bx(B, D.slate, 2.72, .34, 1.8, 0, 1.08, 0); bx(B, D.tunic, 2.62, .7, 1.72, 0, 1.55, 0, 0, 0, 0, .04)
+  bx(B, D.leather, 2.5, .5, 1.76, 0, 2.05, 0)
+  bx(B, D.tunic, 2.36, 1.1, 1.62, 0, 2.8, 0, 0, 0, 0, .04); bx(B, D.tunic, 2.5, .6, 1.5, 0, 3.6, 0, 0, 0, 0, .04); bx(B, D.tunicDk, 1.7, .22, 1.2, 0, 3.98, 0)
+  bx(B, D.steel, .9, .66, .12, 0, 2.02, .9); bx(B, D.steelDk, .5, .3, .06, 0, 2.02, .98)
+  bx(B, D.tunicDk, .17, .17, .04, 0, 1.52, .87, 0, 0, Math.PI / 4)
+  bx(B, D.leather, .5, .74, .34, -.92, 1.96, .98); bx(B, D.leatherDk, .54, .26, .38, -.92, 2.24, .99); bx(B, D.steel, .1, .1, .04, -.92, 2.12, 1.2)
+  // hammer in its belt loop
+  bx(B, D.steel, .44, .32, .34, .98, 2.32, 1.06, 0, 0, -.08); bx(B, D.steelDk, .12, .8, .12, .93, 1.9, 1.04, 0, 0, -.08); bx(B, D.leather, .38, .4, .26, .88, 1.6, 1.02)
+
+  // straps over the shoulder, front and back, and the bedroll they carry
+  limb(B, D.leather, [1.1, 3.95, .8], [-1.0, 2.3, .88], .32, .1); limb(B, D.leather, [1.1, 3.95, -.8], [-1.1, 2.3, -.88], .32, .1)
+  bx(B, D.leather, .34, .12, 1.7, 1.08, 3.96, 0)
+  const roll = at(0, 2.05, -1.3, 0, 0, .14).multiply(at(0, 0, 0, 0, Math.PI / 2, 0)).multiply(at(0, 0, 0, Math.PI / 2))
+  B.add(lathe([[.46, -1.15], [.5, -1.05], [.5, 1.05], [.46, 1.15]], 8, 22.5), D.roll, roll, O())
+  for (const y of [-.62, .62]) B.add(lathe([[.54, y - .11], [.54, y + .11]], 8, 22.5), D.tie, roll, O())
+
+  // his left arm (picture right), hanging in a fist
+  const sleeve = (a, b) => [0, 1, 2].forEach(i => { const q = k => a.map((v, j) => lerp(v, b[j], k)); limb(B, [D.tunicLt, D.tunic, D.tunicLt][i], q(i / 3), q((i + 1) / 3 + .02), .74 + i * .1, 1.0 + i * .08) })
+  sleeve([1.12, 3.8, 0], [1.5, 2.95, 0]); limb(B, D.skin, [1.5, 3.1, 0], [1.66, 2.5, .05], .72, .74)
+  bx(B, D.leather, .8, .92, .84, 1.68, 2.18, .08, 0, 0, .04); bx(B, D.leatherDk, .88, .2, .92, 1.67, 2.5, .08, 0, 0, .04); bx(B, D.leatherDk, .88, .2, .92, 1.69, 1.98, .08, 0, 0, .04)
+  bx(B, D.skin, .66, .48, .74, 1.62, 1.52, .16); bx(B, D.skinLt, .2, .3, .3, 1.32, 1.6, .42)
+  // his right arm, raised to the axe
+  sleeve([-1.12, 3.8, 0], [-1.55, 3.02, .05]); limb(B, D.skin, [-1.5, 3.2, .05], [-1.76, 2.78, .1], .7, .72)
+  limb(B, D.leather, [-1.8, 2.76, -.05], [-1.42, 3.12, .86], .76, .8); limb(B, D.leatherDk, [-1.62, 2.94, .4], [-1.54, 3.02, .6], .86, .9)
+  for (let i = 0; i < 4; i++) bx(B, i % 2 ? D.skin : '#f59f76', .7, .21, .66, -1.2, 2.94 + i * .215, 1.18)
+  bx(B, D.skin, .2, .26, .3, -.78, 3.42, 1.1)
+
+  // axe
+  const ax = y => -.9 - .6 * y / 6.25, Z = 1.18
+  for (let i = 0; i < 6; i++) limb(B, i % 2 ? D.wood : '#8d5b3d', [ax(i * 1.03 + .02), i * 1.03 + .02, Z], [ax(i * 1.03 + 1.05), i * 1.03 + 1.05, Z], .3, .3)
+  bx(B, D.steel, .38, .1, .38, ax(4.55), 4.55, Z, 0, 0, .096); bx(B, D.steel, .38, .1, .38, ax(4.7), 4.7, Z, 0, 0, .096)
+  bx(B, D.steelDk, .4, .2, .42, ax(5.08), 5.08, Z, 0, 0, .096); bx(B, D.steelDk, .66, .74, .56, ax(5.55), 5.52, Z, 0, 0, .06)
+  bx(B, D.steel, .18, .18, .06, ax(5.55), 5.54, Z + .29, 0, 0, .8)
+  const blade = [[-2.72, 6.25], [-2.88, 5.8], [-2.92, 5.35], [-2.85, 4.85], [-2.62, 4.35], [-2.36, 4.85], [-2.32, 5.2], [-1.75, 5.32], [-1.75, 5.8], [-2.32, 5.82], [-2.4, 6.0]]
+  const slab = (pts, c, d, z) => B.add(extrude(poly(pts), d), c, at(0, 0, z), O(.02))
+  slab(blade, D.steelDk, .2, Z - .1)
+  slab([[-2.72, 6.28], [-3.02, 5.85], [-3.08, 5.33], [-3.0, 4.8], [-2.62, 4.3], [-2.5, 4.9], [-2.58, 5.35], [-2.5, 5.85]], D.steel, .24, Z - .12)
+
+  // head
+  bx(F, D.skin, 1.3, .95, 1.2, 0, 4.55, 0, 0, 0, 0, .015)
+  F.add(loft([[.65, .6, 4.98], [.62, .57, 5.2], [.44, .4, 5.4]].map(([x, z, y]) => [V(-x, y, z), V(x, y, z), V(x, y, -z), V(-x, y, -z)])), D.skinLt, null, O(.012))
+  bx(F, D.beard2, 1.44, 1.35, .62, 0, 4.62, -.42); bx(F, D.beard2, 1.2, .3, .7, 0, 5.24, -.36); bx(F, D.beard3, 1.5, .6, .5, 0, 3.86, -.5)
+  for (const s of [-1, 1]) {
+    bx(F, D.beard3, .16, .6, .5, s * .7, 5.0, -.02); bx(F, D.skin, .24, .42, .26, s * .82, 4.7, .12); bx(F, D.nose, .1, .22, .06, s * .84, 4.7, .26)
+    bx(F, D.brow, .52, .17, .16, s * .33, 4.96, .65, 0, 0, s * .16); bx(F, '#2a2023', .14, .2, .06, s * .3, 4.77, .61)
+    // side locks, then the moustache over them
+    const f = s < 0 ? a => a : flip
+    gem(F, D.beard3, f([[-.98, 2.9], [-.62, 2.45], [-.3, 2.9], [-.3, 4.2], [-.62, 4.55], [-.86, 4.1]]), .1, .66, .86, .6, .03)
+    gem(F, D.beard2, f([[-.94, 3.2], [-.7, 2.95], [-.34, 3.3], [-.3, 4.2], [-.62, 4.42], [-.88, 3.9]]), .3, .8, 1.0, .62, .04)
+    gem(F, D.beard1, f([[-.72, 3.92], [-.5, 3.66], [-.3, 4.02], [0, 4.3], [0, 4.52], [-.36, 4.46]]), .5, .98, 1.12, .55, .03)
+  }
+  gem(F, D.beard4, [[-.52, 2.7], [0, 1.92], [.52, 2.7], [.56, 3.5], [-.56, 3.5]], .3, .92, 1.14, .45, .025)
+  gem(F, D.beard2, [[-.44, 3.05], [0, 2.6], [.44, 3.05], [.46, 4.2], [-.46, 4.2]], .4, 1.0, 1.18, .6, .035)
+  gem(F, D.beard1, [[-.3, 3.3], [0, 2.86], [.3, 3.3], [.32, 4.0], [.12, 4.28], [-.12, 4.28], [-.32, 4.0]], .5, 1.12, 1.26, .6, .03)
+  bx(F, D.nose, .36, .28, .34, 0, 4.63, .74)
+
+  const flat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true }), up = b => { const m = b.build(solidMat); m.material = flat; return m }
+  dwarfHead.add(up(F)); dwarf.add(up(B), dwarfHead)
+  const size = new THREE.Box3().setFromObject(dwarf)
+  dwarf.scale.setScalar(DOOR_H * .95 / size.max.y) // tallest point is the axe, and even that clears the arch
+  dwarf.position.set(.74, 0, 2.72); dwarf.rotation.y = rad(12)
+  world.add(dwarf)
+  seed = keep
+}
+
 const glow = G.build(glowMat, 'Glow')
 const chimney = H.build(solidMat, 'Chimney'); chimney.receiveShadow = false
 world.add(S.build(solidMat, 'Model'), glow, chimney)
@@ -346,6 +435,8 @@ function pose(t) {
     const k = (t * .45 + i * .37) % 1, { a, r } = m.userData
     m.position.set(pot.x + Math.sin(a) * r, pot.y + .74 + k * k * .28, pot.z + Math.cos(a) * r); m.scale.setScalar(Math.sin(k * Math.PI) * 1.1 + .01)
   })
+  dwarf.scale.y = dwarf.scale.x * (1 + Math.sin(t * 1.7) * .006) // breathing
+  dwarfHead.rotation.y = .16 * Math.sin(t * .5) * ease(Math.sin(t * .23), -.2, .5)
   world.position.y = Math.sin(t * .8) * .09
 }
 
@@ -392,7 +483,7 @@ const camera = new THREE.PerspectiveCamera(24, 1, 1, 200), controls = new OrbitC
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 Object.assign(controls, { enableDamping: true, dampingFactor: .07, enablePan: false, autoRotate: !still, autoRotateSpeed: .9, minPolarAngle: .35, maxPolarAngle: 2.05 })
 $('bSpin').setAttribute('aria-pressed', !still)
-let fit = 0
+let fit = 0, glide = null, near = false // near: visiting the dwarf
 function resize() {
   const w = innerWidth, h = innerHeight
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false)
@@ -400,7 +491,7 @@ function resize() {
   // whichever is tighter: the full height, or the island's width
   const was = fit, k = Math.tan(rad(12)) * 2
   fit = Math.max(16.4 / k, 9.7 / k / camera.aspect)
-  controls.minDistance = fit * .3; controls.maxDistance = fit * 1.6
+  if (!near) controls.minDistance = fit * .3; controls.maxDistance = fit * 1.6
   if (was) camera.position.sub(controls.target).multiplyScalar(fit / was).add(controls.target)
 }
 function home() { // the view in the reference picture
@@ -410,8 +501,34 @@ function home() { // the view in the reference picture
 resize(); home(); addEventListener('resize', resize)
 
 const toggle = (b, fn) => $(b).addEventListener('click', e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); fn(on) })
-toggle('bNight', on => nightTo = +on); toggle('bSpin', on => controls.autoRotate = on)
-$('bReset').addEventListener('click', home)
+toggle('bNight', on => nightTo = +on); toggle('bSpin', on => { if (!glide && !near) controls.autoRotate = on })
+// Glide between the whole island and a close-up of the dwarf
+const press = (b, on) => $(b).setAttribute('aria-pressed', on)
+function visit(on) {
+  near = on; press('bDwarf', on)
+  controls.minDistance = on ? 2.5 : 0
+  const to = on ? V(.82, .7, 2.6) : V(0, 2.6, 0), d = on ? Math.max(3.1, 2.7 / camera.aspect) / (Math.tan(rad(12)) * 2) : fit
+  const off = V(0, 0, 0).setFromSphericalCoords(d, rad(on ? 78 : 65), on ? rad(14) : 0), now = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)), end = new THREE.Spherical().setFromVector3(off)
+  end.theta = now.theta + Math.atan2(Math.sin(end.theta - now.theta), Math.cos(end.theta - now.theta)) // shortest way round
+  glide = { k: 0, t0: controls.target.clone(), t1: to, a: now, b: end }
+  controls.autoRotate = false; swing(-Infinity, Infinity)
+}
+const swing = (lo, hi) => { controls.minAzimuthAngle = lo; controls.maxAzimuthAngle = hi }
+const spinning = () => $('bSpin').getAttribute('aria-pressed') === 'true'
+let turn = 0
+function stepGlide(dt) {
+  // Close up, Spin turns the dwarf on the spot, since the tower blocks the view from behind him
+  if (near && !glide && spinning()) turn = (turn + dt * .45) % (Math.PI * 2)
+  if (!near && turn) { const full = turn > Math.PI ? Math.PI * 2 : 0; turn = Math.abs(turn - full) < .01 ? 0 : THREE.MathUtils.damp(turn, full, 5, dt) }
+  dwarf.rotation.y = rad(12) + turn
+  if (!glide) return
+  const g = glide; g.k = still ? 1 : Math.min(1, g.k + dt / 1.3)
+  const e = ease(g.k, 0, 1), s = new THREE.Spherical(Math.exp(lerp(Math.log(g.a.radius), Math.log(g.b.radius), e)), lerp(g.a.phi, g.b.phi, e), lerp(g.a.theta, g.b.theta, e))
+  controls.target.lerpVectors(g.t0, g.t1, e); camera.position.setFromSpherical(s).add(controls.target)
+  if (g.k === 1) { glide = null; if (!near) controls.minDistance = fit * .3; controls.autoRotate = !near && spinning(); if (near) swing(-1.2, 1.35) }
+}
+$('bDwarf').addEventListener('click', () => visit(!near))
+$('bReset').addEventListener('click', () => visit(false))
 canvas.addEventListener('keydown', e => {
   const d = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, -.08], ArrowDown: [0, .08] }[e.key]; if (!d) return
   e.preventDefault()
@@ -424,9 +541,9 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), .05)
   if (!still) t += dt
   night = still ? nightTo : THREE.MathUtils.damp(night, nightTo, 4, dt)
-  pose(t); light(t); controls.update(dt); renderer.render(scene, camera)
+  pose(t); light(t); stepGlide(dt); controls.update(dt); renderer.render(scene, camera)
 })
-window.tower = { THREE, scene, world, camera, controls, renderer } // handy in the console
+window.tower = { dwarf, DOOR_H, THREE, scene, world, camera, controls, renderer } // handy in the console
 $('msg').remove()
 </script>
 </body>
