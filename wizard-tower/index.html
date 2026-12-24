@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Wizard tower island</title>
-<meta name="claude:search" content="An interactive low-poly 3D scene of a wizard's tower on a floating island, with a bent witch-hat roof, glowing windows, smoking chimney, brass telescope, pine trees, toadstools, a bubbling green cauldron and a blocky bearded dwarf with an axe who walks laps around the tower and can go inside to a small furnished room. Drag to orbit, scroll or pinch to zoom, follow the dwarf up close, and switch between dusk and night. Stylised diorama in three.js, like a small game model viewer.">
+<meta name="claude:search" content="An interactive low-poly 3D village on a floating island, around a wizard's tower with a witch-hat roof. A blocky bearded dwarf with an axe roams his own village around the tower: cottages, farm fields, a barn and windmill, sheep, hens, a cow, ducks, a dog and a cat, and a river with a waterfall and bridge. He can fetch water, tend crops, chop wood and go inside the tower. Tap the ground to send him there. Orbit, zoom, dusk and night.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark}
@@ -16,25 +16,29 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 canvas:active{cursor:grabbing}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 nav{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:16px;background:#2d2547d9}
+#tip{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);margin:0;padding:6px 12px;border-radius:10px;background:#2d2547b3;font-size:14px;white-space:nowrap;pointer-events:none}
+select{min-height:44px;padding:0 10px;border:0;border-radius:12px;background:#453b66;color:#fff;font:inherit;cursor:pointer}
 button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:none;color:#fff;font:inherit;white-space:nowrap;cursor:pointer}
 button:hover{background:#ffffff1c}
 button[aria-pressed=true]{background:#ffd566;color:#2d2547}
-@media(max-width:560px){nav{display:grid;grid-template-columns:repeat(3,1fr);width:min(330px,94vw);bottom:12px}button{padding:0 8px}}
+@media(max-width:720px){nav{display:grid;grid-template-columns:repeat(3,1fr);width:min(330px,94vw);bottom:12px}button{padding:0 8px}select{grid-column:span 3;order:1}#tip{bottom:166px}}
 :focus-visible{outline:3px solid #ffd566;outline-offset:2px}
 #msg{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#2d2547;font-size:17px;pointer-events:none}
 </style>
 </head>
 <body>
-<h1>Wizard tower on a floating island</h1>
+<h1>Dwarf village and wizard tower on a floating island</h1>
 <div id="night"></div>
 <p id="msg" role="status">Raising the tower…</p>
-<canvas id="c" tabindex="0" aria-label="3D wizard tower. Drag or use the arrow keys to turn it, scroll or pinch to zoom."></canvas>
+<canvas id="c" tabindex="0" aria-label="3D village. Drag or use the arrow keys to turn it, scroll or pinch to zoom, tap the ground to send the dwarf there."></canvas>
+<p id="tip">Tap the ground to send him there</p>
 <nav aria-label="Scene controls">
   <button id="bNight" aria-pressed="false">Night</button>
   <button id="bSpin" aria-pressed="true">Spin</button>
   <button id="bWalk" aria-pressed="true">Walk</button>
   <button id="bDwarf" aria-pressed="false">Dwarf</button>
   <button id="bHome" aria-pressed="false">Go inside</button>
+  <select id="goto" aria-label="Send the dwarf to a place"><option value="">Send him to…</option><option value="river">River: fetch water</option><option value="crops">Farm: water the crops</option><option value="falls">Waterfall</option><option value="sheep">Sheep</option><option value="hens">Hens</option><option value="wood">Woodpile: chop wood</option><option value="fire">Campfire</option><option value="mill">Windmill</option><option value="pot">Cauldron</option><option value="door">Tower door</option></select>
   <button id="bReset">Reset</button>
 </nav>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -47,11 +51,11 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 
 /* ---------- helpers ----------
-   Units: the island is about 8 wide. y is up, +z faces the opening camera.
+   Units: the island is about 35 wide and 28 deep, with the tower at the middle. y is up, +z faces the opening camera.
    Angles ("az") are degrees clockwise from the front, so +90 is screen right. */
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
 const rad = THREE.MathUtils.degToRad
-const lerp = THREE.MathUtils.lerp
+const lerp = THREE.MathUtils.lerp, ease = THREE.MathUtils.smoothstep
 let seed = 7
 const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647 }
 const at = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(
@@ -131,25 +135,46 @@ class Batch {
 const C = {
   stone: '#a19faa', brick: '#676e7f', plinth: '#6b6d7f', timber: '#966a46', timberDk: '#7d5335', plaster: '#dccbb2',
   hat: '#69668c', hatDk: '#585381', grass: '#7f9d51', dirt: '#9f6f57', dirtDk: '#915a47', trunk: '#74402a',
-  red: '#c75452', cream: '#f0dfc8', iron: '#625a7c', gold: '#dea148', glow: '#ffe27c', path: '#ab9c98'
+  red: '#c75452', cream: '#f0dfc8', iron: '#625a7c', gold: '#dea148', glow: '#ffe27c', path: '#ab9c98', soil: '#b39a72', earth: '#8a5f45', earthDk: '#74503c', rock: '#8f8c97', rockDk: '#7d7a88'
 }
 
 /* ---------- model ---------- */
 const world = new THREE.Group(); world.name = 'WizardTowerIsland'
 const S = new Batch(), G = new Batch(), H = new Batch(), W = new Batch(), WG = new Batch() // solids, glowing parts, chimney, tower, tower windows
 
-{ // Floating island
-  const n = 15, wob = Array.from({ length: n }, () => rnd(-.16, .16))
-  const edge = (r, y) => ring(r, y, n, 6).map((p, j) => p.multiply(V(1 + wob[j] / 4, 1, 1 + wob[j] / 4)))
-  S.add(loft([edge(3.98, -.36), edge(4.08, -.3), edge(4.06, -.06), edge(3.98, 0)]), C.grass, null, { vary: .008 })
-  const lv = [[.35, -5.1, .1], [1.05, -4.45, .25], [2.0, -3.4, .32], [3.05, -2.2, .26], [3.72, -1.15, .12], [3.95, -.34, 0]]
-  const rings = lv.map(([r, y, j], i) => edge(r, y).map(p => V(p.x * (1 + rnd(-j, j) * .5) + (i < 2 ? .15 : 0), p.y + rnd(-j, j), p.z * (1 + rnd(-j, j) * .5))))
-  S.add(loft(rings), C.dirt, null, { vary: .022 })
-  for (const [az, y, r, s] of [[42, -2.5, 2.25, 1.15], [165, -2.2, 2.6, 1.1], [-105, -2.7, 2.1, 1.05]]) {
-    const g = new THREE.IcosahedronGeometry(s, 0); g.scale(1, 1.25, .8)
-    S.add(g, C.dirtDk, at(Math.sin(rad(az)) * r, y, Math.cos(rad(az)) * r, .3, rad(az), .4))
+/* Floating island. The grass is one outline that runs round the coast and up both banks of the river, so the river is a
+   real channel. River points are [x, z, half-width], from the pool under the waterfall to the front edge. */
+const roadPts = [], WATER = -.13, HUB = V(.12, 0, -.15)
+const POOL = { x: -7.2, z: -7, r: 2.1 }, FALL = { x: -7.2, z: -8.75, h: 5 }, BRIDGE = { x: -6.35, z: 1 }, DOCK = { x: -6.35, z: 4.9 }
+const deckY = x => .34 - .14 * x * x // the bridge's arch
+const edgeR = a => (Math.abs(Math.sin(a) / 17.4) ** 2.3 + Math.abs(Math.cos(a) / 13.8) ** 2.3) ** (-1 / 2.3) * (1 + .03 * Math.sin(3 * a + 1) + .025 * Math.sin(5 * a + 2.2) + .014 * Math.sin(11 * a))
+const onEdge = (a, k = 1, y = 0) => V(Math.sin(a) * edgeR(a) * k, y, Math.cos(a) * edgeR(a) * k)
+const river = (() => {
+  const c = new THREE.CatmullRomCurve3([[-7.2, -6.2, .95], [-6.9, -4.2, .85], [-6.2, -2, .8], [-6.35, 1, .8], [-7.15, 3.6, .82], [-7.05, 5.6, .85], [-5.6, 8.2, .92], [-4.5, 10.6, 1], [-4.1, 12.6, 1.05], [-3.9, 15, 1.1]].map(([x, z, w]) => V(x, w, z))), out = []
+  for (let i = 0; i <= 110; i++) { const p = c.getPointAt(i / 110), d = c.getTangentAt(i / 110), l = Math.hypot(d.x, d.z), a = Math.atan2(p.x, p.z); out.push({ x: p.x, z: p.z, w: p.y, nx: d.z / l, nz: -d.x / l }); if (Math.hypot(p.x, p.z) > edgeR(a) - .02) break }
+  return out
+})()
+{
+  const bank = s => river.map(p => V(p.x + s * p.nx * p.w, 0, p.z + s * p.nz * p.w)).filter((p, i) => i % 3 === 0 && Math.hypot(p.x - POOL.x, p.z - POOL.z) > POOL.r && Math.hypot(p.x, p.z) < edgeR(Math.atan2(p.x, p.z)) - .15)
+  const R = bank(1), L = bank(-1), end = river.at(-1), mouth = s => Math.atan2(end.x + s * end.nx * end.w, end.z + s * end.nz * end.w), out = []
+  const a0 = mouth(1), a1 = mouth(-1) + Math.PI * 2, n = 58
+  for (let i = 0; i <= n; i++) out.push(onEdge(lerp(a0, a1, i / n)))
+  out.push(...L.reverse())
+  const pz = p => Math.atan2(p.x - POOL.x, p.z - POOL.z), b0 = pz(L.at(-1)), b1 = pz(R[0]) - Math.PI * 2
+  for (let i = 1; i < 18; i++) { const a = lerp(b0, b1, i / 18); out.push(V(POOL.x + Math.sin(a) * POOL.r, 0, POOL.z + Math.cos(a) * POOL.r)) }
+  out.push(...R)
+  const inset = (k, y) => out.map((p, i) => { const a = out.at(i - 1), b = out[(i + 1) % out.length], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz); return V(p.x - dz / l * k, y, p.z + dx / l * k) })
+  S.add(loft([inset(.02, -.42), inset(.09, -.34), inset(.07, -.07), out], false, false), C.grass, null, { vary: .008, crease: 30 })
+  const top = new THREE.ShapeGeometry(new THREE.Shape(out.map(p => new THREE.Vector2(p.x, -p.z)))); top.rotateX(-Math.PI / 2)
+  S.add(top, C.grass, null, { vary: 0, ink: false })
+  // rock underneath, hanging in a few big points
+  const N = 46, jag = Array.from({ length: N }, (_, j) => 1 + .1 * Math.sin(j * 1.9) + rnd(-.07, .07)), low = (k, y, j) => Array.from({ length: N }, (_, i) => { const a = i / N * Math.PI * 2, f = 1 + (jag[i] - 1) * j; return onEdge(a, k * lerp(1, f, .8), y * f + rnd(-.12, .12) * j) })
+  S.add(loft([low(.06, -9.6, 1), low(.2, -8.4, 1.6), low(.42, -6.4, 2), low(.66, -4.4, 1.7), low(.86, -2.5, 1.2), low(.96, -1.2, .6), low(.985, -.36, 0)]), C.dirt, null, { vary: .022 })
+  for (const [az, y, k, s] of [[30, -3, .74, 1.7], [70, -2.4, .84, 1.4], [115, -3.2, .72, 1.8], [165, -2.6, .8, 1.6], [215, -3.3, .7, 1.9], [265, -2.6, .82, 1.5], [310, -3.1, .74, 1.7], [2, -5, .5, 1.7], [95, -5.4, .46, 1.6], [250, -5.2, .48, 1.8]]) {
+    const g = new THREE.IcosahedronGeometry(s, 0), p = onEdge(rad(az), k, y); g.scale(1, 1.3, .8); S.add(g, C.dirtDk, at(p.x, p.y, p.z, .3, rad(az), .4))
   }
 }
+seed = 1794025733 // the tower's own small variations start from here
 
 /* Tower: an octagon with faces centred on 35deg + 45k, so door and windows share one face. */
 const T0 = 12.5, COS8 = Math.cos(Math.PI / 8), FACES = [35, 80, 125, 170, 215, 260, 305, 350]
@@ -366,7 +391,8 @@ tree(-3.2, -.45, 3.45, .76, '#698a48'); tree(-2.76, -1.95, 4.35, .8, '#5f8144');
 tree(-2.86, 1.4, 3.0, .72, '#6a924c')
 tree(.8, -3.35, 2.5, .6, '#67914d')
 
-function mushroom(x, z, s, lean = 0) {
+const mushroom = (...a) => mushroomIn(S, ...a)
+function mushroomIn(S, x, z, s, lean = 0) {
   const m = at(x, 0, z, 0, rnd(0, 6), lean, s)
   S.add(lathe([[.13, -.03], [.1, .2], [.11, .34]], 8), C.cream, m, { crease: 50 })
   S.add(lathe([[.1, .3], [.33, .3], [.34, .37], [.26, .52], [.12, .61], [.01, .63]], 10), C.red, m, { crease: 40 })
@@ -394,6 +420,316 @@ const pot = V(3.2, .2, .55)
 for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28 + .3; S.add(lathe([[.1, -.24], [.1, .24]], 7), i % 2 ? C.timber : C.timberDk, at(pot.x + Math.sin(a) * .3, .1, pot.z + Math.cos(a) * .3, 0, a).multiply(at(0, 0, 0, 1.25))) }
 S.add(lathe([[.22, 0], [.42, .13], [.52, .36], [.47, .6], [.38, .7], [.46, .74], [.46, .82], [.37, .82], [.36, .7]], 12), C.iron, at(pot.x, pot.y, pot.z), { crease: 40 })
 G.add(lathe([[.38, 0], [.36, .03]], 12), '#9cd263', at(pot.x, pot.y + .73, pot.z), { ink: false })
+
+/* ---------- village ----------
+   Everything around the tower. Whatever is too solid to walk through is also noted in `solids`, for finding his way. */
+const solids = [], extras = [], fades = new Map() // fades: things that turn see-through when they hide him
+const solid = (x, z, r) => solids.push({ x, z, r })
+const solidBox = (x, z, w, d, az = 0) => solids.push({ x, z, w: w / 2, d: d / 2, s: Math.sin(rad(az)), c: Math.cos(rad(az)) })
+const NOINK = { ink: false }, spot = (x, z, az = 0, s = 1) => at(x, 0, z, 0, rad(az), 0, s)
+const keepSeed = seed; seed = 4242
+const V0 = new Batch(), CR = new Batch() // village odds and ends, crops
+const fadeable = (m, x, z, r) => { m.traverse(o => { if (o.material) o.material = o.material.clone() }); Object.assign(m.userData, { x, z, r }); trees.push(m) }
+
+{ // Dirt paths
+  const road = (w, ...pts) => {
+    const c = new THREE.CatmullRomCurve3(pts.map(([x, z]) => V(x, 0, z))), n = Math.ceil(c.getLength() / .55), L = [], R = [], g = []
+    for (let i = 0; i <= n; i++) { const p = c.getPointAt(i / n), d = c.getTangentAt(i / n), k = w / 2 * rnd(.86, 1.14); L.push(V(p.x + d.z * k, .014, p.z - d.x * k)); R.push(V(p.x - d.z * k, .014, p.z + d.x * k)) }
+    for (let i = 0; i < n; i++) for (const q of [R[i], L[i + 1], L[i], R[i], R[i + 1], L[i + 1]]) g.push(q.x, q.y, q.z)
+    V0.add(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(g, 3)), C.soil, null, { vary: 0, ink: false })
+    for (let i = 0; i <= n * 3; i++) roadPts.push(c.getPointAt(i / n / 3))
+  }
+  road(.9, [1.9, 2.6], [3.2, 3.8], [5.6, 4.5]); road(.85, [1.95, 2.9], [.4, 4.3], [-1.6, 4.5], [-3.7, 3], [-4.9, 1.1])
+  road(.85, [-7.8, 1], [-9, 1], [-9.35, 3], [-9.2, 5.4], [-8.9, 7.6]); road(.8, [-9, 1], [-9.3, -1.4], [-9.3, -3.4], [-11.6, -3.7])
+  road(.8, [5.6, 4.5], [5.7, 1.4], [5.3, -1.8], [6.2, -4.4], [9.6, -4.7]); road(.8, [5.6, 4.5], [8, 4.3], [9.6, 3.2], [11.5, 1.9])
+  road(.75, [-4.9, 1.1], [-4.8, -2], [-4.5, -4.4], [-4.4, -6.3]); road(.7, [-1.6, 4.5], [-3.6, 4.8], [-5.4, 4.9]); road(.75, [5.6, 4.5], [5, 6], [2.2, 6.7], [-1, 6.6])
+  V0.add(lathe([[1.75, .01], [1.65, .02]], 11, 9), C.soil, at(5.6, 0, 4.5), { vary: 0, ink: false })
+}
+
+{ // Bridge, and the jetty where he fills his bucket
+  for (let i = -6; i <= 6; i++) { const x = i * .23; V0.add(box(.21, .08, 1.36), i % 2 ? C.timber : '#a4764f', at(BRIDGE.x + x, deckY(x) - .04, BRIDGE.z, 0, 0, -Math.atan(.28 * x))) }
+  for (const s of [-1, 1]) {
+    const pt = (x, y) => V(BRIDGE.x + x, deckY(x) + y, BRIDGE.z + s * .66)
+    for (const x of [-1.4, -.5, .5, 1.4]) V0.add(box(.11, .62, .11), C.timberDk, at(BRIDGE.x + x, deckY(x) + .2, BRIDGE.z + s * .66))
+    for (const [a, b] of [[-1.4, -.5], [-.5, .5], [.5, 1.4]]) V0.add(...beam(pt(a, .43), pt(b, .43), .08).slice(0, 1), C.timber, beam(pt(a, .43), pt(b, .43), .08)[1])
+    V0.add(box(2.9, .14, .1), C.timberDk, at(BRIDGE.x, -.02, BRIDGE.z + s * .6)); solidBox(BRIDGE.x, BRIDGE.z + s * .66, 2.9, .1)
+  }
+  for (let i = 0; i < 7; i++) V0.add(box(.2, .07, .95), i % 2 ? C.timber : '#a4764f', at(DOCK.x + .75 - i * .22, .065, DOCK.z))
+  for (const x of [-.6, .55]) for (const s of [-1, 1]) V0.add(box(.12, .75, .12), C.timberDk, at(DOCK.x + x, -.12, DOCK.z + s * .5))
+}
+
+/* Buildings. The front (gable end, with the door) faces az. */
+const DOOR_W = .86
+function house(x, z, az, { w = 2.7, d = 2.5, h = 1.65, rise = 1.35, roof = C.hat, wall = C.plaster, base = C.stone, barn = false } = {}) {
+  const B = new Batch(), L = new Batch(), m = (...a) => spot(x, z, az).multiply(at(...a)), F = d / 2, sl = Math.atan(rise / (w / 2)), len = (w / 2) / Math.cos(sl) + .38
+  B.add(box(w + .18, .3, d + .18), base, m(0, .15, 0))
+  B.add(extrude(poly([[-w / 2, 0], [w / 2, 0], [w / 2, h], [0, h + rise], [-w / 2, h]]), d), wall, m(0, 0, -F), { vary: .01 })
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 4; i++) { const t = (i + .5) * len / 4; B.add(box(len / 4 + .07, .1, d + .55), i % 2 ? roof : new THREE.Color(roof).offsetHSL(0, 0, -.035), m(s * Math.cos(sl) * t, h + rise - Math.sin(sl) * t + .1 - i * .012, 0, 0, 0, -s * sl)) }
+    for (const f of [-1, 1]) { B.add(box(.16, h, .16), barn ? C.cream : C.timber, m(s * (w / 2 - .02), h / 2, f * (F - .02))); const a = V(s * (w / 2 + .1), h - .1, f * (F + .2)), b = V(0, h + rise, f * (F + .2)), [g, q] = beam(a, b, .12, .14); B.add(g, barn ? C.cream : C.timberDk, m(0, 0, 0).multiply(q)) }
+  }
+  B.add(box(.2, .16, d + .62), C.timberDk, m(0, h + rise + .14, 0))
+  const win = (q, gw = .5, gh = .6) => { // glowing panes in a timber frame
+    L.add(new THREE.PlaneGeometry(gw, gh), C.glow, q.clone().multiply(at(0, 0, .035)), { vary: .01, ink: false })
+    for (const s of [-1, 1]) { B.add(box(.08, gh + .16, .09), C.timberDk, q.clone().multiply(at(s * (gw / 2 + .04), 0, .02))); B.add(box(gw + .16, .08, .12), C.timberDk, q.clone().multiply(at(0, s * (gh / 2 + .04), .02))) }
+    B.add(box(.035, gh, .05), C.timberDk, q.clone().multiply(at(0, 0, .03))); B.add(box(gw, .035, .05), C.timberDk, q.clone().multiply(at(0, 0, .03)))
+  }
+  if (barn) {
+    B.add(box(1.36, 1.5, .06), '#8d3d3a', m(0, .78, F + .02))
+    for (const [a, b] of [[[-.66, .06], [.66, 1.5]], [[-.66, 1.5], [.66, .06]], [[-.7, .02], [-.7, 1.54]], [[.7, .02], [.7, 1.54]], [[-.75, 1.54], [.75, 1.54]], [[0, .04], [0, 1.5]]]) { const [g, q] = beam(V(...a, F + .08), V(...b, F + .08), .09, .05); B.add(g, C.cream, m(0, 0, 0).multiply(q)) }
+    win(m(0, h + .42, F), .42, .42)
+  } else {
+    const off = -w * .17
+    B.add(extrude(poly(arch(DOOR_W + .26, 1.56)), .1), C.stone, m(off, 0, F)); B.add(extrude(poly(arch(DOOR_W, 1.42)), .13), '#a26741', m(off, 0, F))
+    for (const s of [-1, 1]) B.add(box(.03, 1.15, .03), C.timberDk, m(off + s * .14, .6, F + .13)); B.add(new THREE.IcosahedronGeometry(.045, 0), C.gold, m(off + .28, .66, F + .15), NOINK)
+    B.add(box(DOOR_W + .4, .1, .45), C.brick, m(off, .05, F + .25))
+    win(m(w * .27, .98, F)); win(m(0, h + .45, F), .38, .4)
+    B.add(box(.66, .14, .2), C.timber, m(w * .27, .54, F + .1)); for (let i = 0; i < 5; i++) B.add(new THREE.IcosahedronGeometry(.07, 0), [C.red, C.gold, '#d98fb5'][i % 3], m(w * .27 - .24 + i * .12, .66, F + .12), NOINK)
+    for (const s of [-1, 1]) win(m(s * w / 2, .98, 0, 0, s * Math.PI / 2))
+    B.add(box(.42, 1.5, .42), C.brick, m(w * .27, h + rise * .75, -d * .22)); B.add(box(.54, .14, .54), C.stone, m(w * .27, h + rise * .75 + .78, -d * .22))
+    chimneys.push(V(w * .27, h + rise * .75 + .9, -d * .22).applyMatrix4(spot(x, z, az)))
+  }
+  const mesh = B.build(solidMat, barn ? 'Barn' : 'Cottage'); mesh.add(L.build(glowMat, 'Windows'))
+  fadeable(mesh, x, z, w * .6); solidBox(x, z, w + .2, d + .25, az)
+  nightGlows.push(V(w * .1, 1.05, F + .3).applyMatrix4(spot(x, z, az)))
+}
+const chimneys = [], nightGlows = []
+house(8.3, -1.7, -8); house(12.2, .4, -48, { roof: '#5f8a86', w: 2.5 }); house(11, 6.3, -62, { roof: '#a8604f', wall: '#e2cfae' }); house(-9.6, 9.3, 28, { roof: '#77699a', w: 2.4, d: 2.3 })
+house(-12.6, -5.5, 25, { w: 3, d: 2.9, h: 1.8, rise: 1.5, wall: '#b1504a', roof: '#6f5a57', barn: true })
+
+// Windmill
+const MILL = [11, -6.9, -12], sails = new THREE.Group(); sails.name = 'Sails'
+{
+  const B = new Batch(), L = new Batch(), m = (...a) => spot(...MILL).multiply(at(...a))
+  B.add(lathe([[1.42, 0], [1.34, .9]], 8, 22.5), C.stone, m(0, 0, 0)); B.add(lathe([[1.28, .9], [.88, 4.1]], 8, 22.5), C.plaster, m(0, 0, 0), { vary: .012 }); B.add(lathe([[1.46, .86], [1.46, 1]], 8, 22.5), C.timber, m(0, 0, 0))
+  B.add(lathe([[1.16, 4.05], [1.1, 4.25], [.62, 5], [.02, 5.5]], 8, 22.5), C.red, m(0, 0, 0))
+  B.add(extrude(poly(arch(1.06, 1.6)), .2), C.brick, m(0, 0, 1.18)); B.add(extrude(poly(arch(.84, 1.42)), .26), '#a26741', m(0, 0, 1.18))
+  L.add(new THREE.CircleGeometry(.24, 8), C.glow, m(0, 2.55, 1.06, -.125), NOINK); B.add(new THREE.TorusGeometry(.26, .05, 5, 8), C.timberDk, m(0, 2.55, 1.05, -.125))
+  B.add(new THREE.CylinderGeometry(.1, .1, .7, 7), C.timberDk, m(0, 4.02, 1.1, Math.PI / 2))
+  const W = new Batch()
+  W.add(new THREE.CylinderGeometry(.2, .2, .22, 8), C.timberDk, at(0, 0, 0, Math.PI / 2))
+  for (let i = 0; i < 4; i++) { const r = at(0, 0, 0, 0, 0, i * Math.PI / 2), q = (g, c, ...a) => W.add(g, c, r.clone().multiply(at(...a)))
+    q(box(.09, 2.5, .08), C.timberDk, 0, 1.3, 0); q(box(.5, 1.75, .025), '#f3e4c8', .28, 1.6, 0); for (let k = 0; k < 5; k++) q(box(.56, .045, .05), C.timber, .28, .78 + k * .41, .02); q(box(.045, 1.75, .05), C.timber, .54, 1.6, .02) }
+  sails.add(W.build(solidMat, 'SailCloth')); sails.applyMatrix4(m(0, 4.02, 1.5))
+  const mesh = B.build(solidMat, 'Windmill'); mesh.add(L.build(glowMat, 'Windows')); fadeable(mesh, MILL[0], MILL[1], 1.3); extras.push(sails)
+  solid(MILL[0], MILL[1], 1.6); nightGlows.push(V(0, 2.5, 1.5).applyMatrix4(spot(...MILL)))
+}
+
+/* Farms */
+function fence(x, z, w, d, gap) { // gap: leave the side facing +z or -z open
+  const c = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]]
+  c.forEach(([ax, az], i) => {
+    if (gap === i) return
+    const [bx, bz] = c[(i + 1) % 4], n = Math.round(Math.hypot(bx - ax, bz - az) / .8)
+    for (let k = 0; k <= n; k++) V0.add(box(.1, .66, .1), C.timberDk, at(x + lerp(ax, bx, k / n), .32, z + lerp(az, bz, k / n), 0, rnd(-.1, .1)))
+    for (const y of [.28, .5]) { const [g, m] = beam(V(x + ax, y, z + az), V(x + bx, y, z + bz), .05, .09); V0.add(g, C.timber, m) }
+  })
+}
+const tuft = (x, z, h, c, n = 5, r = .06) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + x * 9; CR.add(new THREE.ConeGeometry(.026, h * rnd(.8, 1.1), 3), c, at(x + Math.sin(a) * r, h / 2, z + Math.cos(a) * r, Math.cos(a) * .2, 0, -Math.sin(a) * .2), NOINK) } }
+function field(x, z, w, d, crop) {
+  V0.add(lathe([[Math.SQRT1_2, -.02], [Math.SQRT1_2, .05]], 4, 45), C.earthDk, at(x, 0, z).scale(V(w, 1, d))); solidBox(x, z, w, d)
+  const rows = Math.round(d / .5)
+  for (let i = 0; i < rows; i++) {
+    const rz = z - d / 2 + (i + .5) * d / rows
+    V0.add(extrude(poly([[-.17, 0], [.17, 0], [.09, .1], [-.09, .1]]), w - .24), C.earth, at(x - w / 2 + .12, .04, rz, 0, Math.PI / 2), { vary: .015 })
+    crop(x, rz, w - .4)
+  }
+}
+const along = (x, w, step, f) => { for (let q = -w / 2; q <= w / 2 + .01; q += step) f(x + q + rnd(-.03, .03)) }
+const wheat = (x, z, w) => along(x, w, .19, q => { tuft(q, z, .58, '#c9a04a', 4, .05); for (let i = 0; i < 3; i++) CR.add(new THREE.IcosahedronGeometry(.05, 0), '#e6bd62', at(q + rnd(-.08, .08), rnd(.55, .68), z + rnd(-.08, .08)).scale(V(.8, 1.7, .8)), NOINK) })
+const greens = (x, z, w) => { const carrots = Math.round(z * 2) % 2; along(x, w, carrots ? .24 : .4, q => {
+  if (carrots) { tuft(q, z, .34, '#5f9440', 5, .05); CR.add(new THREE.ConeGeometry(.05, .1, 5), '#e08a3c', at(q, .13, z, Math.PI), NOINK) }
+  else { CR.add(new THREE.IcosahedronGeometry(.14, 1), '#8fb562', at(q, .2, z)); for (let i = 0; i < 5; i++) CR.add(new THREE.IcosahedronGeometry(.11, 0), '#6d9b4c', at(q + Math.sin(i * 1.26) * .12, .14, z + Math.cos(i * 1.26) * .12).scale(V(1, .7, 1)), NOINK) } }) }
+const pumpkins = (x, z, w) => along(x, w, .62, q => { const s = rnd(.75, 1.15); CR.add(lathe([[.06, 0], [.2, .06], [.23, .15], [.17, .27], [.04, .28]], 9), '#e08a3c', at(q, .08, z, 0, rnd(0, 3), 0, s)); CR.add(box(.05, .12, .05), '#6d7f3f', at(q, .08 + .32 * s, z, .2), NOINK); tuft(q + .3, z, .16, '#6d9b4c', 4, .1) })
+field(-11.9, -1.2, 3.8, 2.4, wheat); field(-11.9, 2.7, 3.8, 2.8, greens); field(-12.1, 6.3, 3.4, 2, pumpkins); field(5.9, -7.7, 4.4, 2.8, wheat)
+{ // scarecrow, hay bales, trough, barrels
+  const q = (g, c, ...a) => V0.add(g, c, at(-13.3, 0, .8, 0, .7).multiply(at(...a)))
+  q(box(.09, 1.7, .09), C.timberDk, 0, .85, 0); q(box(1.2, .08, .08), C.timberDk, 0, 1.12, 0); q(box(.5, .6, .28), '#5f7fa0', 0, 1.0, 0); for (const s of [-1, 1]) q(box(.34, .2, .22), '#5f7fa0', s * .38, 1.13, 0)
+  q(new THREE.IcosahedronGeometry(.2, 1), '#e6c98a', 0, 1.5, 0); q(lathe([[.36, 0], [.36, .04], [.19, .05], [.12, .3]], 8), '#9c7442', 0, 1.6, 0)
+  for (const [x, y, z, r] of [[-10.35, .28, -7.4, 0], [-10.95, .28, -7.55, .3], [-10.6, .82, -7.5, .1]]) { V0.add(new THREE.CylinderGeometry(.28, .28, .55, 10), '#d8b25c', at(x, y, z, 0, r, Math.PI / 2)); for (const s of [-.14, .14]) V0.add(new THREE.CylinderGeometry(.286, .286, .035, 10), C.timberDk, at(x, y, z, 0, r, Math.PI / 2).multiply(at(0, s, 0)), NOINK) }
+  solid(-10.65, -7.5, .6)
+}
+const barrel = (x, z, s = 1) => { const m = at(x, 0, z, 0, x, 0, s); V0.add(lathe([[.19, 0], [.25, .28], [.19, .56]], 10), C.timber, m); for (const y of [.1, .42]) V0.add(lathe([[.235, y], [.235, y + .05]], 10), C.iron, m); solid(x, z, .25 * s) }
+barrel(9.75, -.4); barrel(-7.9, 8.5); barrel(12.9, 2.6, .9); barrel(9.35, 7.6)
+
+// Sheep pasture, chicken coop, the cow's corner
+const PEN = { x: 5.6, z: 9.9, w: 5.2, d: 2.9 }, YARD = { x: 1, z: 8.6, w: 2.6, d: 2.2 }, COW = { x: -9.9, z: -5.4, w: 1.2, d: 2.2 }
+for (const p of [PEN, YARD]) { fence(p.x, p.z, p.w, p.d); solidBox(p.x, p.z, p.w, p.d) }
+solidBox(COW.x, COW.z, 1.9, 2.9)
+{
+  const m = (...a) => at(.35, 0, 9.05, 0, .35).multiply(at(...a)); V0.add(box(.95, .6, .7), '#b1504a', m(0, .52, 0)); for (const x of [-.4, .4]) for (const z of [-.28, .28]) V0.add(box(.08, .3, .08), C.timberDk, m(x, .13, z))
+  for (const s of [-1, 1]) V0.add(box(1.12, .07, .56), C.timberDk, m(0, 1.0, s * .22, s * .6)); V0.add(extrude(poly(arch(.3, .38)), .03), '#2a2024', m(0, .3, .35)); V0.add(box(.26, .04, .62), C.timber, m(0, .15, .6, .45))
+  V0.add(box(1, .2, .34), C.timber, at(7.3, .16, 10.9)); V0.add(box(.86, .02, .22), '#6aa9c4', at(7.3, .265, 10.9), NOINK)
+}
+
+// Village green: campfire, logs to sit on, market stall, woodpile, lamp posts, signpost
+const FIRE = V(5.6, 0, 4.5), STUMP = V(-2.1, 0, 7.35)
+for (let i = 0; i < 9; i++) { const a = i * .698; V0.add(new THREE.IcosahedronGeometry(.13, 0), i % 2 ? C.stone : C.brick, at(FIRE.x + Math.sin(a) * .45, .05, FIRE.z + Math.cos(a) * .45, a, a)) }
+for (let i = 0; i < 4; i++) V0.add(new THREE.CylinderGeometry(.06, .07, .62, 6), i % 2 ? C.timber : C.timberDk, at(FIRE.x, .14, FIRE.z, 0, i * .8, Math.PI / 2.4))
+solid(FIRE.x, FIRE.z, .55)
+for (const az of [115, 200, 285]) { const x = FIRE.x + Math.sin(rad(az)) * 1.35, z = FIRE.z + Math.cos(rad(az)) * 1.35; V0.add(new THREE.CylinderGeometry(.19, .19, 1, 8), C.trunk, at(x, .18, z, 0, rad(az), Math.PI / 2)); solidBox(x, z, 1, .36, az) }
+{
+  const m = (...a) => spot(8.6, 2.1, -20).multiply(at(...a))
+  V0.add(box(1.7, .08, .8), C.timber, m(0, .72, 0)); V0.add(box(1.6, .5, .06), C.timberDk, m(0, .46, .34))
+  for (const x of [-.8, .8]) for (const z of [-.36, .36]) V0.add(box(.08, 1.75, .08), C.timberDk, m(x, .87, z))
+  for (let i = 0; i < 6; i++) V0.add(box(.31, .05, 1.15), i % 2 ? C.cream : C.red, m(-.78 + i * .312, 1.82, .06, .22))
+  for (let i = 0; i < 14; i++) V0.add(new THREE.IcosahedronGeometry(.075, 0), ['#c75452', '#e08a3c', '#8fb562'][Math.floor(i / 5)], m(-.68 + (i % 5) * .1 + Math.floor(i / 5) * .5, .82, i % 2 * .16), NOINK)
+  solidBox(8.6, 2.1, 1.8, 1, -20)
+  V0.add(lathe([[.3, 0], [.25, .1], [.24, .36]], 9), C.trunk, at(STUMP.x, 0, STUMP.z)); V0.add(new THREE.CylinderGeometry(.22, .22, .02, 9), '#d8b083', at(STUMP.x, .365, STUMP.z)); solid(STUMP.x, STUMP.z, .3)
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 5 - r; i++) { V0.add(new THREE.CylinderGeometry(.12, .12, .8, 7), C.trunk, at(-3.55 + (i + r / 2) * .25, .12 + r * .21, 8.3, Math.PI / 2)); V0.add(new THREE.CylinderGeometry(.09, .09, .82, 7), '#d8b083', at(-3.55 + (i + r / 2) * .25, .12 + r * .21, 8.3, Math.PI / 2), NOINK) } solidBox(-3.05, 8.3, 1.3, .9)
+}
+const POSTS = [[3.9, 5.9], [-4.35, 2.1], [-8.35, 1.95], [7.1, -3.6], [10.2, 4.3], [-8.0, 6.6], [-3.75, -4.9]]
+for (const [x, z] of POSTS) { V0.add(box(.1, 1.65, .1), C.timberDk, at(x, .82, z)); V0.add(box(.4, .07, .07), C.timberDk, at(x + .14, 1.6, z)); V0.add(lathe([[.08, 0], [.13, .06], [.13, .1], [.02, .22]], 6), C.iron, at(x + .28, 1.34, z)); G.add(lathe([[.06, 0], [.1, .05], [.1, .2]], 6), C.glow, at(x + .28, 1.12, z), NOINK); solid(x, z, .1); nightGlows.push(V(x + .28, 1.22, z)) }
+{
+  V0.add(box(.12, 1.5, .12), C.timberDk, at(4.35, .75, 2.75)); [[.2, 1.3, .2], [-.6, 1.05, -.9]].forEach(([r, y]) => V0.add(extrude(poly([[-.4, -.1], [.32, -.1], [.46, 0], [.32, .1], [-.4, .1]]), .05), C.timber, at(4.35, y, 2.8, 0, r))); solid(4.35, 2.75, .12)
+}
+
+// More trees: pines from the garden's own maker, and round leafy ones
+function leafy(x, z, h, r, c, fruit) {
+  const B = new Batch(); B.add(lathe([[.17, -.03], [.11, h * .5]], 7), C.trunk, at(x, 0, z))
+  for (const [dx, dy, dz, s] of [[0, .72, 0, 1], [.45, .56, .2, .68], [-.42, .6, .22, .66], [.05, .58, -.42, .7]]) B.add(new THREE.IcosahedronGeometry(r * s, 1), c, at(x + dx * r * 1.3, h * dy, z + dz * r * 1.3, x, z), { vary: .02, crease: 40, ink: false })
+  if (fruit) for (let i = 0; i < 9; i++) { const a = i * 2.4; B.add(new THREE.IcosahedronGeometry(.07, 0), fruit, at(x + Math.sin(a) * r * 1.02, h * .62 + (i % 4 - 1.5) * r * .3, z + Math.cos(a) * r * 1.02), NOINK) }
+  fadeable(B.build(solidMat, 'Tree'), x, z, r)
+}
+for (const [x, z, h, r] of [[-1.2, -7.2, 3.9, .85], [.9, -8.6, 4.4, .9], [2.6, -6.4, 3.4, .78], [-1.6, -10.4, 4.6, .95], [1.4, -11, 3.7, .85], [3.1, -10.6, 4.1, .85], [8.8, -10.6, 3.5, .8], [13.6, -5, 3.3, .75], [-14.6, -3.3, 3.4, .75], [-15.2, 3.6, 3.1, .7], [15.4, -1.6, 3.7, .8], [-6.2, 11, 2.8, .65], [14.2, 4.9, 3.3, .75]]) tree(x, z, h, r, ['#698a48', '#5f8144', '#6e904b'][Math.abs(Math.round(x * 3)) % 3])
+for (const [x, z, h, r, f] of [[14.3, 2.6, 2.6, .8], [12.6, 8.9, 2.4, .75], [9.6, 10.2, 2.7, .85, C.red], [-14.2, 6.2, 2.3, .7, C.red], [-1.7, 10.8, 2.6, .8], [3.2, -3.9, 2.3, .7, C.red], [15.6, .8, 2.2, .65], [-7.9, 11.2, 2.2, .6], [-13, 8.9, 2.4, .75, '#e0a03c']]) leafy(x, z, h, r, f ? '#7fa04e' : '#8aa653', f)
+for (const m of trees.slice(0, 5)) solid(m.userData.x, m.userData.z, m.userData.r * .8) // the tower's garden
+for (const m of trees.slice(5)) if (m.name === 'Tree') solid(m.userData.x, m.userData.z, m.userData.r * .62)
+for (const [x, z, s] of shrooms) solid(x, z, .3 * s)
+for (const a of [[4.3, -9.6, .8], [-4, -7.7, .7], [14.4, -3.4, .8], [-15, 1.7, .7], [-3.6, 10.6, .75], [-3.2, 11, .5]]) { mushroomIn(V0, ...a); solid(a[0], a[1], .3 * a[2]) }
+solid(pot.x, pot.z, .62); solid(HUB.x, HUB.z, 2.16)
+
+/* The cliff with the waterfall */
+{
+  const crag = (x, z, r, h, az = 0, cap = true) => {
+    const n = 7, rs = Array.from({ length: n }, () => rnd(.86, 1.12)), R = (k, y) => ring(r * k, y, n, az).map((p, j) => V(p.x * rs[j], y + (y > .5 && y < h - .4 ? rnd(-.15, .15) : 0), p.z * rs[j]))
+    V0.add(loft([R(1.14, -.1), R(1.06, h * .35), R(1.0, h * .36 + .05), R(.95, h * .72), R(.88, h * .74), R(.86, h - .16)]), C.rock, at(x, 0, z), { vary: .022 })
+    if (cap) V0.add(loft([R(.9, h - .2), R(.95, h - .13), R(.92, h)]), C.grass, at(x, 0, z), { vary: .008 }); solid(x, z, r * 1.12)
+  }
+  const { x, z } = FALL
+  V0.add(box(2.1, FALL.h + .1, 2.4), C.rock, at(x, FALL.h / 2 - .13, z - 1.28), { vary: .02 })
+  for (const [k, y, s] of [[-.5, .9, .5], [.6, 1.9, .45], [-.3, 3.1, .4], [.45, 3.9, .35]]) V0.add(new THREE.IcosahedronGeometry(s, 0), C.rockDk, at(x + k, y, z - .28, k, y, 0))
+  crag(x - 1.95, z - .95, 1.25, 5.9, 8); crag(x + 1.95, z - 1.05, 1.2, 5.6, 30); crag(x, z - 2.7, 1.5, 6.5, 12); crag(x - 3.7, z - .65, 1.25, 4.2, 20); crag(x + 3.45, z - .95, 1.05, 3.7, 3); crag(x - 5.2, z + .15, 1, 2.4, 14); crag(x + 4.7, z - .6, .8, 1.9, 40); crag(x + 2.2, z - 2.8, 1, 4.4, 22); crag(x - 2.6, z - 2.6, 1.2, 4.8, 33)
+  for (const [px, pz, py, h] of [[x - 1.9, z - 1.2, 5.85, 1.7], [x + 2, z - 1.3, 5.55, 1.45], [x - 3.8, z - .9, 4.15, 1.5], [x + 3.5, z - 1.1, 3.65, 1.3]]) V0.add(lathe([[.5, .25], [.02, h]], 8), '#5f8144', at(px, py - .1, pz)), V0.add(lathe([[.08, 0], [.08, .4]], 6), C.trunk, at(px, py - .1, pz))
+  for (const [a, r, s] of [[60, 2.25, .34], [95, 2.2, .26], [-70, 2.25, .36], [-110, 2.3, .4], [120, 2.3, .4], [-40, 2.3, .22]]) V0.add(new THREE.IcosahedronGeometry(s, 0), C.rock, at(POOL.x + Math.sin(rad(a)) * r, .02, POOL.z + Math.cos(rad(a)) * r, a, r))
+}
+for (const [k, side, s] of [[.1, 1, .24], [.24, -1, .3], [.36, 1, .2], [.52, 1, .26], [.62, -1, .3], [.8, 1, .32], [.88, -1, .24], [.95, 1, .28]]) { // boulders and reeds on the banks
+  const p = river[Math.round(k * (river.length - 1))], x = p.x + side * (p.w + .02), z = p.z
+  V0.add(new THREE.IcosahedronGeometry(s, 0), C.rock, at(x, -.02, z, k * 9, k * 5)); tuft(x + side * .05, z + .42, .6, '#5d8a3c', 6, .1); tuft(x, z - .4, .5, '#6d9b4c', 5, .08)
+}
+
+/* Finding his way: is this spot open ground? m is how much room he needs around him. */
+const toWater = (x, z) => river.reduce((b, p) => Math.min(b, Math.hypot(x - p.x, z - p.z) - p.w), Math.hypot(x - POOL.x, z - POOL.z) - POOL.r)
+const onDeck = (x, z) => (Math.abs(z - BRIDGE.z) < .27 && Math.abs(x - BRIDGE.x) < 1.8) || (Math.abs(z - DOCK.z) < .27 && x > DOCK.x - .12 && x < DOCK.x + 1.1)
+function clear(x, z, m = .42) {
+  if (onDeck(x, z)) return true
+  if (Math.hypot(x, z) > edgeR(Math.atan2(x, z)) - m - .15 || toWater(x, z) < m - .08) return false
+  return solids.every(o => {
+    const dx = x - o.x, dz = z - o.z; if (o.r) return dx * dx + dz * dz > (o.r + m) ** 2
+    const u = Math.max(0, Math.abs(dx * o.c - dz * o.s) - o.w), v = Math.max(0, Math.abs(dx * o.s + dz * o.c) - o.d); return u * u + v * v > m * m
+  })
+}
+// Wild grass and flowers on whatever is left
+const near2 = (l, x, z, r) => l.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < r * r)
+for (let i = 0; i < 520; i++) {
+  const a = rnd(0, 6.283), r = Math.sqrt(rnd()) * edgeR(a), x = Math.sin(a) * r, z = Math.cos(a) * r
+  if (!clear(x, z, .16) || near2(roadPts, x, z, .62) || Math.hypot(x, z) < 3.9 || Math.hypot(x - FIRE.x, z - FIRE.z) < 1.9) continue
+  if (i % 3) tuft(x, z, rnd(.14, .34), i % 2 ? '#6d9440' : '#62883a', 4, .07)
+  else { const c = ['#f4e6d2', '#e9c25a', '#d98fb5', '#a997d6'][i % 4]; for (let k = 0; k < 3; k++) { const fx = x + rnd(-.18, .18), fz = z + rnd(-.18, .18), h = rnd(.14, .24); CR.add(box(.02, h, .02), '#55802f', at(fx, h / 2, fz), NOINK); CR.add(new THREE.IcosahedronGeometry(.05, 0), c, at(fx, h + .02, fz), NOINK) } }
+}
+
+/* Water: textures drawn here, then slid along the river and down the falls */
+const waterTex = (base, streaks, w = 128, h = 256) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, w, h)
+  for (const [col, n, sw, sh] of streaks) { x.fillStyle = col; for (let i = 0; i < n; i++) { const px = rnd(0, w), py = rnd(0, h), l = rnd(.5, 1) * sh, b = rnd(.5, 1) * sw; for (const oy of [0, -h]) { x.beginPath(); x.ellipse(px, py + oy + h / 2, b, l, 0, 0, 7); x.fill() } } }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t }
+const flowTex = waterTex('#5c9fb6', [['#4f8fa9', 12, 16, 26], ['#79b8c6', 12, 5, 24], ['#d7ecec', 7, 1.8, 13]]), poolTex = waterTex('#5c9fb6', [['#4f8fa9', 9, 16, 18], ['#79b8c6', 10, 11, 7]], 128, 128), fallTex = waterTex('#8cc4d2', [['#6cabc2', 14, 6, 60], ['#c4e4e8', 16, 5, 60], ['#f6ffff', 12, 3, 46]])
+const waterMat = map => new THREE.MeshStandardMaterial({ map, roughness: .55, side: THREE.DoubleSide })
+function sheet(rows, tex, name, fade) { // rows: [left, right] point pairs, following the water
+  const p = [], uv = [], c = [], idx = []; let len = 0
+  rows.forEach(([a, b], i) => { if (i) len += a.clone().add(b).distanceTo(rows[i - 1][0].clone().add(rows[i - 1][1])) / 2
+    p.push(a.x, a.y, a.z, b.x, b.y, b.z); uv.push(0, len / 3.2, 1, len / 3.2); const f = fade ? 1 - ease01(i / (rows.length - 1)) : 1; c.push(1, 1, 1, f, 1, 1, 1, f); if (i) { const k = i * 2; idx.push(k - 2, k, k - 1, k - 1, k, k + 1) } })
+  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)).setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setIndex(idx); g.computeVertexNormals()
+  const m = new THREE.Mesh(g, waterMat(tex)); if (fade) Object.assign(m.material, { vertexColors: true, transparent: true, depthWrite: false }); m.name = name; m.receiveShadow = !fade; extras.push(m); return m
+}
+const ease01 = k => k * k * (3 - 2 * k)
+sheet(river.map(p => [V(p.x - p.nx * (p.w + .12), WATER, p.z - p.nz * (p.w + .12)), V(p.x + p.nx * (p.w + .12), WATER, p.z + p.nz * (p.w + .12))]), flowTex, 'River')
+{
+  const g = new THREE.CircleGeometry(POOL.r + .15, 20), pool = new THREE.Mesh(g, waterMat(poolTex)); g.attributes.uv.array.forEach((v, i, a) => a[i] = v * 1.5); pool.rotation.x = -Math.PI / 2; pool.position.set(POOL.x, WATER - .006, POOL.z); pool.receiveShadow = true; pool.name = 'Pool'; extras.push(pool)
+  const { x, z, h } = FALL, w = .78
+  sheet([[-2.4, .04, 1], [-.4, .05, 1], [0, .02, 1], [.2, -.2, 1.02], [.3, -.9, 1.04], [.34, -2.4, 1.1], [.38, WATER - h - .02, 1.2]].map(([dz, y, k]) => [V(x - w * k, h + y, z + dz), V(x + w * k, h + y, z + dz)]), fallTex, 'Waterfall')
+  const e = river.at(-1), q = river.at(-3), dx = e.x - q.x, dz = e.z - q.z, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l
+  sheet([[-.1, WATER + .004, 1], [.16, WATER - .02, 1], [.38, -.4, 1], [.55, -1.2, 1.02], [.7, -2.6, 1.06], [.8, -4.4, 1.12], [.86, -6.4, 1.2], [.9, -8.6, 1.3]].map(([f, y, k]) => [V(e.x + ux * f - e.nx * e.w * k, y, e.z + uz * f - e.nz * e.w * k), V(e.x + ux * f + e.nx * e.w * k, y, e.z + uz * f + e.nz * e.w * k)]), fallTex, 'EdgeFall', true)
+}
+const foamMat = new THREE.MeshStandardMaterial({ color: '#eef8f8', roughness: 1, flatShading: true })
+const foam = Array.from({ length: 11 }, (_, i) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.24, 0), foamMat); m.name = 'Foam'; m.userData = { x: FALL.x + (i / 10 - .5) * 1.9, z: FALL.z + .5 + (i % 3) * .14, o: i * 1.7 }; extras.push(m); return m })
+
+// Campfire flames and cottage smoke
+for (const [x, h, z] of [[-.1, .42, .05], [.1, .5, -.04], [0, .7, 0]]) { const m = new Batch().add(lathe([[.05, 0], [.12, .28], [.07, .62], [.004, 1]], 6), h > .6 ? '#ffe27c' : h > .45 ? '#ffb03a' : '#ff8a2a', null, NOINK).build(glowMat, 'Flame'); m.position.set(FIRE.x + x, .12, FIRE.z + z); m.scale.y = m.userData.h = h; flames.push(m); extras.push(m) }
+const wispMat = new THREE.MeshStandardMaterial({ color: '#d3d1d6', roughness: 1 })
+const wisps = chimneys.flatMap((p, i) => [0, .33, .66].map(o => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.17, 1), wispMat); m.name = 'Smoke'; m.castShadow = true; m.userData = { x: p.x, y: p.y, z: p.z, o: o + i * .21 }; extras.push(m); return m }))
+extras.push(V0.build(solidMat, 'Village'), CR.build(solidMat, 'Crops')); seed = keepSeed
+
+/* Animals: small boxes like the dwarf. Each faces +z and has a head and legs that turn at the joint. */
+const petMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true })
+const PO = { ink: false, vary: .02 }
+function critter(name, s, { legs, legY, legC, body, head, headAt }) {
+  const g = new THREE.Group(), trunk = new THREE.Group(), h = new THREE.Group(), part = (f, o = [0, 0, 0]) => { const B = new Batch(); f((c, w, hh, d, x, y, z, rx = 0, ry = 0, rz = 0) => B.add(box(w, hh, d), c, at(x - o[0], y - o[1], z - o[2], rx, ry, rz), PO)); const m = B.build(petMat); m.position.set(0, 0, 0); return m }
+  trunk.add(part(body)); h.position.set(...headAt); h.add(part(head, headAt)); trunk.add(h); g.add(trunk)
+  const L = legs.map(([x, z, w]) => { const q = new THREE.Group(); q.position.set(x, legY, z); q.add(part(b => b(legC, w, legY, w, 0, -legY / 2, 0))); g.add(q); return q })
+  g.name = name; g.scale.setScalar(s); extras.push(g); return { g, trunk, head: h, legs: L, phase: 0, gait: 0, v: 0, face: 0, p: V(0, 0, 0), hold: 0 }
+}
+const four = (x, z, w) => [[-x, z, w], [x, z, w], [-x, -z, w], [x, -z, w]]
+const sheep = () => critter('Sheep', .95, { legs: four(.12, .2, .08), legY: .24, legC: '#4c4149', headAt: [0, .52, .3],
+  body: b => { b('#f1e6d8', .42, .38, .66, 0, .42, 0); b('#fbf3e8', .34, .12, .54, 0, .64, 0); b('#e6d9ca', .48, .26, .5, 0, .42, 0); b('#f1e6d8', .14, .14, .1, 0, .46, -.37) },
+  head: b => { b('#4c4149', .2, .22, .24, 0, .54, .42); b('#fbf3e8', .24, .1, .16, 0, .67, .36); for (const s of [-1, 1]) { b('#4c4149', .12, .05, .07, s * .15, .6, .36, 0, 0, s * -.3); b('#fff', .03, .05, .02, s * .06, .57, .545) } } })
+const cow = () => critter('Cow', 1.15, { legs: four(.17, .3, .11), legY: .34, legC: '#efe3d6', headAt: [0, .74, .46],
+  body: b => { b('#efe3d6', .5, .46, .92, 0, .57, 0); b('#6b4636', .52, .3, .3, 0, .62, .2); b('#6b4636', .515, .24, .26, 0, .66, -.26); b('#e8a39a', .2, .08, .2, 0, .32, -.22); b('#6b4636', .05, .4, .05, 0, .55, -.49, .15) },
+  head: b => { b('#6b4636', .28, .28, .3, 0, .8, .6); b('#e8b3a6', .24, .15, .12, 0, .73, .76); for (const s of [-1, 1]) { b('#efe3d6', .05, .14, .05, s * .13, .98, .55, 0, 0, s * -.3); b('#6b4636', .14, .07, .05, s * .2, .86, .52); b('#241c20', .03, .05, .02, s * .09, .84, .755) } } })
+const dogOf = () => critter('Dog', .95, { legs: four(.085, .17, .075), legY: .19, legC: '#f2e2c9', headAt: [0, .42, .2],
+  body: b => { b('#c98448', .24, .22, .5, 0, .3, 0); b('#f2e2c9', .2, .1, .4, 0, .2, .03); b('#b1504a', .25, .07, .08, 0, .38, .22); b('#c98448', .07, .2, .07, 0, .47, -.27, .5); b('#f2e2c9', .06, .07, .06, 0, .56, -.3, .5) },
+  head: b => { b('#c98448', .24, .22, .22, 0, .5, .3); b('#f2e2c9', .13, .1, .13, 0, .45, .45); b('#241c20', .06, .05, .04, 0, .49, .52); for (const s of [-1, 1]) { b('#8a5530', .06, .16, .1, s * .14, .5, .27); b('#241c20', .035, .045, .02, s * .065, .545, .412) } } })
+const catOf = () => critter('Cat', .8, { legs: four(.06, .13, .05), legY: .15, legC: '#565766', headAt: [0, .34, .16],
+  body: b => { b('#6c6d80', .18, .17, .4, 0, .23, 0); b('#f0e8de', .1, .12, .04, 0, .24, .2); b('#565766', .185, .08, .06, 0, .28, -.05); b('#6c6d80', .05, .3, .05, 0, .4, -.22, -.25) },
+  head: b => { b('#6c6d80', .2, .17, .17, 0, .4, .24); b('#f0e8de', .1, .07, .05, 0, .365, .33); for (const s of [-1, 1]) { b('#565766', .06, .08, .04, s * .07, .51, .22, 0, 0, s * -.25); b('#e2c04f', .035, .04, .02, s * .05, .42, .33) } } })
+const bird = (name, s, c, wing, duck) => critter(name, s, { legs: [[-.05, 0, .03], [.05, 0, .03]], legY: duck ? .04 : .12, legC: '#e0a03c', headAt: [0, .3, .1],
+  body: b => { b(c, .2, .18, .3, 0, .2, 0); b(wing, .23, .1, .18, 0, .22, -.02); b(c, .12, .14, .08, 0, .28, -.16, -.5) },
+  head: b => { b(duck ? '#3f7a58' : c, .12, .2, .12, 0, .38, .13); b('#e0a03c', .07, .04, .08, 0, .39, .22); if (!duck) { b(C.red, .04, .08, .1, 0, .51, .13); b(C.red, .04, .06, .03, 0, .32, .2) } for (const s of [-1, 1]) b('#241c20', .02, .025, .02, s * .06, .42, .165) } })
+const place = (a, x, z, face, pen) => { a.p.set(x, 0, z); a.face = face; a.pen = pen; a.goal = a.p.clone(); return a }
+const flock = [
+  ...[[4, 9.4, 1], [5.4, 10.3, 2.4], [6.7, 9.5, -1], [7.4, 10.2, .3]].map(([x, z, f], i) => place(sheep(), x, z, f, { ...PEN, m: .5, v: .28, r: .72 })),
+  ...[[1, 8, 1], [1.7, 8.4, 0], [1.9, 9.2, 4], [.2, 8, 2], [1.4, 7.8, 5]].map(([x, z, f], i) => place(bird('Hen', .85, i % 2 ? '#f4ead9' : '#b8744a', i % 2 ? '#e2d3bd' : '#8a5333'), x, z, f, { x: YARD.x + .3, z: 8.15, w: 2, d: 1.1, m: .15, v: .4, r: .34 })),
+  place(cow(), COW.x, COW.z, .4, { ...COW, m: .1, v: .2, r: .5 })]
+const ducks = [0, 1, 2].map(i => bird('Duck', .95, i ? '#b9a78f' : '#efe6da', i ? '#8f7d67' : '#cfc4b4', true)), dog = dogOf(), cat = catOf(), dogTrail = []
+place(cat, FIRE.x - .95, FIRE.z + 1.05, 2.4)
+const moths = Array.from({ length: 6 }, (_, i) => { const g = new THREE.Group(), w = [-1, 1].map(s => { const m = new Batch().add(new THREE.PlaneGeometry(.1, .13).translate(s * .055, 0, 0), ['#f0c65a', '#d98fb5', '#efe6da'][i % 3], at(0, 0, 0, -Math.PI / 2), NOINK).build(petMat); m.castShadow = false; g.add(m); return m }); petMat.side = THREE.DoubleSide; g.name = 'Butterfly'; g.userData = { o: i * 2.1, c: [[-3.4, 5.9], [3.6, 7.3], [8.6, 6.4], [-8.6, 4], [5.9, -5.7], [-4.7, -3]][i] }; extras.push(g); g.wings = w; return g })
+
+function legsOf(a, dt, stride) { a.gait = THREE.MathUtils.damp(a.gait, Math.min(1, a.v / .15), 8, dt); a.phase += a.v * dt / stride * 6.283; const s = Math.sin(a.phase) * .6 * a.gait; a.legs.forEach((l, i) => l.rotation.x = (a.legs.length > 2 ? i === 0 || i === 3 : i) ? s : -s); a.g.position.copy(a.p); a.g.rotation.y = a.face }
+function stepAnimals(dt, t) {
+  for (const [i, a] of flock.entries()) { // wander, stop, graze
+    const q = a.pen, d = a.goal.clone().sub(a.p), gap = d.length()
+    if (a.hold > 0) { a.hold -= dt; a.v = THREE.MathUtils.damp(a.v, 0, 8, dt) }
+    else if (gap < .06) { a.hold = 2 + 5 * Math.random(); for (let k = 0; k < 8; k++) { a.goal.set(q.x + (Math.random() - .5) * (q.w - q.m * 2), 0, q.z + (Math.random() - .5) * (q.d - q.m * 2)); if (!flock.some(b => b !== a && (b.goal.distanceTo(a.goal) < q.r || b.p.distanceTo(a.goal) < q.r))) break } }
+    else { const f = Math.atan2(d.x, d.z); a.face = near01(a.face, f, 4, dt); const ok = Math.cos(a.face - f) > .8 && !flock.some(b => b !== a && b.p.distanceTo(a.p) < q.r && b.p.clone().sub(a.p).dot(d) > 0)
+      a.v = THREE.MathUtils.damp(a.v, ok ? q.v : 0, 6, dt); if (ok) a.p.addScaledVector(d.normalize(), Math.min(gap, a.v * dt)); else if ((a.wait = (a.wait || 0) + dt) > 1.5) { a.wait = 0; a.goal.copy(a.p) } }
+    const peck = a.legs.length === 2, down = a.hold > 1 ? (peck ? Math.max(0, Math.sin(t * 5 + i)) * .9 : .75 * ease(Math.sin(t * .6 + i * 2), -.3, .2)) : 0
+    a.head.rotation.x = THREE.MathUtils.damp(a.head.rotation.x, down, 7, dt); legsOf(a, dt, peck ? .16 : .4)
+  }
+  ducks.forEach((a, i) => { // round the pool and a little way down the river
+    const u = t * .11 - i * .42, x = q => POOL.x + .1 + Math.sin(q) * 1.15, z = q => POOL.z + .75 + Math.cos(q) * 1.0
+    a.g.position.set(x(u), WATER - .07 + Math.sin(t * 2 + i) * .012, z(u)); a.g.rotation.y = Math.atan2(x(u + .02) - x(u), z(u + .02) - z(u)); a.head.rotation.x = .9 * ease(Math.sin(t * .5 + i * 2.2), .9, 1); a.trunk.rotation.x = 0
+  })
+  // The dog keeps to the dwarf's footsteps, and sits when he stops. It waits outside when he goes in.
+  const h = dwarf.position, last = dogTrail.at(-1)
+  if (walk.place === 'roam' && (!last || Math.hypot(h.x - last.x, h.z - last.z) > .1)) dogTrail.push(V(h.x, 0, h.z))
+  while (dogTrail.length > 10) dogTrail.shift()
+  const d = dogTrail[0].clone().sub(dog.p).setY(0), gap = d.length(), moving = gap > (dog.v > .05 ? .05 : .16)
+  dog.v = THREE.MathUtils.damp(dog.v, moving ? Math.min(1.7, gap * 5) : 0, 9, dt); if (gap > .001) dog.p.addScaledVector(d.normalize(), Math.min(gap, dog.v * dt)); dog.p.y = ground(dog.p)
+  dog.face = near01(dog.face, moving ? Math.atan2(d.x, d.z) : Math.atan2(h.x - dog.p.x, h.z - dog.p.z), moving ? 9 : 3, dt)
+  dog.sit = THREE.MathUtils.damp(dog.sit || 0, moving || dog.v > .1 ? 0 : 1, 5, dt); legsOf(dog, dt, .34)
+  dog.trunk.rotation.x = -.42 * dog.sit; dog.trunk.position.y = -.02 * dog.sit; dog.legs[2].rotation.x -= 1.1 * dog.sit; dog.legs[3].rotation.x -= 1.1 * dog.sit; dog.head.rotation.x = .36 * dog.sit; dog.trunk.rotation.y = Math.sin(t * 11) * .05 * dog.sit
+  legsOf(cat, dt, .3); cat.head.rotation.y = Math.sin(t * .7) * .5; cat.trunk.rotation.x = -.3; cat.legs[2].rotation.x = cat.legs[3].rotation.x = -.9
+  moths.forEach(g => { const { o, c } = g.userData, k = t * .5 + o; g.position.set(c[0] + Math.sin(k) * .7 + Math.sin(k * 2.7) * .2, .75 + Math.sin(k * 1.9) * .25, c[1] + Math.cos(k * .8) * .6); g.rotation.y = k; g.wings.forEach((w, i) => w.rotation.z = (i ? 1 : -1) * (.2 + Math.abs(Math.sin(t * 13 + o))) ) })
+}
 
 /* Dwarf. Drawn in his own units (feet at 0, crown at 5.4, facing +z), then scaled to fit the doorway. */
 const dwarf = new THREE.Group(), dwarfHead = new THREE.Group(), body = new THREE.Group(), limbs = {}; body.name = 'DwarfBody'; dwarf.name = 'Dwarf'; dwarfHead.name = 'DwarfHead'
@@ -484,83 +820,144 @@ const dwarf = new THREE.Group(), dwarfHead = new THREE.Group(), body = new THREE
   seed = keep
 }
 
-/* His walk: a closed loop round the tower, given as [az, distance from the tower's centre]. It swings out past the
-   doorstep and tucks in between tower and cauldron. He goes clockwise, so the axe is on the outside. */
-const HUB = V(.12, 0, -.15)
-const loop = [[-75, 2.3], [-50, 2.3], [-30, 2.32], [-15, 2.42], [0, 2.7], [14, 2.82], [35, 2.76], [51, 2.68], [64, 2.48], [77, 2.27], [95, 2.27], [115, 2.29], [140, 2.3], [165, 2.3], [190, 2.3], [215, 2.3], [240, 2.3], [263, 2.3]]
-const path = new THREE.CatmullRomCurve3(loop.map(([a, d]) => V(HUB.x + Math.sin(rad(a)) * d, 0, HUB.z + Math.cos(rad(a)) * d)), true)
-path.arcLengthDivisions = 600
-const pathLen = path.getLength(), azOf = q => Math.atan2(q.x - HUB.x, q.z - HUB.z)
-const uAt = deg => { let best = 0, err = 9; for (let i = 0; i < 720; i++) { const d = azOf(path.getPointAt(i / 720)) - rad(deg), e = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); if (e < err) { err = e; best = i / 720 } } return best }
-// Places he pauses, how long for, and what he turns to face
-const stops = [{ u: uAt(12), hold: 3, face: () => rad(12) }, { u: uAt(54), hold: 3.5, face: q => Math.atan2(pot.x - q.x, pot.z - q.z) }]
-// Indoors: he steps along the line through the door, then potters between these spots
-const DOOR_AZ = rad(35), uDoor = uAt(35), inHub = (az, d) => V(HUB.x + Math.sin(az) * d, 0, HUB.z + Math.cos(az) * d)
-const R_OUT = Math.hypot(path.getPointAt(uDoor).x - HUB.x, path.getPointAt(uDoor).z - HUB.z), R_IN = .3, R_DOOR = 1.8
+/* His walk. He roams between the places below, finding his own way round whatever is in between. */
+const DOOR_AZ = rad(35), inHub = (az, d) => V(HUB.x + Math.sin(az) * d, 0, HUB.z + Math.cos(az) * d)
+const R_OUT = 2.78, R_IN = .3, STEP_OUT = inHub(DOOR_AZ, R_OUT)
+// Where he can stand, on a grid of quarter-unit squares; only ground he can reach from the tower door counts
+const NX = 145, NZ = 121, cell = .25, cx = i => (i % NX) * cell - 18, cz = i => Math.floor(i / NX) * cell - 15
+const idx = (x, z) => Math.round((z + 15) / cell) * NX + Math.round((x + 18) / cell)
+const open = Uint8Array.from({ length: NX * NZ }, (_, i) => clear(cx(i), cz(i)) ? 1 : 0), HOPS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => [a + b * NX, Math.hypot(a, b), a, b * NX])
+const hops = i => HOPS.filter(([d, , a, b]) => open[i + d] && open[i + a] && open[i + b])
+const reach = new Uint8Array(NX * NZ); { const q = [idx(STEP_OUT.x, STEP_OUT.z)]; if (!open[q[0]]) q[0] = nearest(STEP_OUT, open); reach[q[0]] = 1; while (q.length) { const i = q.pop(); for (const [d] of hops(i)) if (!reach[i + d]) { reach[i + d] = 1; q.push(i + d) } } }
+function nearest(p, ok = reach) { let b = 0, e = 1e9; for (let i = 0; i < ok.length; i++) if (ok[i]) { const d = (cx(i) - p.x) ** 2 + (cz(i) - p.z) ** 2; if (d < e) { e = d; b = i } } return b }
+const straight = (a, b) => { const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(l / .08); for (let i = 1; i < n; i++) if (!clear(lerp(a.x, b.x, i / n), lerp(a.z, b.z, i / n), .4)) return false; return true }
+function route(from, to) { // A*, then pull the string tight
+  const s = nearest(from), e = nearest(to), g = new Float32Array(NX * NZ).fill(1e9), prev = new Int32Array(NX * NZ).fill(-1), heap = [[0, s]]; g[s] = 0
+  const h = i => Math.hypot(cx(i) - cx(e), cz(i) - cz(e)) / cell
+  while (heap.length) {
+    const top = heap[0], end = heap.pop(); if (heap.length) { let i = 0; heap[0] = end; for (;;) { let k = i * 2 + 1; if (k >= heap.length) break; if (k + 1 < heap.length && heap[k + 1][0] < heap[k][0]) k++; if (heap[k][0] >= heap[i][0]) break; [heap[i], heap[k]] = [heap[k], heap[i]]; i = k } }
+    const i = top[1]; if (i === e) break; if (top[0] > g[i] + h(i) + .001) continue
+    for (const [d, c] of hops(i)) if (g[i] + c < g[i + d] - 1e-4) { g[i + d] = g[i] + c; prev[i + d] = i; heap.push([g[i + d] + h(i + d), i + d]); let k = heap.length - 1; while (k && heap[(k - 1) >> 1][0] > heap[k][0]) { const u = (k - 1) >> 1; [heap[u], heap[k]] = [heap[k], heap[u]]; k = u } }
+  }
+  const pts = [clear(to.x, to.z, .4) && Math.hypot(to.x - cx(e), to.z - cz(e)) < .3 ? V(to.x, 0, to.z) : V(cx(e), 0, cz(e))]; for (let i = prev[e]; i >= 0; i = prev[i]) pts.unshift(V(cx(i), 0, cz(i)))
+  const out = []; let a = from.clone().setY(0)
+  for (let i = 0; i < pts.length;) { let j = pts.length - 1; while (j > i && !straight(a, pts[j])) j--; out.push(pts[j]); a = pts[j]; i = j + 1 }
+  return out
+}
+// The places. `look` is the point he turns to, `act` what he does there.
+const spotAt = (id, x, z, lx, lz, act, hold) => ({ id, p: V(x, 0, z), look: V(lx, 0, lz), act, hold })
+const PLACES = [
+  spotAt('door', HUB.x + .62, HUB.z + 2.95, HUB.x + 1.3, 12, 'look', 4), spotAt('pot', 4.12, 1.35, pot.x, pot.z, 'look', 5), spotAt('fire', 5.05, 5.6, FIRE.x, FIRE.z, 'warm', 6),
+  spotAt('sheep', 6.1, 7.85, 6.1, 12, 'feed', 6), spotAt('hens', 1.7, 6.95, 1.3, 9, 'feed', 6), spotAt('wood', -2.1, 6.6, STUMP.x, STUMP.z, 'chop', 7),
+  spotAt('river', DOCK.x, DOCK.z, DOCK.x - 3, DOCK.z, 'fill', 5), spotAt('crops', -9.45, 3.1, -12, 3.1, 'water', 6),
+  spotAt('falls', -4.55, -6.1, FALL.x, FALL.z, 'look', 6), spotAt('mill', MILL[0] - .55, -4.5, MILL[0], MILL[1], 'look', 5)]
+const placeOf = id => PLACES.find(q => q.id === id)
+// Indoors he steps along the line through the door, then potters between these spots
 const spots = [[215, .42], [170, .45], [125, .4], [302, .36], [12, .1]].map(([a, d]) => ({ p: inHub(rad(a), d), face: rad(a) })) // the last is the rug, facing the camera
-const walk = { place: 'loop', home: false, r: R_OUT, p: V(0, 0, 0), spot: 0, open: 0, carry: 0, on: true, u: stops[0].u, stop: stops[0], hold: 3.5, v: 0, gait: 0, phase: 0, face: rad(12), turn: 0 }
+const walk = { place: 'roam', home: false, on: true, p: PLACES[0].p.clone(), way: [], task: PLACES[0], next: null, sent: false, tour: 0, hold: 3.5, r: R_OUT, spot: 0, open: 0, carry: 0, v: 0, gait: 0, phase: 0, face: rad(12), turn: 0, bend: 0, lift: 0, chop: 0, bucket: false, full: 0, t: 0 }
 const near01 = (a, b, k, dt) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * (1 - Math.exp(-k * dt)) // ease an angle the short way
-const ground = q => stones.reduce((h, [x, z, r]) => Math.max(h, .07 * (1 - THREE.MathUtils.smoothstep(Math.hypot(q.x - x, q.z - z), r, r + .2))), 0)
+const ground = q => {
+  const dx = q.x - BRIDGE.x; if (Math.abs(q.z - BRIDGE.z) < .7 && Math.abs(dx) < 1.62) return Math.max(0, Math.min(deckY(dx), (1.62 - Math.abs(dx)) * .45))
+  if (Math.abs(q.z - DOCK.z) < .5 && q.x < DOCK.x + 1.05 && q.x > DOCK.x - 1) return Math.min(.1, (DOCK.x + 1.05 - q.x) * .5)
+  return stones.reduce((h, [x, z, r]) => Math.max(h, .063 * (1 - THREE.MathUtils.smoothstep(Math.hypot(q.x - x, q.z - z), r, r + .2))), 0)
+}
+function send(task, sent = true) { // from anywhere, indoors included
+  const w = walk; w.home = false; w.sent = sent
+  // the crops need water, so he goes by way of the river
+  w.next = null; if (task.id === 'crops' && !w.full) { w.next = task; task = placeOf('river') }
+  w.task = task; w.hold = 0; w.done = false; w.way = w.place === 'roam' ? route(w.p, task.p) : []
+}
+// Bucket, and the drops or grain that fly while he works
+const bucket = new THREE.Group(), pail = new THREE.Mesh(new THREE.CylinderGeometry(.36, .36, .04, 9), new THREE.MeshStandardMaterial({ color: '#6fb3c8', roughness: .5 })); bucket.name = 'Bucket'
+bucket.add(new Batch().add(lathe([[.4, -1.05], [.52, -.25], [.44, -.25], [.36, -.9]], 9), C.timber, null, { ink: false, vary: .04 }).add(lathe([[.5, -.6], [.52, -.48]], 9), C.iron, null, NOINK).add(new THREE.TorusGeometry(.46, .035, 4, 10, Math.PI), C.iron, at(0, -.28, 0), NOINK).build(petMat, 'Pail'), pail)
+pail.position.y = -.4; bucket.position.set(.47, -2.35, .2); bucket.visible = false; limbs.arm.add(bucket)
+const dropMats = ['#a8dcea', '#e9c25a'].map(color => new THREE.MeshStandardMaterial({ color, roughness: .5 })), drops = Array.from({ length: 12 }, (_, i) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.035, 0), dropMats[0]); m.name = 'Drop'; m.visible = false; m.userData.o = i / 12; world.add(m); return m })
+
 function stepDwarf(dt, t, turning) {
-  const w = walk, damp = THREE.MathUtils.damp, was = w.u
-  let want = 0, dir = 1, head = w.face, q // want: speed he is after, head: where he should look
+  const w = walk, damp = THREE.MathUtils.damp; let want = 0, head = w.face, q, act = null; w.t += dt
   // The door opens while he is on his way through, and he waits for it
   w.open = damp(w.open, w.place === 'door' ? 1 : 0, 5, dt); doorLeaf.rotation.y = DOOR_AZ + w.open * 1.6
-  if (w.on && w.hold > 0) w.hold -= dt
-  if (w.place === 'loop') {
-    let gap = 0
-    if (w.home) { // called in: take the shorter way round, a bit faster
-      gap = ((uDoor - w.u + 1.5) % 1 - .5) * pathLen; dir = Math.sign(gap) || 1; w.stop = null; w.hold = 0
-      want = Math.min(.85, Math.abs(gap) * 3 + .05)
-    } else if (w.hold <= 0) { want = .42; w.stop = null }
-    if (!w.on) want = 0
-    w.v = damp(w.v, want, want ? 4 : 9, dt); if (w.v < .002) w.v = 0
-    w.u = (w.u + dir * w.v * dt / pathLen + 1) % 1
-    if (w.home && w.on && Math.abs(gap) < .04) { w.u = uDoor; w.place = 'door'; w.r = R_OUT; w.v = 0 }
-    if (!w.home && want) for (const s of stops) if ((w.u - s.u + 1) % 1 < .02 && (was - s.u + 1) % 1 > .9) { w.stop = s; w.hold = s.hold }
-    q = path.getPointAt(w.u); const d = path.getTangentAt(w.u)
-    head = w.stop ? w.stop.face(q) : Math.atan2(d.x * dir, d.z * dir)
+  if (w.place === 'roam') {
+    const go = w.on || w.sent || w.home
+    if (w.home && w.task) { w.task = null; w.next = null; w.way = route(w.p, STEP_OUT) }
+    if (w.way.length) {
+      const d = w.way[0].clone().sub(w.p).setY(0), gap = d.length(), last = w.way.length === 1
+      head = Math.atan2(d.x, d.z)
+      if (gap < .03) w.way.shift()
+      else if (go) {
+        want = w.sent || w.home ? 1.25 : .85; if (last) want = Math.min(want, gap * 3 + .06)
+        if (Math.cos(w.face - head) < .3) want = Math.min(want, .12) // turn before setting off
+        w.v = damp(w.v, want, 5, dt); w.p.addScaledVector(d.normalize(), Math.min(gap, w.v * dt))
+      }
+    } else if (w.home) { w.place = 'door'; w.r = R_OUT; w.v = 0 }
+    else {
+      if (!w.done) { w.done = true; w.hold = w.task.hold; w.began = w.t }
+      if (w.task.look) head = Math.atan2(w.task.look.x - w.p.x, w.task.look.z - w.p.z)
+      if (w.hold > 0) { if (go) w.hold -= dt; if (w.v < .1 && Math.cos(w.face - head) > .97) act = w.task.act
+        if (act === 'fill') { w.bucket = true; w.full = Math.max(w.full, ease(w.t - w.began, 1.6, 2.6)) } }
+      else if (go) {
+        if (w.task.act === 'water') { w.bucket = false; w.full = 0 }
+        const i = PLACES.indexOf(w.task); if (i >= 0) w.tour = i
+        if (w.next) { const n = w.next, s = w.sent; send(n, s) } else if (w.on) { w.tour = (w.tour + 1) % PLACES.length; send(PLACES[w.tour], false) } else w.sent = false
+      }
+    }
+    if (!want) w.v = damp(w.v, 0, 9, dt)
+    q = w.p
   } else if (w.place === 'door') {
     const inward = w.home; head = inward ? DOOR_AZ + Math.PI : DOOR_AZ
     const facing = Math.cos(w.face - head) > .998 || w.v > .1 // square up first, so the axe clears the jamb
-    want = w.on && w.open > .93 && facing ? .5 : 0
+    want = (w.on || w.sent) && w.open > .93 && facing ? .5 : 0
     w.v = damp(w.v, want, want ? 6 : 9, dt); w.r += (inward ? -1 : 1) * w.v * dt
     if (inward && w.r <= R_IN) { w.place = 'room'; w.p.copy(inHub(DOOR_AZ, w.r)); w.spot = 0; w.hold = 0 }
-    if (!inward && w.r >= R_OUT) { w.place = 'loop'; w.u = uDoor; w.stop = null; w.hold = 0 }
+    if (!inward && w.r >= R_OUT) { w.place = 'roam'; w.p.copy(STEP_OUT); send(w.next || w.task || PLACES[w.tour], w.sent) }
     q = inHub(DOOR_AZ, w.r)
   } else {
     const s = w.home ? spots[w.spot] : { p: inHub(DOOR_AZ, R_IN), face: DOOR_AZ }, d = s.p.clone().sub(w.p), gap = d.length()
     if (!w.home) w.hold = 0
-    if (w.hold > 0) head = s.face
-    else if (gap > .03) { want = w.on ? Math.min(.38, gap * 3 + .05) : 0; head = Math.atan2(d.x, d.z) }
+    if (w.hold > 0) { head = s.face; if (w.on) w.hold -= dt }
+    else if (gap > .03) { want = w.on || w.sent ? Math.min(.38, gap * 3 + .05) : 0; head = Math.atan2(d.x, d.z) }
     else if (!w.home) { w.place = 'door'; w.r = R_IN }
     else if (w.on) { if (w.resting) { w.resting = false; w.spot = (w.spot + 1) % spots.length } else { w.resting = true; w.hold = 3.5; head = s.face } }
     if (gap > .03 && want && Math.cos(w.face - head) < .5) want = 0 // turn before setting off
     w.v = damp(w.v, want, want ? 6 : 10, dt); if (gap > .001) w.p.addScaledVector(d.normalize(), Math.min(gap, w.v * dt))
     q = w.p
   }
-  const going = want > 0
-  w.face = near01(w.face, head, going ? 6 : 4, dt)
-  w.turn = turning && !going ? (w.turn + dt * .45) % (Math.PI * 2) : near01(w.turn, 0, 5, dt)
-  w.gait = damp(w.gait, Math.min(1, w.v / .3), 8, dt); w.phase += w.v * dt / .36 * Math.PI * 2
-  const g = w.gait, a = Math.sin(w.phase), lift = Math.abs(Math.cos(w.phase))
-  const hub = Math.hypot(q.x - HUB.x, q.z - HUB.z), indoors = w.place !== 'loop'
-  dwarf.position.set(q.x, Math.max(ground(q) * .9, indoors ? FLOOR * (1 - THREE.MathUtils.smoothstep(hub, 2.26, 2.5)) : 0), q.z)
+  const going = want > 0, indoors = w.place !== 'roam', fast = Math.min(1, w.v / 1.25)
+  w.face = near01(w.face, head, going ? 7 : 4, dt)
+  w.turn = turning && !going && !act ? (w.turn + dt * .45) % (Math.PI * 2) : near01(w.turn, 0, 5, dt)
+  w.gait = damp(w.gait, Math.min(1, w.v / .3), 8, dt); w.phase += w.v * dt / lerp(.36, .62, fast) * Math.PI * 2
+  const g = w.gait, a = Math.sin(w.phase), lift = Math.abs(Math.cos(w.phase)), swing = lerp(.55, .8, fast)
+  const hub = Math.hypot(q.x - HUB.x, q.z - HUB.z)
+  dwarf.position.set(q.x, Math.max(ground(q), indoors ? FLOOR * (1 - THREE.MathUtils.smoothstep(hub, 2.26, 2.5)) : 0), q.z)
   dwarf.rotation.y = w.face + w.turn
-  limbs.legR.rotation.x = -a * .55 * g; limbs.legL.rotation.x = a * .55 * g
-  limbs.arm.rotation.x = -a * .5 * g
-  body.position.y = (lift - 1) * .1 * g; body.rotation.set(.05 * g, a * .07 * g, a * .035 * g)
-  // held closer to upright past the cauldron and around the furniture
-  const lean = Math.min(lerp(.3, .96, THREE.MathUtils.smoothstep(Math.hypot(q.x - pot.x, q.z - pot.z), 1.1, 1.7)), indoors ? lerp(.3, .96, THREE.MathUtils.smoothstep(hub, .5, 1.2) * (1 - THREE.MathUtils.smoothstep(hub, 2.4, 2.7))) : 1)
-  w.carry = damp(w.carry, indoors ? 1 : Math.min(1, w.v / .3), 8, dt)
-  limbs.axe.rotation.set(-w.carry * (lean + .03 * lift * g), -w.carry * Math.PI / 2, 0) // on the move the axe rests on his shoulder; standing, he plants it
+  limbs.legR.rotation.x = -a * swing * g; limbs.legL.rotation.x = a * swing * g
+  // What his hands are doing
+  const beat = (w.t - (w.began || 0)), hit = act === 'chop' ? (beat * .75) % 1 : 0
+  w.bend = damp(w.bend, act === 'fill' ? .34 * ease(beat, .3, 1.4) * (1 - ease(beat, 2.6, 3.6)) : act === 'water' ? .12 : act === 'chop' ? .06 + .2 * ease(hit, .5, .62) * (1 - ease(hit, .7, .95)) : 0, 9, dt)
+  w.lift = damp(w.lift, { fill: .55, water: 1.15, warm: 1.25, feed: .75 + .35 * Math.sin(t * 4) }[act] || 0, 6, dt)
+  w.chop = damp(w.chop, act === 'chop' ? 1 : 0, 6, dt)
+  limbs.arm.rotation.x = -a * (w.bucket ? .12 : .5) * g - w.lift
+  bucket.visible = w.bucket && !indoors; pail.visible = w.full > .3; bucket.rotation.x = -limbs.arm.rotation.x - w.bend + (act === 'water' ? .95 + .2 * Math.sin(t * 3) : 0)
+  body.position.y = (lift - 1) * .1 * g; body.rotation.set(.05 * g * (1 + fast) + w.bend, a * .07 * g, a * .035 * g)
+  // On the move the axe rests on his shoulder, closer to upright around the furniture; standing, he plants it
+  const lean = indoors ? lerp(.3, .96, THREE.MathUtils.smoothstep(hub, .5, 1.2) * (1 - THREE.MathUtils.smoothstep(hub, 2.4, 2.7))) : .96
+  w.carry = damp(w.carry, indoors || w.bucket ? 1 : Math.min(1, w.v / .3), 8, dt)
+  const rest = -w.carry * (lean + .03 * lift * g), swingAxe = lerp(-.75, 1.05, ease(hit, .45, .6) * (1 - ease(hit, .72, 1)))
+  limbs.axe.rotation.set(lerp(rest, swingAxe, w.chop), lerp(-w.carry, 1, w.chop) * Math.PI / 2, 0); limbs.axe.position.y = 3.25 + w.chop * .5
   body.scale.y = 1 + Math.sin(t * 1.7) * .006 * (1 - g)
-  dwarfHead.rotation.y = .16 * Math.sin(t * .5) * THREE.MathUtils.smoothstep(Math.sin(t * .23), -.2, .5) * (1 - g * .5) - body.rotation.y
+  dwarfHead.rotation.y = act && act !== 'look' ? damp(dwarfHead.rotation.y, 0, 6, dt) : .16 * Math.sin(t * .5) * THREE.MathUtils.smoothstep(Math.sin(t * .23), -.2, .5) * (1 - g * .5) - body.rotation.y
+  const f = V(Math.sin(w.face), 0, Math.cos(w.face)), wet = act === 'water' || (act === 'fill' && beat > 1.2 && beat < 2.6)
+  drops.forEach((m, i) => { // poured from the bucket, or thrown by hand
+    m.visible = wet || act === 'feed'; if (!m.visible) return
+    const k = (t * (wet ? 1.7 : 1.1) + m.userData.o) % 1, s = Math.sin(i * 7.3), out = act === 'fill' ? .55 + .25 * s * k : wet ? .62 + .5 * k : .35 + 1.0 * k * (1 + .3 * s), side = .3 + s * (wet ? .1 : .4) * k
+    m.material = dropMats[wet ? 0 : 1]; m.scale.setScalar(wet ? 1 : .7)
+    m.position.copy(q).addScaledVector(f, out); m.position.x += f.z * side; m.position.z -= f.x * side; m.position.y = act === 'fill' ? .1 + .5 * k * (1 - k) : (wet ? .5 : .55) * (1 - k * k) + (wet ? 0 : .5 * k * (1 - k)) + .05
+  })
 }
 
 const glow = G.build(glowMat, 'Glow')
 const chimney = H.build(towerMat, 'Chimney', towerInk); chimney.receiveShadow = false
-world.add(S.build(solidMat, 'Island'), W.build(towerMat, 'Tower', towerInk), WG.build(towerGlow, 'TowerWindows'), doorLeaf, room, glow, chimney, ...trees)
+world.add(S.build(solidMat, 'Island'), W.build(towerMat, 'Tower', towerInk), WG.build(towerGlow, 'TowerWindows'), doorLeaf, room, glow, chimney, ...trees, ...extras)
 
 /* Moving parts */
 const lump = (r, color) => { const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position, seen = {}
@@ -581,7 +978,6 @@ const puffs = [.27, .59].map(o => { // half faceted, half smooth, like the pictu
   const m = new THREE.Mesh(g, smokeMat); m.userData.o = o; return m
 })
 for (const m of [column, ...puffs]) { m.name = 'Smoke'; m.castShadow = true; world.add(m) }
-const ease = THREE.MathUtils.smoothstep
 function poseSmoke(t) {
   const p = colGeo.attributes.position, X = -1.4, Y = 7.86, Z = -.7
   for (let i = 0; i < ROWS; i++) {
@@ -605,6 +1001,10 @@ function pose(t) {
     m.position.set(pot.x + Math.sin(a) * r, pot.y + .74 + k * k * .28, pot.z + Math.cos(a) * r); m.scale.setScalar(Math.sin(k * Math.PI) * 1.1 + .01)
   })
   flames.forEach((m, i) => { m.scale.y = m.userData.h * (1 + .22 * Math.sin(t * (7 + i * 2.3) + i * 2)) })
+  sails.rotation.z = -t * .55
+  flowTex.offset.y = -t * .28 % 1; fallTex.offset.y = -t * .85 % 1; poolTex.offset.set(Math.sin(t * .2) * .08, -t * .03 % 1)
+  foam.forEach(m => { const { x, z, o } = m.userData, k = (t * .8 + o) % 1; m.position.set(x + Math.sin(o * 5) * .1 * k, WATER + .02 + .16 * Math.sin(k * 3.14), z + k * .35); m.scale.setScalar(.35 + .8 * Math.sin(k * 3.14)); m.rotation.set(o, o + k, 0) })
+  wisps.forEach(m => { const { x, y, z, o } = m.userData, k = (t * .11 + o) % 1; m.position.set(x - k * k * .5, y + k * 1.5, z); m.scale.setScalar(Math.sin(Math.min(1, k * 1.15) * 3.14) * (.6 + k * .6) + .001) })
   world.position.y = Math.sin(t * .8) * .09
 }
 
@@ -616,22 +1016,28 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap
 const scene = new THREE.Scene(); scene.add(world)
 
 const sun = new THREE.DirectionalLight(), hemi = new THREE.HemisphereLight(), rim = new THREE.DirectionalLight('#8f9be0')
-sun.position.set(12.5, 11.5, 4); sun.target.position.set(0, 2.5, 0); rim.position.set(-8, 4, -7)
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .035; sun.shadow.bias = -.0004; sun.shadow.radius = 3
-Object.assign(sun.shadow.camera, { left: -7.5, right: 7.5, top: 8.5, bottom: -8.5, near: 1, far: 32 })
+rim.position.set(-8, 4, -7)
+sun.castShadow = true; sun.shadow.mapSize.setScalar(Math.min(innerWidth, innerHeight) < 500 ? 2048 : 4096); sun.shadow.normalBias = .035; sun.shadow.bias = -.0004; sun.shadow.radius = 3
+const sunAt = V(99, 0, 0) // shadows cover the whole island, or just his surroundings, in finer detail, when following him
+function aimSun(x, z, span) {
+  if (sun.shadow.camera.right === span && Math.hypot(sunAt.x - x, sunAt.z - z) < span * .2) return
+  sunAt.set(x, 0, z); sun.target.position.set(x, 0, z); sun.position.set(x + 27.5, 19.8, z + 8.8)
+  Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 1, far: 75 }); sun.shadow.camera.updateProjectionMatrix()
+}
 scene.add(sun, sun.target, hemi, rim)
 
 // Pools of light that come up at night
 const lamp = (x, y, z, c, d) => { const l = new THREE.PointLight(c, 0, d, 1.6); l.position.set(x, y, z); world.add(l); return l }
 const lamps = [lamp(1.75, 3.1, 2.1, '#ffb347', 5), lamp(1.6, 5.6, 1.9, '#ffb347', 4), lamp(-1.9, 5.6, 1.3, '#ffb347', 4), lamp(1.4, 7.5, 1.8, '#ffb347', 3)]
 const fire = lamp(HUB.x + Math.sin(rad(215)) * .85, .62, HUB.z + Math.cos(rad(215)) * .85, '#ff9a4a', 2.6), candle = lamp(HUB.x + Math.sin(rad(125)) * .9, 1.0, HUB.z + Math.cos(rad(125)) * .9, '#ffc66e', 2)
+const blaze = lamp(FIRE.x, .9, FIRE.z, '#ff9a4a', 6)
 const brew = lamp(pot.x, pot.y + 1.15, pot.z, '#7dff4a', 4)
 const haloTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32)
   g.addColorStop(0, '#fff'); g.addColorStop(.35, '#ffffff55'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c) })()
-const halos = [[1.0, 3.0, 1.2, 2, '#ffae3d'], [1.05, 5.3, 1.25, 2, '#ffae3d'], [-1.2, 5.3, .8, 2, '#ffae3d'], [1.1, 6.95, 1.35, 1.9, '#ffae3d'], [1.65, 5.3, .15, 1.8, '#ffae3d'], [pot.x, 1.1, pot.z, 2, '#6dff45']].map(([x, y, z, s, c]) => {
+const halos = [[1.0, 3.0, 1.2, 2, '#ffae3d'], [1.05, 5.3, 1.25, 2, '#ffae3d'], [-1.2, 5.3, .8, 2, '#ffae3d'], [1.1, 6.95, 1.35, 1.9, '#ffae3d'], [1.65, 5.3, .15, 1.8, '#ffae3d'], [pot.x, 1.1, pot.z, 2, '#6dff45'], [FIRE.x, .55, FIRE.z, 2.8, '#ff9a4a'], ...nightGlows.map(p => [p.x, p.y, p.z, 1.7, '#ffae3d'])].map(([x, y, z, s, c]) => {
   const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); h.position.set(x, y, z); h.scale.setScalar(s); h.name = 'Halo'; world.add(h); return h })
-const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 1600 }, () => {
-  const y = rnd(-1, 1), a = rnd(0, 6.283), r = Math.sqrt(1 - y * y) * 90; return [Math.sin(a) * r, y * 90, Math.cos(a) * r] }).flat(), 3)),
+const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 2400 }, () => {
+  const y = rnd(-1, 1), a = rnd(0, 6.283), r = Math.sqrt(1 - y * y) * 420; return [Math.sin(a) * r, y * 420, Math.cos(a) * r] }).flat(), 3)),
   new THREE.PointsMaterial({ color: '#fff3d0', size: 2, sizeAttenuation: false, transparent: true, depthWrite: false }))
 scene.add(stars)
 
@@ -642,7 +1048,7 @@ function light(t) {
   mix(sun.color, '#ffc98c', '#8fa4ff', n); sun.intensity = lerp(5.5, .85, n)
   mix(hemi.color, '#c4c9e4', '#5a62b4', n); mix(hemi.groundColor, '#9a8f90', '#2b2748', n); hemi.intensity = lerp(1.55, .75, n)
   rim.intensity = lerp(.4, .4, n)
-  lamps.forEach(l => l.intensity = lerp(.4, 9, n) * f); brew.intensity = lerp(1.2, 8, n) * f
+  lamps.forEach(l => l.intensity = lerp(.4, 9, n) * f); brew.intensity = lerp(1.2, 8, n) * f; blaze.intensity = lerp(1.5, 14, n) * f
   const lit = Math.max(cut, walk.open * .7); fire.intensity = lit * lerp(2.2, 4, n) * f; candle.intensity = lit * lerp(.8, 1.8, n) * f
   halos.forEach((h, i) => h.material.opacity = lerp(.035, .5, n) * f * (i < 5 ? 1 - cut : 1))
   slice.constant = world.position.y + (cut < .002 ? 50 : lerp(FLOOR + .002, 11, (1 - cut) ** 2))
@@ -650,62 +1056,70 @@ function light(t) {
   $('night').style.opacity = n
 }
 
-const camera = new THREE.PerspectiveCamera(24, 1, 1, 200), controls = new OrbitControls(camera, canvas)
+const camera = new THREE.PerspectiveCamera(24, 1, 1, 700), controls = new OrbitControls(camera, canvas)
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-Object.assign(controls, { enableDamping: true, dampingFactor: .07, enablePan: false, autoRotate: !still, autoRotateSpeed: .9, minPolarAngle: .35, maxPolarAngle: 2.05 })
+Object.assign(controls, { enableDamping: true, dampingFactor: .07, enablePan: true, screenSpacePanning: false, autoRotate: !still, autoRotateSpeed: .9, minPolarAngle: .35, maxPolarAngle: 2.05 })
 $('bSpin').setAttribute('aria-pressed', !still)
 let fit = 0, glide = null, near = false // near: visiting the dwarf
 function resize() {
   const w = innerWidth, h = innerHeight
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false)
   camera.aspect = w / h; camera.updateProjectionMatrix()
-  // whichever is tighter: the full height, or the island's width
+  // whichever is tighter: the full height, or the island's width (a phone held upright crops the sides a little)
   const was = fit, k = Math.tan(rad(12)) * 2
-  fit = Math.max(16.4 / k, 9.7 / k / camera.aspect)
-  if (!near) controls.minDistance = fit * .3; controls.maxDistance = fit * 1.6
+  fit = Math.max(21 / k, Math.min(37 / camera.aspect, 64) / k)
+  if (!near) controls.minDistance = fit * .1; controls.maxDistance = fit * 1.6
   if (was) camera.position.sub(controls.target).multiplyScalar(fit / was).add(controls.target)
 }
-function home() { // the view in the reference picture
-  controls.target.set(0, 2.6, 0)
-  camera.position.setFromSphericalCoords(fit, rad(90 - 25), 0).add(controls.target); controls.update()
+const CENTRE = V(0, .4, 0), PHI = rad(60)
+function home() { // the whole village
+  controls.target.copy(CENTRE)
+  camera.position.setFromSphericalCoords(fit, PHI, 0).add(controls.target); controls.update()
 }
 resize(); home(); addEventListener('resize', resize)
 
 const toggle = (b, fn) => $(b).addEventListener('click', e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); fn(on) })
 toggle('bNight', on => nightTo = +on); toggle('bSpin', on => { if (!glide && !near) controls.autoRotate = on })
-// Glide between the whole island and a close-up of the dwarf
-let inView = false, camAz = 0 // inView: the follow camera is looking into the room
+// Glide between the whole village and a close-up of the dwarf
+const TALL = [[HUB.x, HUB.z, 2.2, 13], [FALL.x, FALL.z - 1.4, 4.4, 9]] // [x, z, radius, how far off it still blocks the view]
+let inView = false, camAz = 0, sideAz = 0 // inView: the follow camera is looking into the room
 const indoors = () => walk.place === 'room' || (walk.place === 'door' && walk.r < (walk.home ? 2.1 : 1.5))
 const press = (b, on) => $(b).setAttribute('aria-pressed', on)
 function visit(on) {
   inView = on && indoors(); near = on; press('bDwarf', on)
   controls.minDistance = on ? 2.5 : 0
-  const span = !on ? 0 : inView ? Math.max(3.5, 3.9 / camera.aspect) : Math.max(3.1, 2.7 / camera.aspect), d = on ? span / (Math.tan(rad(12)) * 2) : fit
-  glide = { k: 0, t0: controls.target.clone(), a: new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)), b: new THREE.Spherical(d, rad(on && inView ? 47 : 65), 0) }
-  controls.autoRotate = false; swing(-Infinity, Infinity)
+  const span = !on ? 0 : inView ? Math.max(3.5, 3.9 / camera.aspect) : Math.max(5.6, 4 / camera.aspect), d = on ? span / (Math.tan(rad(12)) * 2) : fit
+  glide = { k: 0, t0: controls.target.clone(), a: new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)), b: new THREE.Spherical(d, rad(!on ? 60 : inView ? 47 : 58), 0) }
+  controls.autoRotate = false
 }
-const swing = (lo, hi) => { controls.minAzimuthAngle = lo; controls.maxAzimuthAngle = hi }
 const spinning = () => $('bSpin').getAttribute('aria-pressed') === 'true'
 const aim = V(0, 0, 0), UP = V(0, 1, 0)
 let lastAz = 0
 function stepGlide(dt) {
-  // Watch from a little ahead of him, to see his face, but from behind while the cauldron would be in the way
-  const pos = azOf(dwarf.position), lead = walk.place === 'loop' ? pos + .65 - 1.05 * ease(pos, rad(18), rad(46)) * (1 - ease(pos, rad(84), rad(125))) : rad(12)
-  const az = camAz = walk.place === 'loop' && Math.abs(Math.sin((lead - camAz) / 2)) < .03 ? lead : near01(camAz, lead, walk.place === 'loop' ? 5 : 2.5, dt)
+  // Watch from the front, but swing round when the tower or the cliff would stand in the way
+  const h = dwarf.position, turn = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))
+  if (inView || walk.place !== 'roam') sideAz = rad(12)
+  else {
+    const cost = a => TALL.reduce((c, [x, z, r, l]) => { const k = (x - h.x) * Math.sin(a) + (z - h.z) * Math.cos(a), side = Math.abs((x - h.x) * Math.cos(a) - (z - h.z) * Math.sin(a)); return c + (k > 0 && k < l && side < r + .5 ? 9 : 0) }, turn(a, sideAz) + .35 * turn(a, 0))
+    let best = cost(sideAz) - .3; for (let i = 0, was = sideAz, a; i < 24; i++) { a = i * Math.PI / 12; const c = cost(a); if (c < best) { best = c; sideAz = a } }
+  }
+  const az = camAz = near01(camAz, sideAz, 1.8, dt)
   if (near && inView !== indoors()) visit(true) // he has just gone in or come out
   cut = THREE.MathUtils.damp(cut, near && inView ? 1 : 0, 4.5, dt)
-  if (near && inView) aim.set(HUB.x, .55, HUB.z); else if (near) aim.set(dwarf.position.x, .62, dwarf.position.z); else aim.set(0, 2.6, 0)
-  if (near && !glide) { // follow him, always looking in from his side of the island
+  if (near && inView) aim.set(HUB.x, .55, HUB.z); else if (near) aim.set(h.x, .75, h.z); else aim.copy(CENTRE)
+  near ? aimSun(h.x, h.z, 10) : aimSun(0, 0, 21)
+  if (near && !glide) { // follow him, keeping whatever angle you have dragged to
     const d = Math.atan2(Math.sin(az - lastAz), Math.cos(az - lastAz)), off = camera.position.clone().sub(controls.target).applyAxisAngle(UP, d)
-    controls.target.copy(aim); camera.position.copy(aim).add(off); inView ? swing(-Infinity, Infinity) : swing(az - 1.2, az + 1.2)
+    controls.target.copy(aim); camera.position.copy(aim).add(off)
   }
   lastAz = az
-  for (const m of trees) { // fade any tree standing between the camera and him
-    const { x, z, r } = m.userData, cx = camera.position.x - dwarf.position.x, cz = camera.position.z - dwarf.position.z, L = Math.hypot(cx, cz)
+  if (!near && !glide) { const c = controls.target, l = Math.hypot(c.x, c.z); if (l > 13) { const k = 13 / l - 1, dx = c.x * k, dz = c.z * k; c.x += dx; c.z += dz; camera.position.x += dx; camera.position.z += dz } c.y = CENTRE.y }
+  for (const m of trees) { // fade any tree or house standing between the camera and him
+    const { x, z, r } = m.userData, house = m.name !== 'Tree', cx = camera.position.x - dwarf.position.x, cz = camera.position.z - dwarf.position.z, L = Math.hypot(cx, cz)
     const along = ((x - dwarf.position.x) * cx + (z - dwarf.position.z) * cz) / L, side = Math.abs((x - dwarf.position.x) * cz - (z - dwarf.position.z) * cx) / L
-    const o = THREE.MathUtils.damp(m.material.opacity, near && along > 0 && side < r + .45 ? .13 : 1, 6, dt), clear = o < .99
+    const o = THREE.MathUtils.damp(m.material.opacity, near && along > 0 && along < 8 && side < r + .45 ? (house ? .22 : .13) : 1, 6, dt), clear = o < .99
     if (m.material.transparent !== clear) { m.material.transparent = clear; m.material.depthWrite = !clear; m.material.needsUpdate = true }
-    m.material.opacity = clear ? o : 1; m.children[0].material.opacity = .42 * o
+    m.material.opacity = clear ? o : 1; for (const c of m.children) { c.material.transparent = true; c.material.opacity = (c.isMesh ? 1 : .42) * o }
   }
   if (!glide) return
   const g = glide; if (near) g.b.theta = az
@@ -713,15 +1127,31 @@ function stepGlide(dt) {
   g.k = still ? 1 : Math.min(1, g.k + dt / 1.3)
   const e = ease(g.k, 0, 1), s = new THREE.Spherical(Math.exp(lerp(Math.log(g.a.radius), Math.log(g.b.radius), e)), lerp(g.a.phi, g.b.phi, e), lerp(g.a.theta, th, e))
   controls.target.lerpVectors(g.t0, aim, e); camera.position.setFromSpherical(s).add(controls.target)
-  if (g.k === 1) { glide = null; if (!near) controls.minDistance = fit * .3; controls.autoRotate = !near && spinning() }
+  if (g.k === 1) { glide = null; if (!near) controls.minDistance = fit * .1; controls.autoRotate = !near && spinning() }
 }
 $('bDwarf').addEventListener('click', () => visit(!near))
 $('bReset').addEventListener('click', () => visit(false))
 toggle('bWalk', on => walk.on = on)
 $('bHome').addEventListener('click', e => {
-  const on = walk.home = !walk.home
+  const on = walk.home = !walk.home; $('tip').hidden = true
   press('bHome', on); e.currentTarget.textContent = on ? 'Come out' : 'Go inside'
+  if (!on) { const n = placeOf(PLACES[walk.tour].id); if (walk.place === 'roam') send(n, false); else walk.task = n }
   walk.on = true; press('bWalk', true); if (!near) visit(true) // follow him, or there would be nothing to see
+})
+// Send him somewhere: pick a place, or tap the ground
+const goTo = task => { send(task); if (walk.place !== 'roam') walk.next = task; press('bHome', false); $('bHome').textContent = 'Go inside'; $('tip').hidden = true }
+$('goto').addEventListener('change', e => { const q = placeOf(e.target.value); e.target.selectedIndex = 0; if (q) { goTo(q); if (!near) visit(true) } })
+const flag = new THREE.Mesh(new THREE.RingGeometry(.2, .3, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd566', transparent: true, depthWrite: false })); flag.visible = false; world.add(flag)
+let press0 = null
+canvas.addEventListener('pointerdown', e => press0 = press0 || !e.isPrimary || e.button ? { x: 1e9 } : { x: e.clientX, y: e.clientY, t: performance.now() })
+addEventListener('pointercancel', () => press0 = null)
+addEventListener('pointerup', e => {
+  const d = press0; if (e.isPrimary) press0 = null
+  if (!d || e.target !== canvas || !(Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) || performance.now() - d.t > 450) return
+  const ray = new THREE.Raycaster(), solidsOnly = []; ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera)
+  world.traverse(o => { if (o.isMesh && o !== flag && o.visible) solidsOnly.push(o) })
+  const hit = ray.intersectObjects(solidsOnly, false)[0]; if (!hit || hit.point.y < world.position.y - .6 || inView) return
+  const i = nearest(hit.point), p = V(cx(i), 0, cz(i)); flag.position.set(p.x, ground(p) + .04, p.z); goTo({ p, act: 'look', hold: 7 })
 })
 walk.on = !still; press('bWalk', !still)
 canvas.addEventListener('keydown', e => {
@@ -736,9 +1166,10 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), .05)
   if (!still) t += dt
   night = still ? nightTo : THREE.MathUtils.damp(night, nightTo, 4, dt)
-  pose(t); light(t); stepDwarf(dt, t, near && spinning()); stepGlide(dt); controls.update(dt); renderer.render(scene, camera)
+  pose(t); light(t); stepDwarf(dt, t, near && spinning()); stepAnimals(dt, t); stepGlide(dt)
+  flag.visible = !!walk.sent && walk.way.length > 0 && !walk.task?.id; flag.scale.setScalar(1 + .15 * Math.sin(t * 6));  controls.update(dt); renderer.render(scene, camera)
 })
-window.tower = { doorLeaf, get cut() { return cut }, walk, stepDwarf, path, trees, shrooms, pot, HUB, dwarf, DOOR_H, THREE, scene, world, camera, controls, renderer } // handy in the console
+window.tower = { doorLeaf, get cut() { return cut }, walk, stepDwarf, stepAnimals, send, placeOf, PLACES, route, clear, reach, cx, cz, idx, solids, flock, dog, ground, toWater, trees, shrooms, pot, HUB, dwarf, DOOR_H, THREE, scene, world, camera, controls, renderer } // handy in the console
 $('msg').remove()
 </script>
 </body>

@@ -18,7 +18,11 @@ Hand tracking uses MediaPipe Hand Landmarker, loaded from a CDN the first time t
 
 # Wizard tower island
 
-A low-poly 3D wizard's tower on a floating island, in `wizard-tower/`. A blocky dwarf with an axe walks laps around the tower, pausing at the door and the cauldron. He can also go inside: the door opens, and the tower slices away to show him in a small furnished room. He is scaled in code so that he and his axe always fit under the door. Drag to orbit, scroll or pinch to zoom, and use the buttons for night, spin, walk, a camera that follows the dwarf, sending him indoors, and reset. While following him with Walk off, Spin turns him on the spot.
+A low-poly 3D village on a floating island, in `wizard-tower/`, built around a wizard's tower. A blocky dwarf with an axe lives there with his dog and cat. A waterfall feeds a river that crosses the village under a bridge, past crop fields, a barn, a windmill, cottages, a campfire, and sheep, hens, ducks and a cow.
+
+The dwarf tours the village on his own, finding his way around obstacles. He fetches water from the river, waters the crops, chops wood, feeds the animals and warms himself at the fire. Tap the ground, or pick from "Send him to…", to choose where he goes. "Go inside" sends him into the tower, which slices away to show a small furnished room. He is scaled in code so that he and his axe always fit under the tower door.
+
+Drag to orbit, scroll or pinch to zoom, right-drag or use two fingers to move across the island. The other buttons switch night, spin and his tour on and off, follow the dwarf, and reset the view.
 
 - `wizard-tower/index.html`: the interactive scene. All geometry is built in code; three.js loads from a CDN, so it needs an internet connection.
-- `wizard-tower/wizard-tower.glb`: the same model for Blender, Unity, Godot and other 3D tools. It uses vertex colours and has no textures or animation; the tower, room and door are separate parts, as are the dwarf's head, legs, left arm and axe, placed at their joints.
+- `wizard-tower/wizard-tower.glb`: the same model for Blender, Unity, Godot and other 3D tools. It has vertex colours, simple textures on the water, and no animation. Buildings, trees, animals and the dwarf's head, legs, left arm and axe are separate parts.
