@@ -1,5 +1,5 @@
 /* Renders frames of the film from ../index.html plus film.js.
-   node render.mjs <out dir> [--part 0/3] [--at 1.5,7,...]   (needs playwright; uses npm packages from <deps dir> in FILM_DEPS) */
+   node render.mjs <out dir> [--tall] [--part 0/3] [--at 1.5,7,...]   (needs playwright; uses npm packages from <deps dir> in FILM_DEPS) */
 import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'
 const { chromium } = createRequire(import.meta.url)('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), D = process.env.FILM_DEPS || path.join(here, 'node_modules')
 const [out, ...rest] = process.argv.slice(2), opt = n => rest[rest.indexOf(n) + 1], has = n => rest.includes(n); fs.mkdirSync(out, { recursive: true })
@@ -10,6 +10,7 @@ swap("at(q, .08, z, 0, rnd(0, 3), 0, s)", "at(q, -1.2, z, 0, rnd(0, 3), 0, s * .
 const font = (f, p, w) => `@font-face{font-family:${f};font-weight:${w};src:url(http://film.test/dep/@fontsource/${p}/files/${p}-latin-${w}-normal.woff2)}`
 swap('</style>', font('Nunito', 'nunito', 900) + font('Fraunces', 'fraunces', 900) + '</style>')
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1000, height: 1000 } })
+if (has('--tall')) await p.addInitScript(() => window.FILM_TALL = true)
 p.on('pageerror', e => { console.log('ERR', e.message, e.stack?.split('\n')[1]); process.exit(1) })
 await p.route('https://cdn.jsdelivr.net/npm/**', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(D, r.request().url().split('/npm/')[1].replace(/@[\d.]+\//, '/'))) }))
 await p.route('http://film.test/**', r => { const u = new URL(r.request().url()).pathname; return u.startsWith('/dep/') ? r.fulfill({ contentType: 'font/woff2', body: fs.readFileSync(path.join(D, u.slice(5))) }) : r.fulfill({ contentType: 'text/html', body: html }) })

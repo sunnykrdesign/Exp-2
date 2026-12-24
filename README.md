@@ -29,4 +29,4 @@ Drag to orbit, scroll or pinch to zoom, right-drag or use two fingers to move ac
 
 ## The film
 
-`wizard-tower/film/the-littlest-pumpkin.mp4` is a 30-second story (1920×1080) acted out in the village. `film.js` holds the shots, captions and titles, `render.mjs` draws the frames from the scene, and `mix.py` cuts the soundtrack. The narration, music and sound effects in `audio/` were generated with ElevenLabs. To rebuild it, run `npm install` and `npm run film` in that folder.
+`wizard-tower/film/the-littlest-pumpkin.mp4` is a 30-second story (1920×1080) acted out in the village. `the-littlest-pumpkin-vertical.mp4` is the same story re-framed for phones (1080×1920). `film.js` holds the shots, captions and titles, `render.mjs` draws the frames from the scene, and `mix.py` cuts the soundtrack. The narration, music and sound effects in `audio/` were generated with ElevenLabs. To rebuild it, run `npm install` and `npm run film` in that folder. `TALL=1 npm run film` builds the vertical version.

@@ -1,7 +1,7 @@
 /* The Littlest Pumpkin: a 30-second film acted out in the village.
    render.mjs puts this file inside the scene's own script, so it can use everything defined there, and then asks for
    the frames one at a time with film.frame(n). Nothing here changes the normal page. */
-const FPS = 30, LENGTH = 30, FW = 1920, FH = 1080, PACE = 1.05
+const FPS = 30, LENGTH = 30, UPRIGHT = !!window.FILM_TALL, FW = UPRIGHT ? 1080 : 1920, FH = UPRIGHT ? 1920 : 1080, PACE = 1.05
 { let s = 1; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; Math.reseed = n => s = n } // same animals every run
 
 /* Narration. Each piece: [start, end] in the recording, and when it plays in the film. */
@@ -71,11 +71,24 @@ const SHOTS = [
     return [from(mixV(V(-9.2, .8, 5.4), V(0, 3, 0), z), lerp(97, 14, e), lerp(9, 20, e), Math.exp(lerp(Math.log(6.6), Math.log(67), e))), mixV(V(-9.2, 1, 5.35), V(0, 6.4, 0), k01(0, .9, e)), lerp(32, 24, e)] } }
 ]
 
+/* Vertical version: how each shot is re-framed. m opens the lens up, x is the point of the wide frame to centre on
+   (-1 left edge, 1 right edge), y lifts the picture. Pairs run from the start of the shot to the end. */
+const REFRAME = [
+  { m: [2.5, 2.6], x: [-.02, -.02], y: [.03, .03] }, { m: [1.8, 1.72], x: [0, .01], y: [.2, .2] }, { m: [2.5, 1.45], x: [0, 0], y: [.05, .1], a: 1.7, b: 3.3 },
+  { m: [1.6, 1.6], x: [.02, .02], y: [.18, .18] }, { m: [1.75, 1.7], x: [.05, .05], y: [.2, .2] }, { m: [1.9, 1.9], x: [-.03, -.02], y: [.1, .1] },
+  { m: [1.6, 1.5], x: [0, 0], y: [.1, .1] }, { m: [1.75, 1.7], x: [.06, .06], y: [.1, .1] }, { m: [1.5, 1.4], x: [0, 0], y: [.1, .1] },
+  { m: [2.1, 2.35], x: [.09, .02], y: [.06, .06], a: 0, b: .7 }, { m: [2.25, 2.6], x: [-.1, 0], y: [.02, -.08], a: .7, b: 4.3 }]
+function reframe(i, s, k, fov) {
+  const q = REFRAME[i], e = q.b ? k01(q.a, q.b, s) : k, [m, x, y] = [q.m, q.x, q.y].map(v => lerp(v[0], v[1], e))
+  camera.fov = 2 * Math.atan(Math.tan(rad(fov) / 2) * m) * 180 / Math.PI; camera.updateProjectionMatrix()
+  camera.projectionMatrix.elements[8] = x * (16 / 9) / (9 / 16 * m); camera.projectionMatrix.elements[9] = -y; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+}
+
 /* Picture: sky, scene, soft lens blur at top and bottom, glow, titles */
 renderer.setPixelRatio(1); renderer.setSize(FW, FH, false); camera.near = .12; camera.far = 600; camera.aspect = FW / FH
 const out = Object.assign(document.createElement('canvas'), { width: FW, height: FH }), cx2 = out.getContext('2d'), soft = Object.assign(document.createElement('canvas'), { width: FW / 2, height: FH / 2 }), sx = soft.getContext('2d'), small = Object.assign(document.createElement('canvas'), { width: FW / 4, height: FH / 4 }), mx = small.getContext('2d')
 function sky() {
-  const g = cx2.createRadialGradient(FW * .94, FH * .1, 0, FW * .94, FH * .1, FW * 1.05); [[0, '#ecc9b4'], [.16, '#dcc0ba'], [.36, '#bfb4be'], [.6, '#98a5c0'], [1, '#7a98ba']].forEach(a => g.addColorStop(...a)); cx2.fillStyle = g; cx2.fillRect(0, 0, FW, FH)
+  const g = cx2.createRadialGradient(FW * .94, FH * .1, 0, FW * .94, FH * .1, Math.max(FW, FH) * 1.05); [[0, '#ecc9b4'], [.16, '#dcc0ba'], [.36, '#bfb4be'], [.6, '#98a5c0'], [1, '#7a98ba']].forEach(a => g.addColorStop(...a)); cx2.fillStyle = g; cx2.fillRect(0, 0, FW, FH)
   if (night > .003) { const n = cx2.createLinearGradient(FW * .7, 0, FW * .3, FH); n.addColorStop(0, '#4a3f78'); n.addColorStop(.45, '#262a5a'); n.addColorStop(1, '#16294a'); cx2.globalAlpha = night; cx2.fillStyle = n; cx2.fillRect(0, 0, FW, FH); cx2.globalAlpha = 1 }
 }
 function word(txt, x, y, size, { font = 'Nunito', weight = 900, fill = '#fff', scale = 1, alpha = 1, rot = 0, edge = .16 } = {}) {
@@ -85,12 +98,24 @@ function word(txt, x, y, size, { font = 'Nunito', weight = 900, fill = '#fff', s
 function line(words, y, size, T, o = {}) { // words: {w, t}; each pops in at its time
   cx2.font = `${o.weight || 900} ${size}px ${o.font || 'Nunito'}`; const gap = size * .27, ws = words.map(q => cx2.measureText(q.w).width); let x = FW / 2 - (ws.reduce((a, b) => a + b, 0) + gap * (words.length - 1)) / 2
   words.forEach((q, i) => { const p = (T - q.t) / .28, next = words[i + 1]; if (o.hide && p <= 0) { x += ws[i] + gap; return }
-    const live = T >= q.t - .03 && (!next || T < next.t - .03) && T < q.t + .9
+    const live = T >= q.t - .03 && T < (next?.t ?? o.until ?? 99) - .03 && T < q.t + .9
     word(q.w, x + ws[i] / 2, y + (o.hide ? (1 - back(Math.min(1, p))) * size * .35 : 0), size, { ...o, scale: o.hide ? lerp(.6, 1, back(Math.min(1, p))) : live ? 1.06 : 1, fill: o.fill || (live ? '#ffd566' : '#fff'), alpha: (o.alpha ?? 1) * (o.hide ? Math.min(1, p * 3) : 1) }); x += ws[i] + gap })
 }
 function titles(T) {
   const a = k01(0, 1, (4.05 - T) / .4)
-  if (a > 0) { const rows = t => t.split(' ').map((q, i) => ({ w: q, t: .25 + i * .16 })); line([{ w: 'The', t: .2 }, { w: 'Littlest', t: .36 }, { w: 'Pumpkin', t: .56 }], 205, 150, T, { font: 'Fraunces', hide: true, alpha: a, fill: '#fff3dc', edge: .13 }); line([{ w: 'A village story', t: 1.05 }], 278, 44, T, { hide: true, alpha: a, fill: '#ffd566', edge: .2 }) }
+  if (UPRIGHT) { // clear of Instagram's top bar, bottom text and side buttons
+    const big = { font: 'Fraunces', hide: true, fill: '#fff3dc', edge: .13 }, sub = { hide: true, fill: '#ffd566', edge: .19 }, e = WORDS.slice(-7).map(q => ({ ...q, w: q.w.replace('…', '') }))
+    if (a > 0) { line([{ w: 'The', t: .2 }, { w: 'Littlest', t: .36 }], 400, 138, T, { ...big, alpha: a }); line([{ w: 'Pumpkin', t: .56 }], 575, 196, T, { ...big, alpha: a }); line([{ w: 'A village story', t: 1.05 }], 665, 56, T, { ...sub, alpha: a }) }
+    for (const c of CAPTIONS) if (T >= c.a && T < c.b) {
+      const o = { alpha: Math.min(1, (T - c.a) / .12, (c.b - T) / .1), edge: .2 }, size = 76; cx2.font = `900 ${size}px Nunito`
+      const wide = l => l.reduce((n, q) => n + cx2.measureText(q.w).width + size * .27, 0); let n = c.words.length
+      if (wide(c.words) > 880) { let best = 1e9; for (let i = 1; i < c.words.length; i++) { const d = Math.abs(wide(c.words.slice(0, i)) - wide(c.words.slice(i))); if (d < best) { best = d; n = i } } } // two even lines
+      if (n < c.words.length) { line(c.words.slice(0, n), 1330, size, T, { ...o, until: c.words[n].t }); line(c.words.slice(n), 1422, size, T, o) } else line(c.words, 1390, size, T, o)
+    }
+    if (T > e[0].t - .1) { line(e.slice(0, 2), 390, 146, T, big); line(e.slice(2, 4), 550, 176, T, big); line(e.slice(4), 655, 72, T, sub) }
+    return
+  }
+  if (a > 0) { line([{ w: 'The', t: .2 }, { w: 'Littlest', t: .36 }, { w: 'Pumpkin', t: .56 }], 205, 150, T, { font: 'Fraunces', hide: true, alpha: a, fill: '#fff3dc', edge: .13 }); line([{ w: 'A village story', t: 1.05 }], 278, 44, T, { hide: true, alpha: a, fill: '#ffd566', edge: .2 }) }
   for (const c of CAPTIONS) if (T >= c.a && T < c.b) line(c.words, FH - 104, 64, T, { alpha: Math.min(1, (T - c.a) / .12, (c.b - T) / .1), edge: .2 })
   const e = WORDS.slice(-7)
   if (T > e[0].t - .1) { line(e.slice(0, 4).map(q => ({ ...q, w: q.w.replace('…', '') })), 200, 142, T, { font: 'Fraunces', hide: true, fill: '#fff3dc', edge: .13 }); line(e.slice(4), 290, 66, T, { hide: true, fill: '#ffd566', edge: .18 }) }
@@ -108,7 +133,7 @@ function advance() { // one frame further
   if (wave) { limbs.arm.rotation.x = lerp(limbs.arm.rotation.x, -2.75, wave); limbs.arm.rotation.z = wave * (.35 + .3 * Math.sin(T * 13)) } else limbs.arm.rotation.z = 0
   dwarf.position.y += hop; dog.g.position.y += hop * .8
   world.updateMatrixWorld(); const y = world.position.y; cam.y += y; look.y += y
-  camera.position.copy(cam); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(look)
+  camera.position.copy(cam); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(look); if (UPRIGHT) reframe(i, s, s / (end - S.at), fov)
   hero.scale.set(heroSize * (1 + .03 * Math.sin(T * 5) * (heroSize > .5)), heroSize * (1 - .04 * Math.sin(T * 5) * (heroSize > .5)), heroSize); hero.position.y = heroSize > .5 ? 0 : .06; hero.rotation.y = rad(heroAz)
   const blink = (T * .37 + .2) % 1 > .955 ? .12 : 1; hero.eyes.forEach(e => e.scale.y = blink); hero.mouth.rotation.z = mood > 0 ? Math.PI : 0; hero.mouth.scale.y = Math.max(.12, Math.abs(mood)); hero.mouth.position.y = mood > 0 ? .55 : .47
   bits.forEach((m, j) => { const { a, v, u } = m.userData, q = burst - .12; m.visible = q > 0 && q < 2.6; if (!m.visible) return; const r = v * (1 - Math.exp(-q * 1.6)) * 1.25; m.position.set(HERO.x + Math.sin(a) * (.5 + r), Math.max(.03, .9 + u * q - 2.5 * q * q * .9), HERO.z + Math.cos(a) * (.5 + r)); m.rotation.set(q * 7 + j, q * 5 + j, j); m.scale.setScalar(k01(0, .15, q) * (1 - k01(2, 2.6, q)) + .001); if (m.position.distanceTo(cam) < 2.6) m.visible = false })
@@ -116,7 +141,7 @@ function advance() { // one frame further
   lantern.visible = lampOn > 0; lampLight.position.copy(lantern.position).add(V(-.2, .55, -.3)); lampLight.intensity = lampOn * 5 * (1 + .05 * Math.sin(T * 19))
   moths.forEach(g => g.visible = g.position.distanceTo(cam) > 3)
   clouds.forEach((g, j) => g.position.x = g.userData.x + T * .22 * (j % 2 ? 1 : .7)); cloudMat.color.set('#f3e6e4').lerp(new THREE.Color('#7f7fb8'), night); cloudMat.emissiveIntensity = .25 * (1 - night)
-  light(40 + T); const wide = cam.distanceTo(look) > 22, span = wide ? 21 : 9; aimSun(wide ? 0 : look.x, wide ? 0 : look.z, span)
+  light(40 + T); const wide = cam.distanceTo(look) > 22, span = wide ? 21 : UPRIGHT ? 13 : 9; aimSun(wide ? 0 : look.x, wide ? 0 : look.z, span)
   sun.position.copy(sun.target.position).add(from(V(0, 0, 0), sunK[0], sunK[1], 35)); sun.intensity *= sunK[2]; sunAt.x = 99; rim.intensity = .6
   return T
 }
@@ -131,7 +156,7 @@ const film = {
     if (tilt) { sx.globalCompositeOperation = 'destination-in'; const g = sx.createLinearGradient(0, 0, 0, FH / 2); [[0, tilt], [.26, 0], [.8, 0], [1, tilt]].forEach(([a, b]) => g.addColorStop(a, `rgba(0,0,0,${b})`)); sx.fillStyle = g; sx.fillRect(0, 0, FW, FH); cx2.drawImage(soft, 0, 0, FW, FH) }
     cx2.globalCompositeOperation = 'screen'; cx2.globalAlpha = lerp(.17, .34, night); cx2.drawImage(small, 0, 0, FW, FH)
     cx2.globalCompositeOperation = 'soft-light'; cx2.globalAlpha = warm * (1 - night * .7); cx2.fillStyle = '#ffb347'; cx2.fillRect(0, 0, FW, FH); cx2.globalCompositeOperation = 'source-over'; cx2.globalAlpha = 1
-    const v = cx2.createRadialGradient(FW / 2, FH / 2, FH * .55, FW / 2, FH / 2, FW * .62); v.addColorStop(0, '#1b143a00'); v.addColorStop(1, '#1b143a66'); cx2.fillStyle = v; cx2.fillRect(0, 0, FW, FH)
+    const v = cx2.createRadialGradient(FW / 2, FH / 2, Math.min(FW, FH) * (UPRIGHT ? .7 : .55), FW / 2, FH / 2, Math.max(FW, FH) * .62); v.addColorStop(0, '#1b143a00'); v.addColorStop(1, '#1b143a66'); cx2.fillStyle = v; cx2.fillRect(0, 0, FW, FH)
     const flash = T >= 22.6 ? Math.max(0, .55 - (T - 22.6) * 2.6) : 0; if (flash) { cx2.fillStyle = `rgba(255,243,216,${flash})`; cx2.fillRect(0, 0, FW, FH) }
     titles(T)
     const dim = Math.max(0, T > 29.45 ? (T - 29.45) / .5 : 0); if (dim) { cx2.fillStyle = `rgba(27,20,58,${Math.min(1, dim)})`; cx2.fillRect(0, 0, FW, FH) }
