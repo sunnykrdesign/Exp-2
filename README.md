@@ -24,6 +24,8 @@ The dwarf tours the village on his own, finding his way around obstacles. He fet
 
 Drag to orbit, scroll or pinch to zoom, right-drag or use two fingers to move across the island. The other buttons switch night, spin and his tour on and off, follow the dwarf, and reset the view.
 
+A bridge leads east to Bram's family farm: a farmhouse, big barn, treehouse, greenhouse, his brother's caravan, an orchard, cows, pigs, a pond and fields. "Drive" puts him in Ember, a tractor built around a bathtub. She follows the farm lane by herself until you steer with the arrow keys, WASD or the on-screen pad. "Look at…" switches between the village, the farm and everything. Every building belongs to someone in Bram's life; tap one to read its story. The stories are in `STORIES` in `index.html`, ready to use for new films.
+
 - `wizard-tower/index.html`: the interactive scene. All geometry is built in code; three.js loads from a CDN, so it needs an internet connection.
 - `wizard-tower/wizard-tower.glb`: the same model for Blender, Unity, Godot and other 3D tools. It has vertex colours, simple textures on the water, and no animation. Buildings, trees, animals and the dwarf's head, legs, left arm and axe are separate parts.
 
