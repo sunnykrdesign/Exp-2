@@ -10,8 +10,9 @@
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;overflow:hidden;font:600 15px/1.2 "Nunito","Avenir Next","Segoe UI",system-ui,sans-serif;color:#fff;
-  background:radial-gradient(circle farthest-corner at 96% 12%,#d9bfbb 0%,#d4bdbc 14%,#beb3bb 35%,#98a2bb 57%,#8e9ebb 70%,#7f9ab7 100%)}
+  background:radial-gradient(90% 75% at 14% 8%,#c3dcd6 0%,#c3dcd600 70%),linear-gradient(165deg,#93bcb9 0%,#6fa0a3 45%,#4b7f88 78%,#3f6f7b 100%)}
 #night{position:fixed;inset:0;opacity:0;background:radial-gradient(80% 60% at 80% 10%,#4a3f78 0%,#4a3f7800 100%),linear-gradient(200deg,#2a2858,#1a2148 55%,#16294a)}
+#soft{position:fixed;inset:0;pointer-events:none;backdrop-filter:blur(3.5px);-webkit-backdrop-filter:blur(3.5px);-webkit-mask-image:linear-gradient(#000 0%,#0000 20%,#0000 78%,#000 100%);mask-image:linear-gradient(#000 0%,#0000 20%,#0000 78%,#000 100%)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
 canvas:active{cursor:grabbing}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -42,6 +43,7 @@ button[aria-pressed=true]{background:#ffd566;color:#2d2547}
 <div id="night"></div>
 <p id="msg" role="status">Raising the tower…</p>
 <canvas id="c" tabindex="0" aria-label="3D village. Drag or use the arrow keys to turn it, scroll or pinch to zoom, tap the ground to send the dwarf there."></canvas>
+<div id="soft"></div>
 <p id="tip">Tap a house for its story, or the ground to walk</p>
 <section id="story" role="status" hidden><h2 id="storyT"></h2><p id="storyP"></p><button id="storyX" aria-label="Close story">Close</button></section>
 <div id="pad" role="group" aria-label="Drive the tractor" hidden><button data-k="up" aria-label="Forward">▲</button><button data-k="left" aria-label="Turn left">◀</button><button data-k="down" aria-label="Reverse">▼</button><button data-k="right" aria-label="Turn right">▶</button></div>
@@ -148,8 +150,8 @@ class Batch {
 /* ---------- palette ---------- */
 const C = {
   stone: '#a19faa', brick: '#676e7f', plinth: '#6b6d7f', timber: '#966a46', timberDk: '#7d5335', plaster: '#dccbb2',
-  hat: '#69668c', hatDk: '#585381', grass: '#7f9d51', dirt: '#9f6f57', dirtDk: '#915a47', trunk: '#74402a',
-  red: '#c75452', cream: '#f0dfc8', iron: '#625a7c', gold: '#dea148', glow: '#ffe27c', path: '#ab9c98', soil: '#b39a72', earth: '#8a5f45', earthDk: '#74503c', rock: '#8f8c97', rockDk: '#7d7a88'
+  hat: '#69668c', hatDk: '#585381', grass: '#68a044', dirt: '#4f5668', dirtDk: '#434a5b', trunk: '#74402a',
+  red: '#c75452', cream: '#f0dfc8', iron: '#625a7c', gold: '#dea148', glow: '#ffe27c', path: '#ab9c98', soil: '#d9ae78', earth: '#8a5f45', earthDk: '#74503c', rock: '#8f8c97', rockDk: '#7d7a88'
 }
 
 /* ---------- model ---------- */
@@ -158,7 +160,7 @@ const S = new Batch(), G = new Batch(), H = new Batch(), W = new Batch(), WG = n
 
 /* Floating island. The grass is one outline that runs round the coast and up both banks of the river, so the river is a
    real channel. River points are [x, z, half-width], from the pool under the waterfall to the front edge. */
-const roadPts = [], WATER = -.13, HUB = V(.12, 0, -.15)
+const skyPuffs = [], roadPts = [], WATER = -.13, HUB = V(.12, 0, -.15)
 const POOL = { x: -7.2, z: -7, r: 2.1 }, FALL = { x: -7.2, z: -8.75, h: 5 }, BRIDGE = { x: -6.35, z: 1 }, DOCK = { x: -6.35, z: 4.9 }
 const deckY = x => .34 - .14 * x * x // the bridge's arch
 const edgeR = a => (Math.abs(Math.sin(a) / 17.4) ** 2.3 + Math.abs(Math.cos(a) / 13.8) ** 2.3) ** (-1 / 2.3) * (1 + .03 * Math.sin(3 * a + 1) + .025 * Math.sin(5 * a + 2.2) + .014 * Math.sin(11 * a))
@@ -178,7 +180,7 @@ const river = (() => {
   for (let i = 1; i < 18; i++) { const a = lerp(b0, b1, i / 18); out.push(V(POOL.x + Math.sin(a) * POOL.r, 0, POOL.z + Math.cos(a) * POOL.r)) }
   out.push(...R)
   const inset = (k, y) => out.map((p, i) => { const a = out.at(i - 1), b = out[(i + 1) % out.length], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz); return V(p.x - dz / l * k, y, p.z + dx / l * k) })
-  S.add(loft([inset(.02, -.42), inset(.09, -.34), inset(.07, -.07), out], false, false), C.grass, null, { vary: .008, crease: 30 })
+  S.add(loft([inset(.02, -.42), inset(.09, -.34), inset(.07, -.07), out], false, false), C.grass, null, { vary: .008, crease: 30, ink: false })
   const top = new THREE.ShapeGeometry(new THREE.Shape(out.map(p => new THREE.Vector2(p.x, -p.z)))); top.rotateX(-Math.PI / 2)
   S.add(top, C.grass, null, { vary: 0, ink: false })
   // rock underneath, hanging in a few big points
@@ -401,9 +403,9 @@ function tree(x, z, h, r, c, tiers = 3) {
   const m = S.build(solidMat, 'Tree'); m.material = solidMat.clone(); m.children[0].material = inkMat.clone()
   Object.assign(m.userData, { x, z, r }); trees.push(m)
 }
-tree(-3.2, -.45, 3.45, .76, '#698a48'); tree(-2.76, -1.95, 4.35, .8, '#5f8144'); tree(-1.55, -3.05, 3.75, .7, '#6e904b')
-tree(-2.86, 1.4, 3.0, .72, '#6a924c')
-tree(.8, -3.35, 2.5, .6, '#67914d')
+tree(-3.2, -.45, 3.45, .76, '#4a9c4c'); tree(-2.76, -1.95, 4.35, .8, '#3f9150'); tree(-1.55, -3.05, 3.75, .7, '#57a650')
+tree(-2.86, 1.4, 3.0, .72, '#4a9c4c')
+tree(.8, -3.35, 2.5, .6, '#57a650')
 
 const mushroom = (...a) => mushroomIn(S, ...a)
 function mushroomIn(S, x, z, s, lean = 0) {
@@ -423,7 +425,7 @@ for (const [x, z] of [[-1.42, 1.75], [-1.65, 2.75], [2.05, -.35], [3.2, 1.7], [-
   for (let i = 0; i < 6; i++) {
     const a = rnd(0, 6.28), h = rnd(.22, .42), l = rnd(.06, .2), b = V(Math.sin(a) * .1, 0, Math.cos(a) * .1), t = b.clone().multiplyScalar(1 + l * 10).setY(h)
     const at3 = (c, r) => ring(r, 0, 3, i * 40).map(p => p.add(c))
-    S.add(loft([at3(b, .04), at3(b.clone().lerp(t, .45).setY(h * .6), .03), at3(t, .003)]), '#55802f', at(x, 0, z))
+    S.add(loft([at3(b, .04), at3(b.clone().lerp(t, .45).setY(h * .6), .03), at3(t, .003)]), '#4c8a3b', at(x, 0, z))
   }
 const stones = [[1.33, 2.12, .17], [1.95, 1.95, .26], [1.72, 2.62, .24], [2.55, 2.55, .25], [1.72, 3.22, .16]]
 stones.forEach(([x, z, r]) =>
@@ -515,7 +517,7 @@ house(-12.6, -5.5, 25, { w: 3, d: 2.9, h: 1.8, rise: 1.5, wall: '#b1504a', roof:
 const MILL = [11, -6.9, -12], sails = new THREE.Group(); sails.name = 'Sails'
 {
   const B = new Batch(), L = new Batch(), m = (...a) => spot(...MILL).multiply(at(...a))
-  B.add(lathe([[1.42, 0], [1.34, .9]], 8, 22.5), C.stone, m(0, 0, 0)); B.add(lathe([[1.28, .9], [.88, 4.1]], 8, 22.5), C.plaster, m(0, 0, 0), { vary: .012 }); B.add(lathe([[1.46, .86], [1.46, 1]], 8, 22.5), C.timber, m(0, 0, 0))
+  B.add(lathe([[1.42, 0], [1.34, .9]], 8, 22.5), C.stone, m(0, 0, 0)); B.add(lathe([[1.28, .9], [.88, 4.1]], 8, 22.5), '#ecb84a', m(0, 0, 0), { vary: .012 }); B.add(lathe([[1.46, .86], [1.46, 1]], 8, 22.5), C.timber, m(0, 0, 0))
   B.add(lathe([[1.16, 4.05], [1.1, 4.25], [.62, 5], [.02, 5.5]], 8, 22.5), C.red, m(0, 0, 0))
   B.add(extrude(poly(arch(1.06, 1.6)), .2), C.brick, m(0, 0, 1.18)); B.add(extrude(poly(arch(.84, 1.42)), .26), '#a26741', m(0, 0, 1.18))
   L.add(new THREE.CircleGeometry(.24, 8), C.glow, m(0, 2.55, 1.06, -.125), NOINK); B.add(new THREE.TorusGeometry(.26, .05, 5, 8), C.timberDk, m(0, 2.55, 1.05, -.125))
@@ -573,7 +575,7 @@ solidBox(COW.x, COW.z, 1.9, 2.9)
 {
   const m = (...a) => at(.35, 0, 9.05, 0, .35).multiply(at(...a)); V0.add(box(.95, .6, .7), '#b1504a', m(0, .52, 0)); for (const x of [-.4, .4]) for (const z of [-.28, .28]) V0.add(box(.08, .3, .08), C.timberDk, m(x, .13, z))
   for (const s of [-1, 1]) V0.add(box(1.12, .07, .56), C.timberDk, m(0, 1.0, s * .22, s * .6)); V0.add(extrude(poly(arch(.3, .38)), .03), '#2a2024', m(0, .3, .35)); V0.add(box(.26, .04, .62), C.timber, m(0, .15, .6, .45))
-  V0.add(box(1, .2, .34), C.timber, at(7.3, .16, 10.9)); V0.add(box(.86, .02, .22), '#6aa9c4', at(7.3, .265, 10.9), NOINK)
+  V0.add(box(1, .2, .34), C.timber, at(7.3, .16, 10.9)); V0.add(box(.86, .02, .22), '#4fb4e2', at(7.3, .265, 10.9), NOINK)
 }
 
 // Village green: campfire, logs to sit on, market stall, woodpile, lamp posts, signpost
@@ -605,8 +607,8 @@ function leafy(x, z, h, r, c, fruit) {
   if (fruit) for (let i = 0; i < 9; i++) { const a = i * 2.4; B.add(new THREE.IcosahedronGeometry(.07, 0), fruit, at(x + Math.sin(a) * r * 1.02, h * .62 + (i % 4 - 1.5) * r * .3, z + Math.cos(a) * r * 1.02), NOINK) }
   fadeable(B.build(solidMat, 'Tree'), x, z, r)
 }
-for (const [x, z, h, r] of [[-1.2, -7.2, 3.9, .85], [.9, -8.6, 4.4, .9], [2.6, -6.4, 3.4, .78], [-1.6, -10.4, 4.6, .95], [1.4, -11, 3.7, .85], [3.1, -10.6, 4.1, .85], [8.8, -10.6, 3.5, .8], [13.6, -5, 3.3, .75], [-14.6, -3.3, 3.4, .75], [-15.2, 3.6, 3.1, .7], [15.4, -1.6, 3.7, .8], [-6.2, 11, 2.8, .65], [14.2, 4.9, 3.3, .75]]) tree(x, z, h, r, ['#698a48', '#5f8144', '#6e904b'][Math.abs(Math.round(x * 3)) % 3])
-for (const [x, z, h, r, f] of [[14.3, 2.6, 2.6, .8], [12.6, 8.9, 2.4, .75], [9.6, 10.2, 2.7, .85, C.red], [-14.2, 6.2, 2.3, .7, C.red], [-1.7, 10.8, 2.6, .8], [3.2, -3.9, 2.3, .7, C.red], [15.6, .8, 2.2, .65], [-7.9, 11.2, 2.2, .6], [-13, 8.9, 2.4, .75, '#e0a03c']]) leafy(x, z, h, r, f ? '#7fa04e' : '#8aa653', f)
+for (const [x, z, h, r] of [[-1.2, -7.2, 3.9, .85], [.9, -8.6, 4.4, .9], [2.6, -6.4, 3.4, .78], [-1.6, -10.4, 4.6, .95], [1.4, -11, 3.7, .85], [3.1, -10.6, 4.1, .85], [8.8, -10.6, 3.5, .8], [13.6, -5, 3.3, .75], [-14.6, -3.3, 3.4, .75], [-15.2, 3.6, 3.1, .7], [15.4, -1.6, 3.7, .8], [-6.2, 11, 2.8, .65], [14.2, 4.9, 3.3, .75]]) tree(x, z, h, r, ['#4a9c4c', '#3f9150', '#57a650'][Math.abs(Math.round(x * 3)) % 3])
+for (const [x, z, h, r, f] of [[14.3, 2.6, 2.6, .8], [12.6, 8.9, 2.4, .75], [9.6, 10.2, 2.7, .85, C.red], [-14.2, 6.2, 2.3, .7, C.red], [-1.7, 10.8, 2.6, .8], [3.2, -3.9, 2.3, .7, C.red], [15.6, .8, 2.2, .65], [-7.9, 11.2, 2.2, .6], [-13, 8.9, 2.4, .75, '#e0a03c']]) leafy(x, z, h, r, f ? '#6db548' : '#7cbf4e', f)
 for (const m of trees.slice(0, 5)) solid(m.userData.x, m.userData.z, m.userData.r * .8) // the tower's garden
 for (const m of trees.slice(5)) if (m.name === 'Tree') solid(m.userData.x, m.userData.z, m.userData.r * .62)
 for (const [x, z, s] of shrooms) solid(x, z, .3 * s)
@@ -624,7 +626,7 @@ solid(pot.x, pot.z, .62); solid(HUB.x, HUB.z, 2.16)
   V0.add(box(2.1, FALL.h + .1, 2.4), C.rock, at(x, FALL.h / 2 - .13, z - 1.28), { vary: .02 })
   for (const [k, y, s] of [[-.5, .9, .5], [.6, 1.9, .45], [-.3, 3.1, .4], [.45, 3.9, .35]]) V0.add(new THREE.IcosahedronGeometry(s, 0), C.rockDk, at(x + k, y, z - .28, k, y, 0))
   crag(x - 1.95, z - .95, 1.25, 5.9, 8); crag(x + 1.95, z - 1.05, 1.2, 5.6, 30); crag(x, z - 2.7, 1.5, 6.5, 12); crag(x - 3.7, z - .65, 1.25, 4.2, 20); crag(x + 3.45, z - .95, 1.05, 3.7, 3); crag(x - 5.2, z + .15, 1, 2.4, 14); crag(x + 4.7, z - .6, .8, 1.9, 40); crag(x + 2.2, z - 2.8, 1, 4.4, 22); crag(x - 2.6, z - 2.6, 1.2, 4.8, 33)
-  for (const [px, pz, py, h] of [[x - 1.9, z - 1.2, 5.85, 1.7], [x + 2, z - 1.3, 5.55, 1.45], [x - 3.8, z - .9, 4.15, 1.5], [x + 3.5, z - 1.1, 3.65, 1.3]]) V0.add(lathe([[.5, .25], [.02, h]], 8), '#5f8144', at(px, py - .1, pz)), V0.add(lathe([[.08, 0], [.08, .4]], 6), C.trunk, at(px, py - .1, pz))
+  for (const [px, pz, py, h] of [[x - 1.9, z - 1.2, 5.85, 1.7], [x + 2, z - 1.3, 5.55, 1.45], [x - 3.8, z - .9, 4.15, 1.5], [x + 3.5, z - 1.1, 3.65, 1.3]]) V0.add(lathe([[.5, .25], [.02, h]], 8), '#3f9150', at(px, py - .1, pz)), V0.add(lathe([[.08, 0], [.08, .4]], 6), C.trunk, at(px, py - .1, pz))
   for (const [a, r, s] of [[60, 2.25, .34], [95, 2.2, .26], [-70, 2.25, .36], [-110, 2.3, .4], [120, 2.3, .4], [-40, 2.3, .22]]) V0.add(new THREE.IcosahedronGeometry(s, 0), C.rock, at(POOL.x + Math.sin(rad(a)) * r, .02, POOL.z + Math.cos(rad(a)) * r, a, r))
 }
 for (const [k, side, s] of [[.1, 1, .24], [.24, -1, .3], [.36, 1, .2], [.52, 1, .26], [.62, -1, .3], [.8, 1, .32], [.88, -1, .24], [.95, 1, .28]]) { // boulders and reeds on the banks
@@ -651,6 +653,7 @@ const STORIES = {
   orchard: ['The birthday orchard', 'One apple tree for every member of the family. Bram’s is the short one with the most apples.'],
   cows: ['Buttercup’s family', 'Daisy, Clover and Pudding, all Buttercup’s calves. Pudding thinks she is a dog.'],
   pigs: ['The mud club', 'Bram built them a lovely clean house. They sleep in the mud and use the house for visitors.'],
+  cave: ['Echo Cave', 'The river starts here. When Bram was small he shouted hello into the dark, and to this day he insists that somebody answered first.'],
   pond: ['The skating pond', 'It freezes every winter. Bram has fallen over here more times than he will ever admit.']
 }
 const tell = (m, id) => { m.traverse(o => o.userData.story = id); return m }
@@ -672,9 +675,9 @@ function pane(B, L, q, gw, gh, { shut, box: flowers, frame = C.timberDk } = {}) 
   for (const s of [-1, 1]) { a(box(.08, gh + .16, .1), frame, s * (gw / 2 + .04), 0, .02); a(box(gw + .2, .08, .13), frame, 0, s * (gh / 2 + .04), .02)
     if (shut) { a(box(gw * .52, gh + .1, .045), shut, s * (gw * .78 + .09), 0, .04); for (let k = 0; k < 4; k++) a(box(gw * .4, .035, .02), new THREE.Color(shut).offsetHSL(0, 0, .08), s * (gw * .78 + .09), (k - 1.5) * gh * .24, .07) } }
   a(box(.035, gh, .05), frame, 0, 0, .03); a(box(gw, .035, .05), frame, 0, gh * .1, .03)
-  if (flowers) { a(box(gw + .24, .15, .2), C.timber, 0, -gh / 2 - .13, .12); for (let i = 0; i < 9; i++) a(new THREE.IcosahedronGeometry(rnd(.045, .075), 0), ['#c75452', '#dea148', '#d98fb5', '#6d9440', '#a997d6'][i % 5], (i / 8 - .5) * (gw + .14), -gh / 2 - .02 + rnd(0, .05), .13 + rnd(-.04, .05)) }
+  if (flowers) { a(box(gw + .24, .15, .2), C.timber, 0, -gh / 2 - .13, .12); for (let i = 0; i < 9; i++) a(new THREE.IcosahedronGeometry(rnd(.045, .075), 0), ['#c75452', '#dea148', '#d98fb5', '#62a53f', '#a997d6'][i % 5], (i / 8 - .5) * (gw + .14), -gh / 2 - .02 + rnd(0, .05), .13 + rnd(-.04, .05)) }
 }
-const ivy = (B, m, pts, r = .13) => pts.forEach(([x, y, z], i) => { for (let k = 0; k < 4; k++) B.add(new THREE.IcosahedronGeometry(r * rnd(.6, 1.1), 0), ['#5f8144', '#6e904b', '#55802f'][(i + k) % 3], m(x + rnd(-.13, .13), y + rnd(-.13, .13), z + rnd(0, .05)), NOINK) })
+const ivy = (B, m, pts, r = .13) => pts.forEach(([x, y, z], i) => { for (let k = 0; k < 4; k++) B.add(new THREE.IcosahedronGeometry(r * rnd(.6, 1.1), 0), ['#3f9150', '#57a650', '#4c8a3b'][(i + k) % 3], m(x + rnd(-.13, .13), y + rnd(-.13, .13), z + rnd(0, .05)), NOINK) })
 const cobbles = (B, m, w, d, h) => { for (const [n, f] of [[w, i => [i, d / 2, 0]], [w, i => [i, -d / 2, 0]], [d, i => [w / 2, i, 1]], [d, i => [-w / 2, i, 1]]]) for (let i = -n / 2 + .12, k = 0; i < n / 2; i += .3, k++) for (let r = 0; r * .17 < h; r++) { const [x, z, side] = f(i + (r % 2) * .13); B.add(block(.27, .15, .08), ['#a19faa', '#8f8c97', '#b0aab0'][(k + r * 2) % 3], m(x, .08 + r * .165, z, 0, side ? Math.PI / 2 : 0).multiply(at(0, 0, -.04)), { vary: .03, ink: false }) } }
 const wheelOf = (r, w, tyre, hub, spokes = 0, lugs = 0) => { // lies in the y-z plane, turning about x
   const B = new Batch(), q = (g, c, m) => B.add(g, c, m, { ink: false, vary: .02 }), X = at(0, 0, 0, 0, 0, Math.PI / 2)
@@ -762,7 +765,7 @@ const FC = new Batch(), pumpFan = new THREE.Group(), swing = new THREE.Group(), 
     B.add(gab(1.7, 2.75, 1.0, 1.75), '#f2e4ca', m(0, 0, .0), { vary: .01 }); for (const s of [-1, 1]) { slope(B, m(0, 0, .95), [0, 3.87], [s * 1.12, 2.55], 2.1, roof, .28); const [g, p] = beam(V(s * 1.05, 2.58, 2.0), V(0, 3.82, 2.0), .11, .12); B.add(g, C.timberDk, m(0, 0, 0).multiply(p), NOINK) } q(box(1.7, .1, .06), C.timber, 0, 2.72, 1.78); for (const s of [-1, 1]) { const [g, p] = beam(V(s * .75, 2.1, 1.78), V(s * .45, 2.7, 1.78), .08, .05); B.add(g, C.timber, m(0, 0, 0).multiply(p), NOINK) }
     pane(B, L, m(0, 2.25, 1.75), .56, .5, { shut: trim, box: true }); L.add(new THREE.CircleGeometry(.17, 10), C.glow, m(0, 3.15, 1.79), NOINK); q(new THREE.TorusGeometry(.19, .04, 5, 10), C.timberDk, 0, 3.15, 1.78)
     // door, tall enough for him and the axe
-    B.add(extrude(poly(arch(1.12, 1.68)), .1), C.stone, m(0, .14, 1.75)); B.add(extrude(poly(arch(.92, 1.54)), .14), trim, m(0, .14, 1.75)); for (const x of [-.2, .02, .24]) q(box(.025, 1.25, .02), '#3d646c', x - .02, .85, 1.9); q(new THREE.TorusGeometry(.07, .02, 5, 9), C.gold, .3, .85, 1.92); q(new THREE.TorusGeometry(.17, .05, 6, 11), '#6d9440', 0, 1.22, 1.92); for (let i = 0; i < 5; i++) q(new THREE.IcosahedronGeometry(.035, 0), C.red, Math.sin(i * 1.257) * .17, 1.22 + Math.cos(i * 1.257) * .17, 1.97)
+    B.add(extrude(poly(arch(1.12, 1.68)), .1), C.stone, m(0, .14, 1.75)); B.add(extrude(poly(arch(.92, 1.54)), .14), trim, m(0, .14, 1.75)); for (const x of [-.2, .02, .24]) q(box(.025, 1.25, .02), '#3d646c', x - .02, .85, 1.9); q(new THREE.TorusGeometry(.07, .02, 5, 9), C.gold, .3, .85, 1.92); q(new THREE.TorusGeometry(.17, .05, 6, 11), '#62a53f', 0, 1.22, 1.92); for (let i = 0; i < 5; i++) q(new THREE.IcosahedronGeometry(.035, 0), C.red, Math.sin(i * 1.257) * .17, 1.22 + Math.cos(i * 1.257) * .17, 1.97)
     for (const s of [-1, 1]) { pane(B, L, m(s * 1.6, 1.05, 1.5), .62, .66, { shut: trim, box: true }); pane(B, L, m(s * (W / 2), 1.3, .2, 0, s * Math.PI / 2), .5, .62, { shut: s < 0 ? trim : null }) } pane(B, L, m(-W / 2, 2.6, 0, 0, -Math.PI / 2), .4, .42, {})
     // porch: boards, posts, tiled roof, rail, steps
     for (let i = 0; i < 17; i++) q(box(.27, .1, 1.05), i % 2 ? C.timber : '#a4764f', -2.28 + i * .285, .16, 2.25); q(box(4.8, .14, .1), C.timberDk, 0, .08, 2.76); for (const x of [-2.3, -.78, .78, 2.3]) { q(box(.13, 1.62, .13), C.cream, x, 1.0, 2.68); for (const s of [-1, 1]) { const [g, p] = beam(V(x, 1.5, 2.68), V(x + s * .26, 1.78, 2.68), .06, .06); B.add(g, C.cream, m(0, 0, 0).multiply(p), NOINK) } } q(box(4.8, .12, .12), C.cream, 0, 1.84, 2.68)
@@ -809,7 +812,7 @@ const FC = new Batch(), pumpFan = new THREE.Group(), swing = new THREE.Group(), 
     q(box(1.5, 1.15, 1.2), '#b98a5c', 0, 2.72, 0); for (let i = 0; i < 6; i++) q(box(1.54, .03, 1.24), '#8a5f40', 0, 2.3 + i * .19, 0); for (const s of [-1, 1]) slope(B, m(0, 0, .05), [.12, 4.15], [s * 1.08, 3.16], 1.7, s < 0 ? '#5f8a86' : '#6d9690', .27); q(extrude(poly([[-.75, 3.28], [.75, 3.28], [.1, 4.05]]), .06), '#b98a5c', 0, 0, .56); B.add(extrude(poly(arch(.52, .82)), .05), '#7d4a35', m(-.32, 2.18, .6)); pane(B, L, m(.38, 2.78, .6), .3, .32, { shut: C.red })
     for (const [x, z] of [[-1.25, 1.5], [0, 1.55], [1.25, 1.5], [1.3, .6], [-1.3, .6]]) q(box(.07, .55, .07), C.timberDk, x, 2.42, z); for (const [a, b] of [[[-1.25, 2.62, 1.5], [-.7, 2.62, 1.52]], [[0, 2.62, 1.55], [1.25, 2.62, 1.5]], [[1.25, 2.62, 1.5], [1.3, 2.62, .6]], [[-1.25, 2.62, 1.5], [-1.3, 2.62, .6]]]) br(a, b, .05)
     for (const s of [-1, 1]) q(box(.03, 2.1, .03), '#c9ad7a', -.38 + s * .16, 1.05, 1.64); for (let i = 0; i < 7; i++) q(box(.36, .045, .06), C.timber, -.38, .2 + i * .29, 1.64); q(new THREE.CylinderGeometry(.05, .09, .55, 8), C.gold, .85, 2.75, 1.35, 1.2, 0, .5); q(box(.04, .42, .04), C.timberDk, .85, 2.42, 1.3); q(box(.05, 1.3, .05), C.timberDk, .8, 4.0, -.4); q(extrude(poly([[0, 0], [.6, -.17], [0, -.36]]), .025), C.red, .8, 4.62, -.4)
-    for (const [x, y, z, r] of [[0, 5.2, -.4, 1.35], [1.5, 4.75, -.3, 1.05], [-1.5, 4.8, -.5, 1.1], [.3, 4.85, -1.6, 1.1], [2.5, 4.05, .1, .75], [-2.1, 4.1, -.7, .75], [-.4, 5.0, .85, .85]]) q(new THREE.IcosahedronGeometry(r, 1), ['#7fa04e', '#749548', '#8aa653'][Math.round(r * 9) % 3], x, y, z, x, z)
+    for (const [x, y, z, r] of [[0, 5.2, -.4, 1.35], [1.5, 4.75, -.3, 1.05], [-1.5, 4.8, -.5, 1.1], [.3, 4.85, -1.6, 1.1], [2.5, 4.05, .1, .75], [-2.1, 4.1, -.7, .75], [-.4, 5.0, .85, .85]]) q(new THREE.IcosahedronGeometry(r, 1), ['#6db548', '#5fa63f', '#7cbf4e'][Math.round(r * 9) % 3], x, y, z, x, z)
     const g = new Batch(); for (const s of [-1, 1]) g.add(box(.025, 2.4, .025), '#c9ad7a', at(s * .2, -1.2, 0), NOINK); g.add(box(.54, .05, .22), C.red, at(0, -2.42, 0), NOINK); swing.add(g.build(solidMat, 'Seat')); swing.applyMatrix4(m(2.05, 3.05, .3)); swing.userData.base = swing.quaternion.clone(); extras.push(swing)
     building('Treehouse', 'treehouse', X, Z, 1.8, B, L); solid(X, Z, .8); nightGlows.push(V(.38, 2.8, .9).applyMatrix4(spot(X, Z, 20)))
     const b = fr(28.3, 10.6, 60); add(b, box(1.3, .07, .36), C.timber, 0, .4, 0); add(b, box(1.3, .3, .06), C.timber, 0, .72, -.18, -.15); for (const s of [-1, 1]) add(b, box(.08, .42, .36), C.timberDk, s * .5, .2, 0); solid(28.3, 10.6, .55)
@@ -819,7 +822,7 @@ const FC = new Batch(), pumpFan = new THREE.Group(), swing = new THREE.Group(), 
     cobbles(B, m, W, D, .4); q(box(W - .1, .06, D - .1), C.soil, 0, .02, 0); for (const s of [-1, 1]) for (let i = 0; i <= 5; i++) { const z = -D / 2 + i * D / 5; q(box(.06, 1.2, .06), fm, s * W / 2, .95, z); const [g, p] = beam(V(s * W / 2, 1.54, z), V(0, 2.3, z), .055, .055); B.add(g, fm, m(0, 0, 0).multiply(p), NOINK) }
     for (const [w, x, y] of [[.07, -W / 2, 1.54], [.07, W / 2, 1.54], [.09, 0, 2.31]]) q(box(w, .07, D + .1), fm, x, y, 0); for (const s of [-1, 1]) { q(box(W, .06, .06), fm, 0, 1.54, s * D / 2); for (const x of [-.45, .45]) q(box(.06, 1.7, .06), fm, x, .95, s * D / 2) } q(box(.06, .5, .06), fm, 0, 2.05, D / 2)
     const glass = new Batch(); for (const s of [-1, 1]) { glass.add(box(.02, 1.1, D), '#d3efee', m(s * W / 2, .98, 0), NOINK); const l = Math.hypot(W / 2, .76); glass.add(box(l, .02, D), '#d3efee', m(s * W / 4, 1.92, 0, 0, 0, -s * Math.atan(.76 / (W / 2))), NOINK) } glass.add(box(W, 1.1, .02), '#d3efee', m(0, .98, -D / 2), NOINK); const gm = glass.build(new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: .26, roughness: .15, depthWrite: false }), 'Glass'); gm.castShadow = false; extras.push(tell(gm, 'greenhouse'))
-    for (const s of [-1, 1]) for (const y of [.55, 1.05]) { q(box(.5, .05, D - .5), C.timber, s * .78, y, -.1); for (let i = 0; i < 7; i++) { const z = -1.25 + i * .4, c = ['#d98fb5', '#e9c25a', '#c75452', '#a997d6'][(i + (s > 0) + (y > 1) * 2) % 4]; q(lathe([[.07, 0], [.1, .14]], 7), '#b8674f', s * .78, y + .02, z); if (s > 0 && y > 1 && i % 2 === 0) { q(lathe([[.04, 0], [.12, .05], [.12, .12], [.03, .16]], 8), '#e08a3c', .78, y + .16, z) } else { q(new THREE.IcosahedronGeometry(.1, 0), '#6d9440', s * .78, y + .22, z); for (let k = 0; k < 3; k++) q(new THREE.IcosahedronGeometry(.05, 0), c, s * .78 + rnd(-.09, .09), y + .32 + rnd(-.03, .04), z + rnd(-.08, .08)) } } }
+    for (const s of [-1, 1]) for (const y of [.55, 1.05]) { q(box(.5, .05, D - .5), C.timber, s * .78, y, -.1); for (let i = 0; i < 7; i++) { const z = -1.25 + i * .4, c = ['#d98fb5', '#e9c25a', '#c75452', '#a997d6'][(i + (s > 0) + (y > 1) * 2) % 4]; q(lathe([[.07, 0], [.1, .14]], 7), '#b8674f', s * .78, y + .02, z); if (s > 0 && y > 1 && i % 2 === 0) { q(lathe([[.04, 0], [.12, .05], [.12, .12], [.03, .16]], 8), '#e08a3c', .78, y + .16, z) } else { q(new THREE.IcosahedronGeometry(.1, 0), '#62a53f', s * .78, y + .22, z); for (let k = 0; k < 3; k++) q(new THREE.IcosahedronGeometry(.05, 0), c, s * .78 + rnd(-.09, .09), y + .32 + rnd(-.03, .04), z + rnd(-.08, .08)) } } }
     q(lathe([[.12, 0], [.12, .22]], 8), '#5f8a86', .1, .05, .9); q(box(.22, .03, .03), '#5f8a86', .28, .2, .9, 0, 0, .6); building('Greenhouse', 'greenhouse', X, Z, 1.6, B, L); solidBox(X, Z, W + .2, D + .2, 6)
   }
   { // ODO'S CARAVAN
@@ -832,14 +835,14 @@ const FC = new Batch(), pumpFan = new THREE.Group(), swing = new THREE.Group(), 
   }
   // Wind pump
   { const m = fr(50.6, -9.2), p = (s, t, y) => V(s * lerp(.62, .14, y / 4.4), y, t * lerp(.62, .14, y / 4.4)); for (const s of [-1, 1]) for (const t of [-1, 1]) { const [g, q] = beam(p(s, t, 0), p(s, t, 4.4), .08, .08); FB.add(g, C.timberDk, m(0, 0, 0).multiply(q), NOINK) } for (let i = 0; i < 4; i++) for (const [a, b, c, d] of [[-1, 1, 1, 1], [1, 1, 1, -1], [1, -1, -1, -1], [-1, -1, -1, 1]]) for (const k of [0, 1]) { const [g, q] = beam(p(a, b, i * 1.05 + k * 1.05), p(c, d, i * 1.05 + 1.05 - k * (k ? 0 : 1)), .04, .04); FB.add(g, C.timber, m(0, 0, 0).multiply(q), NOINK) }
-    const B = new Batch(); for (let i = 0; i < 12; i++) B.add(box(.2, .62, .02), i % 2 ? '#dfe5e8' : C.red, at(0, 0, 0, 0, 0, i * .5236).multiply(at(0, .58, 0, 0, .5)), NOINK); B.add(new THREE.TorusGeometry(.5, .02, 4, 16), C.iron, null, NOINK); B.add(new THREE.CylinderGeometry(.1, .1, .16, 8), C.iron, at(0, 0, 0, Math.PI / 2), NOINK); pumpFan.add(B.build(solidMat, 'Fan')); pumpFan.applyMatrix4(m(0, 4.55, .35)); extras.push(pumpFan); add(m, box(.05, .05, 1.2), C.iron, 0, 4.55, -.3); add(m, box(.03, .5, .6), C.red, 0, 4.55, -1.0); add(m, box(1.5, .4, .7), C.timber, -1.5, .2, .4); add(m, box(1.34, .02, .54), '#6aa9c4', -1.5, .39, .4); solid(50.6, -9.2, .8); solidBox(49.1, -8.8, 1.6, .8) }
+    const B = new Batch(); for (let i = 0; i < 12; i++) B.add(box(.2, .62, .02), i % 2 ? '#dfe5e8' : C.red, at(0, 0, 0, 0, 0, i * .5236).multiply(at(0, .58, 0, 0, .5)), NOINK); B.add(new THREE.TorusGeometry(.5, .02, 4, 16), C.iron, null, NOINK); B.add(new THREE.CylinderGeometry(.1, .1, .16, 8), C.iron, at(0, 0, 0, Math.PI / 2), NOINK); pumpFan.add(B.build(solidMat, 'Fan')); pumpFan.applyMatrix4(m(0, 4.55, .35)); extras.push(pumpFan); add(m, box(.05, .05, 1.2), C.iron, 0, 4.55, -.3); add(m, box(.03, .5, .6), C.red, 0, 4.55, -1.0); add(m, box(1.5, .4, .7), C.timber, -1.5, .2, .4); add(m, box(1.34, .02, .54), '#4fb4e2', -1.5, .39, .4); solid(50.6, -9.2, .8); solidBox(49.1, -8.8, 1.6, .8) }
 
   // Fields. The ploughed one is soft earth: he can walk and drive over it
   const bed = (x, z, w, d) => FB.add(lathe([[Math.SQRT1_2, -.02], [Math.SQRT1_2, .03]], 4, 45), C.earthDk, at(x, 0, z).scale(V(w, 1, d))), rows = (x, z, w, d, step, f) => { const k = Math.round(d / step); for (let i = 0; i < k; i++) { const rz = z - d / 2 + (i + .5) * d / k; FB.add(extrude(poly([[-.17, 0], [.17, 0], [.09, .09], [-.09, .09]]), w - .24), C.earth, at(x - w / 2 + .12, .025, rz, 0, Math.PI / 2), { vary: .015, ink: false }); f?.(rz, i) } }
   const put = (g, c, ...p) => FC.add(g, c, at(...p), { ink: false, vary: .03 }), blade = blades
   bed(43.3, 5.9, 7.6, 5); rows(43.3, 5.9, 7.6, 5, .5, (z, i) => { for (let x = 39.9; x < 46.9; x += .5) if (i > 4 && x < 45.6) blade(x, z, .34, '#8db553', 4) })
   bed(43, 13.7, 8.4, 3.4); solidBox(43, 13.7, 8.4, 3.4); rows(43, 13.7, 8.4, 3.4, .5, z => { for (let x = 39; x < 47.05; x += .2) { blade(x + rnd(-.03, .03), z, .62, '#c9a04a', 4); for (let k = 0; k < 2; k++) put(new THREE.OctahedronGeometry(.06, 0), '#e6bd62', x + rnd(-.08, .08), rnd(.58, .72), z + rnd(-.08, .08)) } })
-  bed(54, 4.2, 5.4, 3); solidBox(54, 4.2, 5.4, 3); rows(54, 4.2, 5.4, 3, .75, (z, r) => { for (let x = 51.7; x < 56.5; x += .52) { const h = rnd(.95, 1.25), a = .5; put(box(.045, h, .045), '#5f8144', x, h / 2, z); for (const s of [-1, 1]) put(new THREE.OctahedronGeometry(.12, 0), '#6d9440', x + s * .12, h * .5, z, 0, 0, s * .7); put(new THREE.CylinderGeometry(.2, .2, .03, 10), '#f0bf3f', x + .03, h, z + .05, 1.2, 0, 0); put(new THREE.CylinderGeometry(.095, .095, .06, 8), '#6b4326', x + .035, h + .01, z + .075, 1.2, 0, 0) } })
+  bed(54, 4.2, 5.4, 3); solidBox(54, 4.2, 5.4, 3); rows(54, 4.2, 5.4, 3, .75, (z, r) => { for (let x = 51.7; x < 56.5; x += .52) { const h = rnd(.95, 1.25), a = .5; put(box(.045, h, .045), '#3f9150', x, h / 2, z); for (const s of [-1, 1]) put(new THREE.OctahedronGeometry(.12, 0), '#62a53f', x + s * .12, h * .5, z, 0, 0, s * .7); put(new THREE.CylinderGeometry(.2, .2, .03, 10), '#f0bf3f', x + .03, h, z + .05, 1.2, 0, 0); put(new THREE.CylinderGeometry(.095, .095, .06, 8), '#6b4326', x + .035, h + .01, z + .075, 1.2, 0, 0) } })
   { const q = (g, c, ...p) => add((...a) => at(47.6, 0, 7.6, 0, -.7).multiply(at(...a)), g, c, ...p); q(box(.09, 1.8, .09), C.timberDk, 0, .9, 0); q(box(1.25, .08, .08), C.timberDk, 0, 1.2, 0); q(box(.55, .66, .3), '#a85c4b', 0, 1.05, 0); q(box(.6, .1, .34), '#565766', 0, .74, 0); for (const s of [-1, 1]) q(box(.36, .2, .22), '#a85c4b', s * .42, 1.2, 0); q(new THREE.IcosahedronGeometry(.2, 1), '#e6c98a', 0, 1.58, 0); for (const [x, y] of [[-.1, 1.4], [0, 1.33], [.1, 1.4]]) q(new THREE.ConeGeometry(.09, .34, 5), '#a3b1c2', x, y - .02, .16, Math.PI - .2); q(lathe([[.21, 0], [.2, .1], [.1, .2], [.02, .22]], 8), '#7d8596', 0, 1.68, 0); solid(47.6, 7.6, .2) } // a scarecrow dressed as Bram
   for (const [x, z, r] of [[46.3, 1.0 - 3.1, .3], [47.2, -2.4, 0], [46.7, -3.4, .1]]) { hay(E, x, 0, z, r); solid(x, z, .5) } hay(E, 46.75, .72, -2.3, .15); hay(E, 38.9, 0, 12.6, .8); solid(38.9, 12.6, .5)
 
@@ -849,18 +852,18 @@ const FC = new Batch(), pumpFan = new THREE.Group(), swing = new THREE.Group(), 
   add(E, box(1.8, .3, .5), C.timber, 53, .25, -5.4); add(E, box(1.6, .1, .36), '#d8b25c', 53, .42, -5.4); for (const [x, z, s] of [[55.4, -4.6, .9]]) { for (const k of [-1, 1]) for (const j of [-1, 1]) add(E, box(.1, 1.5, .1), C.timberDk, x + k * .85, .75, z + j * .6); slope(FB, at(x, 0, z, 0, Math.PI / 2), [-.95, 1.75], [.95, 1.35], 2.2, '#8a5148', .3) }
   { const g = new THREE.CircleGeometry(1.05, 12); g.rotateX(-Math.PI / 2); add(E, g, '#6f4c38', 35.1, .02, 15.3); const m = fr(36.7, 14.45, -15); add(m, box(1.1, .75, .8), '#d9a7a0', 0, .4, 0); for (const s of [-1, 1]) slope(FB, m(0, 0, 0, 0, Math.PI / 2), [0, 1.3], [s * .6, .78], 1.35, '#6f7f86', .24); FB.add(extrude(poly(arch(.4, .5)), .03), '#2b1d22', m(-.1, .04, .4), NOINK); add(m, box(.5, .12, .03), C.cream, -.1, .66, .42) }
   // Orchard: ladder, baskets of apples; hives; washing line with his tunics; well; pond
-  for (const [x, z, h, r, f] of [[33.6, 10.8, 2.7, .85, C.red], [31.6, 13.8, 2.6, .85, C.red], [33.4, 14.2 - .2, 2.4, .7, '#e0a03c'], [35.6, 11.6, 1.7, .62, C.red], [29.2, 13, 2.5, .8, '#e0a03c'], [36.1, 8.6, 2.6, .8, C.red]]) { leafy(x, z, h, r, '#7fa04e', f); tell(trees.at(-1), 'orchard'); solid(x, z, r * .5) }
+  for (const [x, z, h, r, f] of [[33.6, 10.8, 2.7, .85, C.red], [31.6, 13.8, 2.6, .85, C.red], [33.4, 14.2 - .2, 2.4, .7, '#e0a03c'], [35.6, 11.6, 1.7, .62, C.red], [29.2, 13, 2.5, .8, '#e0a03c'], [36.1, 8.6, 2.6, .8, C.red]]) { leafy(x, z, h, r, '#6db548', f); tell(trees.at(-1), 'orchard'); solid(x, z, r * .5) }
   { const m = fr(34.4, 10.6, 20); for (const s of [-1, 1]) add(m, box(.05, 1.8, .05), C.timber, s * .17, .85, 0, -.3); for (let i = 0; i < 6; i++) add(m, box(.34, .04, .04), C.timberDk, 0, .2 + i * .28, .19 - i * .085); for (const [x, z] of [[34.5, 12.2], [32.6, 12.4]]) { add(E, lathe([[.17, 0], [.23, .22], [.2, .22], [.16, .05]], 9), '#b98a5c', x, 0, z); for (let i = 0; i < 7; i++) add(E, new THREE.IcosahedronGeometry(.07, 0), i % 3 ? C.red : '#e0a03c', x + Math.sin(i * 2.4) * .1, .2 + (i % 2) * .05, z + Math.cos(i * 2.4) * .1) } }
   for (let i = 0; i < 3; i++) { const m = fr(29.4 + i * .85, -7.6, 8 - i * 8), c = ['#e9c25a', '#f0dfc8', '#8fb6bd'][i]; for (const s of [-1, 1]) add(m, box(.06, .3, .4), C.timberDk, s * .2, .15, 0); for (let k = 0; k < 3; k++) add(m, box(.5, .22, .46), k % 2 ? new THREE.Color(c).offsetHSL(0, 0, -.06) : c, 0, .4 + k * .235, 0); add(m, box(.6, .06, .56), '#6f7f86', 0, 1.02, 0); add(m, box(.24, .035, .03), '#2b1d22', 0, .33, .235); solid(29.4 + i * .85, -7.6, .36) }
   { for (const x of [30.7, 33.4]) add(E, box(.09, 1.6, .09), C.timberDk, x, .8, .1 - .35); add(E, box(2.7, .02, .02), '#efe6da', 32.05, 1.5, -.25); for (const [x, c, w, h] of [[31.1, '#a85c4b', .42, .5], [31.65, '#efe6da', .36, .62], [32.15, '#a85c4b', .42, .5], [32.62, '#4d6f8c', .16, .3], [32.85, '#4d6f8c', .16, .3], [33.12, '#e9c25a', .2, .22]]) { add(E, box(w, h, .035), c, x, 1.48 - h / 2, -.25, .06); if (h === .5) for (const s of [-1, 1]) add(E, box(.18, .16, .035), c, x + s * .26, 1.38, -.25, .06, 0, s * -.4) } solid(30.7, -.25, .1); solid(33.4, -.25, .1) }
-  { const m = fr(36.9, -.9, 10); add(m, lathe([[.5, 0], [.52, .55], [.4, .55], [.4, .2]], 11), '#a19faa', 0, 0, 0); add(m, new THREE.CylinderGeometry(.4, .4, .02, 11), '#5c9fb6', 0, .36, 0); for (const s of [-1, 1]) { add(m, box(.08, 1.3, .08), C.timberDk, s * .46, .95, 0); slope(FB, m(0, 0, 0, 0, Math.PI / 2), [0, 1.95], [s * .55, 1.5], 1.3, '#8a5148', .22) } add(m, new THREE.CylinderGeometry(.06, .06, .9, 7), C.timber, 0, 1.3, 0, 0, 0, Math.PI / 2); add(m, box(.015, .35, .015), '#c9ad7a', 0, 1.1, 0); add(m, lathe([[.08, 0], [.11, .16]], 8), C.timber, 0, .8, 0); solid(36.9, -.9, .6) }
+  { const m = fr(36.9, -.9, 10); add(m, lathe([[.5, 0], [.52, .55], [.4, .55], [.4, .2]], 11), '#a19faa', 0, 0, 0); add(m, new THREE.CylinderGeometry(.4, .4, .02, 11), '#35a3dc', 0, .36, 0); for (const s of [-1, 1]) { add(m, box(.08, 1.3, .08), C.timberDk, s * .46, .95, 0); slope(FB, m(0, 0, 0, 0, Math.PI / 2), [0, 1.95], [s * .55, 1.5], 1.3, '#8a5148', .22) } add(m, new THREE.CylinderGeometry(.06, .06, .9, 7), C.timber, 0, 1.3, 0, 0, 0, Math.PI / 2); add(m, box(.015, .35, .015), '#c9ad7a', 0, 1.1, 0); add(m, lathe([[.08, 0], [.11, .16]], 8), C.timber, 0, .8, 0); solid(36.9, -.9, .6) }
   { const m = fr(35.4, -1.5); add(m, box(.08, .95, .08), C.timberDk, 0, .47, 0); add(m, box(.24, .2, .4), C.red, 0, 1.0, 0); add(m, box(.03, .16, .04), C.gold, .14, 1.12, .08) } // letters from Odo
-  { const { x, z, r } = POND, g = new THREE.CircleGeometry(r, 26), w = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#5c9fb6', roughness: .35 })); g.attributes.position.array.forEach((v, i, a) => { if (i % 3 < 2) a[i] = v * (i % 3 ? .86 : 1) }); w.rotation.x = -Math.PI / 2; w.position.set(x, .03, z); w.receiveShadow = true; w.name = 'Pond'; extras.push(tell(w, 'pond')); solids.push({ x, z, w: r * .72, d: r * .6, s: 0, c: 1 }, { x, z, w: r * .95, d: r * .25, s: 0, c: 1 }); FB.add(lathe([[1.1, .0], [1.0, .024]], 26), '#c9b184', at(x, 0, z).scale(V(r, 1, r * .86)), NOINK)
+  { const { x, z, r } = POND, g = new THREE.CircleGeometry(r, 26), w = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#35a3dc', roughness: .35 })); g.attributes.position.array.forEach((v, i, a) => { if (i % 3 < 2) a[i] = v * (i % 3 ? .86 : 1) }); w.rotation.x = -Math.PI / 2; w.position.set(x, .03, z); w.receiveShadow = true; w.name = 'Pond'; extras.push(tell(w, 'pond')); solids.push({ x, z, w: r * .72, d: r * .6, s: 0, c: 1 }, { x, z, w: r * .95, d: r * .25, s: 0, c: 1 }); FB.add(lathe([[1.1, .0], [1.0, .024]], 26), '#c9b184', at(x, 0, z).scale(V(r, 1, r * .86)), NOINK)
     for (let i = 0; i < 24; i++) { const a = i * .2618 + rnd(-.08, .08); if (Math.abs(i - 18) < 3) continue; add(E, new THREE.IcosahedronGeometry(rnd(.12, .24), 0), i % 2 ? C.rock : C.rockDk, x + Math.sin(a) * r * 1.05, .04, z + Math.cos(a) * r * .92, i, i * 2); if (i % 4 === 0) blade(x + Math.sin(a) * r * .95, z + Math.cos(a) * r * .8, .7, '#5d8a3c', 6) } for (const [a, k] of [[1, .5], [2.2, .6], [4.6, .45]]) { add(E, new THREE.CylinderGeometry(.2, .2, .02, 9), '#6d9b4c', x + Math.sin(a) * r * k, .045, z + Math.cos(a) * r * k * .8); add(E, new THREE.IcosahedronGeometry(.07, 0), '#f3c6d8', x + Math.sin(a) * r * k, .1, z + Math.cos(a) * r * k * .8) }
     for (let i = 0; i < 6; i++) add(E, box(.2, .06, .8), i % 2 ? C.timber : '#a4764f', x - r + .75 - i * .22, .16, z) }
   // Lamps, trees and toadstools
   for (const [x, z] of [[24.9, 5.6], [31.6, 3.4], [36.6, 2.6], [41.6, -1.6], [47.4, 3.4], [50.4, 8.2 - .6], [36.9, 10.2 + 1.6], [30.2, 6.2]]) { add(E, box(.11, 1.75, .11), C.timberDk, x, .87, z); add(E, lathe([[.18, 0], [.13, .16]], 6), C.stone, x, 0, z); add(E, box(.42, .07, .07), C.timberDk, x + .15, 1.7, z); add(E, lathe([[.08, 0], [.13, .06], [.13, .1], [.02, .22]], 6), C.iron, x + .3, 1.44, z); G.add(lathe([[.06, 0], [.1, .05], [.1, .2]], 6), C.glow, at(x + .3, 1.22, z), NOINK); solid(x, z, .15); nightGlows.push(V(x + .3, 1.32, z)) }
-  for (const [x, z, h, r] of [[25.6, -1.6, 3.5, .8], [27, -6.2, 4.1, .9], [32.4, -9.4, 4.4, .95], [35, -10.4, 3.7, .85], [38.4, -10.9, 4.5, .95], [41, -11, 3.9, .85], [46, -11.2, 4.3, .9], [53.6, -9.2, 3.9, .85], [58.6, -5.2, 3.6, .8], [59.8, 1.2, 4, .85], [58.8, 5.6, 3.3, .75], [57.4, 11, 3.8, .85], [49.6, 14.8, 3.6, .8], [26, 10.4 + 1, 3.3, .75], [39.2, 16.6, 3.2, .7]]) if (onFarm(x, z) < -.7) { tree(x, z, h, r, ['#698a48', '#5f8144', '#6e904b'][Math.round(x) % 3]); solid(x, z, r * .62) }
+  for (const [x, z, h, r] of [[25.6, -1.6, 3.5, .8], [27, -6.2, 4.1, .9], [32.4, -9.4, 4.4, .95], [35, -10.4, 3.7, .85], [38.4, -10.9, 4.5, .95], [41, -11, 3.9, .85], [46, -11.2, 4.3, .9], [53.6, -9.2, 3.9, .85], [58.6, -5.2, 3.6, .8], [59.8, 1.2, 4, .85], [58.8, 5.6, 3.3, .75], [57.4, 11, 3.8, .85], [49.6, 14.8, 3.6, .8], [26, 10.4 + 1, 3.3, .75], [39.2, 16.6, 3.2, .7]]) if (onFarm(x, z) < -.7) { tree(x, z, h, r, ['#4a9c4c', '#3f9150', '#57a650'][Math.round(x) % 3]); solid(x, z, r * .62) }
   for (const a of [[33.4, -10, .8], [26.3, 1.2, .8], [26.7, .8, .5], [57.9, 8.4, .9], [51.6, 14.2, .7], [28.6, 14.4, .75]]) { mushroomIn(FB, ...a); solid(a[0], a[1], .3 * a[2]) }
   extras.push(FB.build(solidMat, 'FarmLand')); seed = keep
 }
@@ -881,21 +884,21 @@ const near2 = (l, x, z, r) => l.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < r * 
 for (let i = 0; i < 520; i++) {
   const a = rnd(0, 6.283), r = Math.sqrt(rnd()) * edgeR(a), x = Math.sin(a) * r, z = Math.cos(a) * r
   if (!clear(x, z, .16) || near2(roadPts, x, z, .62) || Math.hypot(x, z) < 3.9 || Math.hypot(x - FIRE.x, z - FIRE.z) < 1.9) continue
-  if (i % 3) tuft(x, z, rnd(.14, .34), i % 2 ? '#6d9440' : '#62883a', 4, .07)
-  else { const c = ['#f4e6d2', '#e9c25a', '#d98fb5', '#a997d6'][i % 4]; for (let k = 0; k < 3; k++) { const fx = x + rnd(-.18, .18), fz = z + rnd(-.18, .18), h = rnd(.14, .24); CR.add(box(.02, h, .02), '#55802f', at(fx, h / 2, fz), NOINK); CR.add(new THREE.IcosahedronGeometry(.05, 0), c, at(fx, h + .02, fz), NOINK) } }
+  if (i % 3) tuft(x, z, rnd(.14, .34), i % 2 ? '#62a53f' : '#559a3c', 4, .07)
+  else { const c = ['#f4e6d2', '#e9c25a', '#d98fb5', '#a997d6'][i % 4]; for (let k = 0; k < 3; k++) { const fx = x + rnd(-.18, .18), fz = z + rnd(-.18, .18), h = rnd(.14, .24); CR.add(box(.02, h, .02), '#4c8a3b', at(fx, h / 2, fz), NOINK); CR.add(new THREE.IcosahedronGeometry(.05, 0), c, at(fx, h + .02, fz), NOINK) } }
 }
 
 { const keep = seed; seed = 515
   for (let i = 0; i < 620; i++) { const a = rnd(0, 6.283), r = Math.sqrt(rnd()) * farmR(a), x = FARM.x + Math.sin(a) * r, z = FARM.z + Math.cos(a) * r
     if (!clear(x, z, .16) || near2(farmRoad, x, z, 1.05) || (Math.abs(x - 43.3) < 4 && Math.abs(z - 5.9) < 2.7)) continue
-    if (i % 3) blades(x, z, rnd(.14, .34), i % 2 ? '#6d9440' : '#62883a'); else { const c = ['#f4e6d2', '#e9c25a', '#d98fb5', '#a997d6'][i % 4]; for (let k = 0; k < 3; k++) { const fx = x + rnd(-.18, .18), fz = z + rnd(-.18, .18), h = rnd(.14, .24); FC.add(box(.02, h, .02), '#55802f', at(fx, h / 2, fz), NOINK); FC.add(new THREE.OctahedronGeometry(.055, 0), c, at(fx, h + .02, fz), NOINK) } } }
+    if (i % 3) blades(x, z, rnd(.14, .34), i % 2 ? '#62a53f' : '#559a3c'); else { const c = ['#f4e6d2', '#e9c25a', '#d98fb5', '#a997d6'][i % 4]; for (let k = 0; k < 3; k++) { const fx = x + rnd(-.18, .18), fz = z + rnd(-.18, .18), h = rnd(.14, .24); FC.add(box(.02, h, .02), '#4c8a3b', at(fx, h / 2, fz), NOINK); FC.add(new THREE.OctahedronGeometry(.055, 0), c, at(fx, h + .02, fz), NOINK) } } }
   extras.push(FC.build(solidMat, 'FarmCrops')); seed = keep }
 
 /* Water: textures drawn here, then slid along the river and down the falls */
 const waterTex = (base, streaks, w = 128, h = 256) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, w, h)
   for (const [col, n, sw, sh] of streaks) { x.fillStyle = col; for (let i = 0; i < n; i++) { const px = rnd(0, w), py = rnd(0, h), l = rnd(.5, 1) * sh, b = rnd(.5, 1) * sw; for (const oy of [0, -h]) { x.beginPath(); x.ellipse(px, py + oy + h / 2, b, l, 0, 0, 7); x.fill() } } }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t }
-const flowTex = waterTex('#5c9fb6', [['#4f8fa9', 12, 16, 26], ['#79b8c6', 12, 5, 24], ['#d7ecec', 7, 1.8, 13]]), poolTex = waterTex('#5c9fb6', [['#4f8fa9', 9, 16, 18], ['#79b8c6', 10, 11, 7]], 128, 128), fallTex = waterTex('#8cc4d2', [['#6cabc2', 14, 6, 60], ['#c4e4e8', 16, 5, 60], ['#f6ffff', 12, 3, 46]])
+const flowTex = waterTex('#35a3dc', [['#2a86cf', 12, 16, 26], ['#5cc4ea', 12, 5, 24], ['#c9f2ff', 7, 1.8, 13], ['#ffffff', 90, 1.1, 1.3]]), poolTex = waterTex('#35a3dc', [['#2a86cf', 9, 16, 18], ['#5cc4ea', 10, 11, 7], ['#ffffff', 50, 1.1, 1.1]], 128, 128), fallTex = waterTex('#7fd0ec', [['#54b2de', 14, 6, 60], ['#c2ecf8', 16, 5, 60], ['#f6ffff', 12, 3, 46]])
 const waterMat = map => new THREE.MeshStandardMaterial({ map, roughness: .55, side: THREE.DoubleSide })
 function sheet(rows, tex, name, fade) { // rows: [left, right] point pairs, following the water
   const p = [], uv = [], c = [], idx = []; let len = 0
@@ -915,6 +918,90 @@ sheet(river.map(p => [V(p.x - p.nx * (p.w + .12), WATER, p.z - p.nz * (p.w + .12
 }
 const foamMat = new THREE.MeshStandardMaterial({ color: '#eef8f8', roughness: 1, flatShading: true })
 const foam = Array.from({ length: 11 }, (_, i) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.24, 0), foamMat); m.name = 'Foam'; m.userData = { x: FALL.x + (i / 10 - .5) * 1.9, z: FALL.z + .5 + (i % 3) * .14, o: i * 1.7 }; extras.push(m); return m })
+
+/* ---------- the wider land ----------
+   One big floating island that takes in the village and the farm: rolling hills, a mountain with a cave, a second river
+   under the long bridge, woods round the shore, and grass spilling over dark rock. It is scenery; he keeps to the paths. */
+const MID = V(22, 0, -1), CAVE = { x: 20.4, z: -16.6 }
+const shore = new THREE.CatmullRomCurve3([[1, 12.7], [6, 13.4], [11, 15.4], [16, 17.6], [21, 18.2], [27, 18.6], [34, 20.4], [43, 21], [53, 19.6], [61.5, 15.6], [66.4, 8], [67.4, -2], [64, -11.6], [55.5, -18.6], [45, -21.6], [33, -23.6], [21, -24.6], [8, -24], [-4, -22.6], [-14, -18.8], [-21.4, -11.6], [-23.6, -2], [-21.6, 6.4], [-16.4, 11], [-11, 11.3], [-5, 12.4]].map(([x, z]) => V(x, 0, z)), true, 'centripetal').getSpacedPoints(210).slice(0, -1)
+const brook = new THREE.CatmullRomCurve3([[20.4, -17.5, 1.3], [20.2, -14.5, 1.7], [19.2, -11, 1.35], [20.8, -7, 1.3], [21, -2, 1.45], [20.3, 3.7, 1.6], [19.6, 8.5, 1.45], [21, 13, 1.5], [21.2, 17, 1.7], [21, 19.4, 1.8]].map(([x, z, w]) => V(x, w, z))).getSpacedPoints(90)
+const inRim = (x, z) => { let c = false; for (let i = 0, j = shore.length - 1; i < shore.length; j = i++) { const a = shore[i], b = shore[j]; if (a.z > z !== b.z > z && x < (b.x - a.x) * (z - a.z) / (b.z - a.z) + a.x) c = !c } return c }
+const toRim = (x, z) => Math.sqrt(shore.reduce((m, p) => Math.min(m, (p.x - x) ** 2 + (p.z - z) ** 2), 1e9))
+const toBrook = (x, z) => brook.reduce((m, p) => Math.min(m, Math.hypot(p.x - x, p.z - z) - p.y), 1e9)
+const offVillage = (x, z) => Math.hypot(x, z) - edgeR(Math.atan2(x, z)), offHome = (x, z) => Math.min(offVillage(x, z), onFarm(x, z)) // how far outside the village and the farm
+const sm = (v, a, b) => THREE.MathUtils.smoothstep(v, a, b)
+function landY(x, z) {
+  const d = offHome(x, z), q = toBrook(x, z); if (d < -.5) return -1.4
+  const back = sm(-z, 9, 19), side = Math.max(sm(-x, 17, 22), sm(x, 62, 67)) * .5, roll = .5 + .5 * Math.sin(x * .33 + 1.3) * Math.cos(z * .41 + x * .1), knoll = Math.exp(-(((x - 12) / 4) ** 2 + ((z - 15) / 2.2) ** 2)) * .7 + Math.exp(-(((x - 29) / 5) ** 2 + ((z - 17.6) / 2) ** 2)) * .6
+  const h = .03 + sm(d, .5, 6) * (back * (1.2 + 2.6 * roll) + side * (1 + roll) + knoll * 1.3 + .25 * roll) * sm(q, .3, 4)
+  return q < -.1 ? -1.25 : h
+}
+const LB = new Batch(), motes = []
+{
+  const keep = seed; seed = 3131; const put = (g, c, ...p) => LB.add(g, c, at(...p), { ink: false, vary: .025 }), pts = []
+  const add = (x, z, y = landY(x, z)) => pts.push([x + rnd(-1e-4, 1e-4), z + rnd(-1e-4, 1e-4), y])
+  // the ground: loose points inside, and close-set ones along every edge that has to be crisp
+  shore.forEach(p => add(p.x, p.z)); const N = shore.length
+  const loop = (cx0, cz0, R, k, y) => { for (let i = 0; i < 120; i++) { const a = i / 120 * 6.283, r = R(a) + k, x = cx0 + Math.sin(a) * r, z = cz0 + Math.cos(a) * r; if (inRim(x, z) && toRim(x, z) > .5 && toBrook(x, z) > .5 && offHome(x, z) > k - .1) add(x, z, y) } }
+  for (const [k, y] of [[-1.1, -1.4], [-.4, -.05], [.1, .03]]) { loop(0, 0, edgeR, k, y); loop(FARM.x, FARM.z, farmR, k, y) }
+  brook.forEach((p, i) => { if (i % 2) return; const n = brook[Math.min(i + 1, 90)], o = brook[Math.max(i - 1, 0)], l = Math.hypot(n.x - o.x, n.z - o.z), nx = (n.z - o.z) / l, nz = -(n.x - o.x) / l; for (const s of [-1, 1]) for (const [k, y] of [[.18, null], [-.3, -1.25]]) { const x = p.x + nx * s * (p.y + k), z = p.z + nz * s * (p.y + k); if (inRim(x, z) && toRim(x, z) > .35 && offHome(x, z) > .05) add(x, z, y ?? landY(x, z)) } })
+  for (let x = -23; x < 68; x += 1.55) for (let z = -24; z < 21; z += 1.55) { const px = x + rnd(-.5, .5), pz = z + rnd(-.5, .5); if (inRim(px, pz) && toRim(px, pz) > .8 && offHome(px, pz) > .6 && toBrook(px, pz) > .8) add(px, pz) }
+  // Delaunay triangles (Bowyer-Watson)
+  const P = [...pts, [-400, -400, 0], [500, -400, 0], [22, 600, 0]], n = pts.length, circ = (a, b, c) => { const [ax, ay] = P[a], [bx, by] = P[b], [x, y] = P[c], d = 2 * (ax * (by - y) + bx * (y - ay) + x * (ay - by)), A = ax * ax + ay * ay, B = bx * bx + by * by, D = x * x + y * y, ux = (A * (by - y) + B * (y - ay) + D * (ay - by)) / d, uy = (A * (x - bx) + B * (ax - x) + D * (bx - ax)) / d; return { a, b, c, ux, uy, r: (ax - ux) ** 2 + (ay - uy) ** 2 } }
+  const order = pts.map((_, i) => i).sort((a, b) => P[a][0] - P[b][0]); let live = [circ(n, n + 1, n + 2)]; const done = []
+  for (const i of order) { const [x, y] = P[i], E = new Map(), next = []; for (const t of live) { const dx = x - t.ux; if (dx > 0 && dx * dx > t.r) { done.push(t); continue } if (dx * dx + (y - t.uy) ** 2 < t.r) for (const [p, q] of [[t.a, t.b], [t.b, t.c], [t.c, t.a]]) { const k = p < q ? p * 1e5 + q : q * 1e5 + p; E.has(k) ? E.set(k, null) : E.set(k, [p, q]) } else next.push(t) } for (const e of E.values()) if (e) next.push(circ(e[0], e[1], i)); live = next }
+  const tones = ['#61993f', '#6aa245', '#74aa4b', '#5b9140'], geo = {}
+  for (const { a, b, c } of [...done, ...live]) { if (a >= n || b >= n || c >= n) continue; let v = [P[a], P[b], P[c]]; const mx = (v[0][0] + v[1][0] + v[2][0]) / 3, mz = (v[0][1] + v[1][1] + v[2][1]) / 3; if (!inRim(mx, mz)) continue
+    if ((v[1][0] - v[0][0]) * (v[2][1] - v[0][1]) - (v[1][1] - v[0][1]) * (v[2][0] - v[0][0]) > 0) v.reverse()
+    const ys = v.map(p => p[2]), lo = Math.min(...ys), hi = Math.max(...ys), q = toBrook(mx, mz), col = lo < -1 && q < 1.2 ? (hi < -1 ? '#7a6a58' : '#b07a4e') : hi - lo > 2.3 ? '#8f959c' : hi > -.2 && Math.abs(offHome(mx, mz)) < 1 ? C.grass : tones[Math.floor(1.5 + 1.49 * Math.sin(mx * .5) * Math.cos(mz * .7 + mx * .2) + rnd(0, 1))]
+    ;(geo[col] ||= []).push(...v.flatMap(p => [p[0], p[2], p[1]])) }
+  for (const [col, g] of Object.entries(geo)) LB.add(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(g, 3)), col, null, { ink: false, vary: .012 })
+
+  // Cliffs: dark rock ending in points, with the turf hanging over it
+  const lip = shore.map(p => landY(p.x, p.z)), slate = ['#4b5263', '#434a5b', '#555c6e'], shrink = (p, k, y) => V(lerp(MID.x, p.x, k), y, lerp(MID.z, p.z, k)), jag = shore.map((_, i) => (i % 2 ? .75 : -.1) + rnd(-.5, .7))
+  const ringAt = (k, y, j) => shore.map((p, i) => shrink(p, k + (j ? rnd(-.008, .008) : 0), y === null ? lip[i] - .02 : y - jag[i] * j))
+  LB.add(loft([ringAt(.3, -7.2, 1.2), ringAt(.6, -6.3, 1.4), ringAt(.86, -5.2, 1.5), ringAt(.955, -3.7, 1.2), ringAt(.985, -1.9, .45), ringAt(.998, null, 0)], true, false), '#4b5263', null, { vary: .035, ink: false })
+  const spike = (x, z, y, r, l) => put(lathe([[.03, -l], [r * .55, -l * .55], [r, 0], [r * .8, .7]], 6, rnd(0, 60)), slate[Math.floor(rnd(0, 3))], x, y, z, rnd(-.08, .08), 0, rnd(-.08, .08))
+  shore.forEach((p, i) => { if (i % 3 === 0 && toBrook(p.x, p.z) > .3) { const q = shrink(p, .955, 0); spike(q.x, q.z, -2.6 - rnd(0, 1.4), rnd(.8, 1.7), rnd(2.4, 5.2)) } if (i % 6 === 0) { const q = shrink(p, rnd(.55, .85), 0); spike(q.x, q.z, -5.2, rnd(1.4, 2.6), rnd(3, 6)) } })
+  const turf = (line, tops) => line.forEach((p, i) => { const q = line[(i + 1) % line.length], l = Math.hypot(q.x - p.x, q.z - p.z); if (l > 2) return; const m = Math.max(1, Math.round(l / .5)), az = Math.atan2(-(q.z - p.z), q.x - p.x); for (let k = 0; k < m; k++) { const f = (k + .5) / m, x = lerp(p.x, q.x, f), z = lerp(p.z, q.z, f), y = lerp(tops[i], tops[(i + 1) % tops.length], f), h = (k + i) % 3 ? rnd(.4, .8) : rnd(.9, 1.7), w = l / m * .62; if (y < -.7 || toBrook(x, z) < .1 || toWater(x, z) < .1) continue
+    put(extrude(poly([[-w, .03], [-w, -.2], [-w * .35, -h * .7], [0, -h], [w * .4, -h * .6], [w, -.2], [w, .03]]), .16), rnd() < .5 ? '#5f9f3c' : '#548f38', x, y, z, .06, az) } })
+  turf(shore, lip)
+  { const v = [], f = []; for (let i = 0; i < 130; i++) { const a = i / 130 * 6.283, p = onEdge(a, 1.002); if (!inRim(p.x, p.z)) v.push(p) } const byAz = v.map(p => [Math.atan2(p.x, p.z), p]).sort((a, b) => a[0] - b[0]).map(a => a[1]); byAz.push(V(99, 0, 99)); turf(byAz, byAz.map(() => 0)); byAz.slice(0, -1).forEach((p, i) => { if (i % 2 === 0 && toWater(p.x, p.z) > .4) spike(p.x * .95, p.z * .95, -1.6 - rnd(0, 1), rnd(.8, 1.4), rnd(2.4, 4.4)) }) }
+  for (let i = 0; i < 30; i++) { const p = shore[Math.floor(rnd(0, N))], y = landY(p.x, p.z), l = Math.floor(rnd(3, 7)), q = shrink(p, 1.004, 0); if (y < -.7) continue; for (let k = 0; k < l; k++) put(new THREE.IcosahedronGeometry(.34 - k * .035, 0), k % 2 ? '#4c8a3b' : '#5d9e41', q.x + rnd(-.15, .15), y - .3 - k * .42, q.z + rnd(-.15, .15), i, k) }
+  for (const [x, y, z, s] of [[-25.5, -4.6, 7, .8], [-24.6, -6.2, 9.4, .45], [69, -4, 11, .9], [66.5, -6.4, 14, .5], [8, -5.8, 18.4, .7], [30, -6.5, 23, .8], [27.6, -8, 22, .4]]) { put(lathe([[.04, -2.4], [.7, -1.1], [1, 0], [.9, .12]], 7, x), slate[1], x, y, z, 0, 0, 0, s); put(lathe([[1.02, .06], [.98, .24], [.5, .34]], 7, x), '#62a53f', x, y, z, 0, 0, 0, s); put(new THREE.IcosahedronGeometry(.42, 1), '#4c8a3b', x, y + .5 * s, z, 0, 0, 0, s) }
+
+  // Mountains: sharp grey spires, a group behind the waterfall and one with the cave the second river comes from
+  const peak = (x, z, r, h, lean = 0, y = landY(x, z)) => { const k = 7, rs = Array.from({ length: k }, (_, j) => (j % 2 ? .74 : 1.12) + rnd(-.1, .1)), R = (f, yy, dx = 0, w = 1) => ring(r * f, yy, k, x * 37).map((p, j) => V(p.x * lerp(1, rs[j], w) + dx, yy + (yy > .3 && yy < h * .95 ? (j % 2 ? -.06 : .05) * h + rnd(-.03, .03) * h : 0), p.z * lerp(1, rs[j], w))); LB.add(loft([R(1.25, -1), R(1.02, h * .14), R(.72, h * .36, lean * .3), R(.47, h * .6, lean * .7), R(.2, h * .84, lean), R(.02, h, lean * 1.2, 0)]), ['#98a3b0', '#8b96a5', '#a7b0bb'][Math.floor(rnd(0, 3))], at(x, y, z), { vary: .06, ink: false }) }
+  for (const a of [[-7.4, -15.2, 2.9, 11.5, .5], [-10.6, -14.2, 2.4, 8.6, -.5], [-4.2, -14.8, 2.3, 8.8, .4], [-13, -12.6, 1.9, 6, -.4], [-1.6, -15.6, 2, 6.4, .3], [-8.8, -18, 2.5, 8, 0], [-5, -18.4, 2.2, 6.6, 0]]) peak(...a)
+  for (const a of [[16.7, -17.6, 2.3, 8, -.4], [24.2, -17.6, 2.3, 7.4, .4], [20.4, -22, 3.3, 11.4, .3], [17.6, -20.6, 2.3, 7.6, -.3], [23.6, -20.8, 2.2, 8.4, .3], [14.4, -18.8, 1.6, 4.8, -.3], [26.8, -18.4, 1.7, 4.6, .3], [17.4, -15.2, 1.05, 3.4, -.2, -.3], [23.5, -15.2, 1.1, 3.1, .2, -.3]]) peak(...a)
+  { const m = (...p) => at(CAVE.x, -1.2, CAVE.z, 0, 0).multiply(at(...p)), g = (o, c, ...p) => LB.add(o, c, m(...p), { ink: false, vary: .03 }), A = arch(3.4, 4.1), out = arch(5.4, 5.4), s = poly(out); s.holes.push(new THREE.Path(A.map(([x, y]) => new THREE.Vector2(x, y)))); g(extrude(s, 1.5), '#8c96a6', 0, 0, -1); g(extrude(poly(A), .1), '#1f2430', 0, 0, -.6); for (let i = 0; i < 9; i++) { const a = Math.PI * (i + .5) / 9; g(new THREE.IcosahedronGeometry(rnd(.5, .75), 0), i % 2 ? '#a5afbb' : '#8c96a6', Math.cos(a) * 2.25, 2.4 + Math.sin(a) * 2.15, .55, i, i) } for (const [x, y] of [[-.9, 3.7], [.3, 4], [1, 3.6]]) g(new THREE.ConeGeometry(.16, .8, 5), '#7d8796', x, y - .3, .1, Math.PI)
+    G.add(lathe([[.06, 0], [.1, .05], [.1, .2]], 6), C.glow, m(1.95, 2.0, 1.15), NOINK); g(box(.06, .06, .7), C.timberDk, 1.95, 2.35, .9); g(box(.02, .2, .02), C.iron, 1.95, 2.26, 1.15); nightGlows.push(V(CAVE.x + 1.95, .9, CAVE.z + 1.3)) }
+
+  // Woods, bushes, boulders and flowers, thick at the back and low at the front so nothing hides the village
+  const greens = ['#3f9150', '#4a9c4c', '#378548', '#57a650'], rounds = ['#5fa63f', '#6db548', '#4f9640', '#7cbf4e'], pick = a => a[Math.floor(rnd(0, a.length))], taken = []
+  const pine = (x, z, h, c, y = landY(x, z)) => { const r = h * .25; put(lathe([[.2, -.3], [.14, h * .3]], 6), C.trunk, x, y, z); for (let i = 0; i < 4; i++) { const f = 1 - i * .21, y0 = h * (.17 + i * .2); put(lathe([[r * f * .35, y0 + .1], [r * f, y0], [i > 2 ? .02 : r * f * .3, y0 + h * .27]], 7, rnd(0, 50)), c, x, y, z) } }
+  const bush = (x, z, s, c, y = landY(x, z)) => { for (let i = 0; i < 3; i++) put(new THREE.IcosahedronGeometry(s * (i ? .68 : 1), 1), c, x + (i ? Math.sin(x + i * 2.4) * s * .85 : 0), y + s * (i ? .4 : .55), z + (i ? Math.cos(x + i * 2.4) * s * .85 : 0), x, z) }
+  const round = (x, z, h, c, y = landY(x, z)) => { put(lathe([[.17, -.3], [.1, h * .6]], 6), C.trunk, x, y, z); for (const [a, b, k, s] of [[0, .74, 0, 1], [.7, .56, .2, .7], [-.6, .6, .35, .72], [.05, .58, -.65, .7]]) put(new THREE.IcosahedronGeometry(h * .3 * s, 1), c, x + a * h * .3, y + h * b, z + k * h * .3, x, z) }
+  const free = (x, z, r) => inRim(x, z) && toRim(x, z) > .5 && offHome(x, z) > .35 && toBrook(x, z) > r * .6 + .35 && Math.hypot(x - CAVE.x, z - CAVE.z + 1.5) > 6 && !(x > -15 && x < 1 && z > -20 && z < -11) && !(Math.abs(z - SPAN.z) < 1.6 && x > 14 && x < 27) && !taken.some(([a, b, q]) => Math.hypot(a - x, b - z) < q + r)
+  for (let i = 0; i < 1500; i++) { const x = rnd(-24, 68), z = rnd(-25, 21), back = z < -8, t = rnd(), wood = Math.sin(x * .24) + Math.cos(z * .3 + x * .13), low = z > 5, r = back ? .85 : .7; if (!free(x, z, r) || (!back && t < .3)) continue
+    taken.push([x, z, r]); if (!low && (t < .52 || wood > .6)) t < .06 ? pine(x, z, rnd(3, 4.4), '#d9b23c') : pine(x, z, rnd(3, back ? 5.6 : 4), pick(greens)); else if (!low && t < .7) round(x, z, rnd(2, 3.2), pick(rounds)); else if (t > .95) bush(x, z, rnd(.45, .7), '#6d4a7d'); else if (t > .87) { const s = rnd(.4, .9); put(new THREE.IcosahedronGeometry(s, 0), '#97a0ac', x, landY(x, z) + s * .2, z, x, z); bush(x + s, z + .3, .3, pick(rounds)) } else if (low && t > .74 && t < .8) round(x, z, 1.7, pick(rounds)); else bush(x, z, rnd(.35, .72), pick(rounds)) }
+  for (let i = 0; i < 420; i++) { const x = rnd(-23, 67), z = rnd(-23, 20.5); if (!free(x, z, .05)) continue; const y = landY(x, z); if (i % 3) for (let k = 0; k < 3; k++) put(new THREE.ConeGeometry(.035, rnd(.25, .45), 3), k % 2 ? '#7cbf4e' : '#4f9640', x + Math.sin(k * 2.1) * .08, y + .15, z + Math.cos(k * 2.1) * .08, Math.cos(k * 2.1) * .2, 0, -Math.sin(k * 2.1) * .2); else for (let k = 0; k < 3; k++) { const a = x + rnd(-.25, .25), b = z + rnd(-.25, .25); put(new THREE.OctahedronGeometry(.075, 0), ['#fff3e0', '#f2c94c', '#e58fb4', '#b9a3e8'][Math.floor(i / 3) % 4], a, y + .22, b) } }
+  // the same bushes along the edges of the village and the farm, so there is no seam between old land and new
+  for (let i = 0; i < 900; i++) { const farm = i % 2, a = rnd(0, 6.283), r = (farm ? farmR(a) : edgeR(a)) - rnd(.1, 2.6), x = (farm ? FARM.x : 0) + Math.sin(a) * r, z = (farm ? FARM.z : 0) + Math.cos(a) * r, s = rnd(.24, .5); if (toWater(x, z) < s + .35 || toBrook(x, z) < s || near2(roadPts, x, z, 1.1) || near2(farmRoad, x, z, 1.3) || taken.some(([p, q, k]) => Math.hypot(p - x, q - z) < k + s + .3) || !solids.every(o => Math.hypot(x - o.x, z - o.z) > (o.r || Math.hypot(o.w, o.d)) + s + .25)) continue
+    taken.push([x, z, s]); solid(x, z, s); bush(x, z, s, rnd() < .07 ? '#6d4a7d' : pick(rounds), 0) }
+  for (let i = 3; i < brook.length - 3; i += 4) { const p = brook[i], s = i % 8 > 3 ? 1 : -1, x = p.x + s * (p.y + .05), z = p.z; if (Math.abs(z - SPAN.z) < 1.6) continue; put(new THREE.IcosahedronGeometry(rnd(.25, .5), 0), i % 3 ? '#97a0ac' : '#838d9b', x, -.15, z, i, i); if (i % 3 === 0) put(new THREE.IcosahedronGeometry(rnd(.18, .3), 0), '#97a0ac', p.x + rnd(-.5, .5), -.5, z + .6, i) }
+
+  // The second river: out of the cave, under the long bridge and off the edge
+  const lvl = -.42, end = brook.findIndex((p, i) => i > 60 && !inRim(p.x, p.z)), B = brook.slice(0, end), side = (p, i, y, k = 1.14, f = 0) => { const n = brook[i + 1], o = brook[Math.max(0, i - 1)], l = Math.hypot(n.x - o.x, n.z - o.z), nx = (n.z - o.z) / l, nz = -(n.x - o.x) / l; return [V(p.x - nx * p.y * k - nz * f, y, p.z - nz * p.y * k + nx * f), V(p.x + nx * p.y * k - nz * f, y, p.z + nz * p.y * k + nx * f)] }
+  sheet(B.map((p, i) => side(p, i, lvl)), flowTex, 'Brook'); const e = B.at(-1), ei = B.length - 1
+  sheet([[-.1, lvl + .01], [.3, lvl], [.62, lvl - .3], [.85, -1.4], [1.05, -3], [1.2, -5], [1.3, -7.4], [1.36, -10]].map(([f, y], i) => side(e, ei, y, 1.02 + i * .03, f)), fallTex, 'EdgeFall', true)
+  // drifting lights, as if the fireflies cannot wait for the evening
+  for (let i = 0; i < 26; i++) { const x = rnd(-14, 62), z = rnd(-10, 15), m = new THREE.Mesh(new THREE.IcosahedronGeometry(rnd(.045, .08), 1), new THREE.MeshBasicMaterial({ color: '#fff6d8' })); m.name = 'Mote'; m.userData = { x, z, y: rnd(1.4, 3.6), o: i * 1.7 }; motes.push(m); extras.push(m) }
+  // Small flat-bottomed skyPuffs round the island
+  const cloudMat = new THREE.MeshStandardMaterial({ color: '#f7fbfb', roughness: 1, emissive: '#8fb4b8', emissiveIntensity: .35 })
+  for (const [x, y, z, s] of [[-20, 9, -27, 1.5], [4, 12.5, -30, 1.7], [34, 10, -31, 1.4], [56, 11, -26, 1.8], [73, 5, -10, 1.3], [-31, 2.5, 0, 1.3], [-27, -7, 14, 1.6], [10, -9, 23, 1.5], [44, -9.5, 27, 1.8], [72, -6, 18, 1.4], [77, 0, 5, 1]]) { const B = new Batch(); for (const [a, b, r] of [[0, .3, 1], [1.05, .1, .75], [-1.1, .12, .8], [1.8, -.05, .45], [-1.9, -.05, .5], [.4, .55, .7]]) { const g = new THREE.IcosahedronGeometry(r, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < -.3 * r) p.setY(i, -.3 * r); B.add(g, '#fff', at(a, b - .3 + .3 * r, (a * 7 % 1) * .3), { ink: false, vary: 0 }) } const m = B.build(cloudMat, 'Cloud'); m.castShadow = m.receiveShadow = false; m.position.set(x, y, z); m.scale.setScalar(s); m.userData.x = x; skyPuffs.push(m); extras.push(m) }
+  const land = LB.build(solidMat, 'Land'); extras.push(land); seed = keep
+}
 
 // Campfire flames and cottage smoke
 for (const [x, h, z] of [[-.1, .42, .05], [.1, .5, -.04], [0, .7, 0]]) { const m = new Batch().add(lathe([[.05, 0], [.12, .28], [.07, .62], [.004, 1]], 6), h > .6 ? '#ffe27c' : h > .45 ? '#ffb03a' : '#ff8a2a', null, NOINK).build(glowMat, 'Flame'); m.position.set(FIRE.x + x, .12, FIRE.z + z); m.scale.y = m.userData.h = h; flames.push(m); extras.push(m) }
@@ -1349,6 +1436,7 @@ function pose(t) {
   })
   flames.forEach((m, i) => { m.scale.y = m.userData.h * (1 + .22 * Math.sin(t * (7 + i * 2.3) + i * 2)) })
   sails.rotation.z = -t * .55
+  motes.forEach(m => { const { x, y, z, o } = m.userData; m.position.set(x + Math.sin(t * .3 + o) * .9, y + Math.sin(t * .7 + o * 2) * .35, z + Math.cos(t * .24 + o) * .9) }); skyPuffs.forEach((m, i) => m.position.x = m.userData.x + Math.sin(t * .05 + i * 2) * 2.2)
   flowTex.offset.y = -t * .28 % 1; fallTex.offset.y = -t * .85 % 1; poolTex.offset.set(Math.sin(t * .2) * .08, -t * .03 % 1)
   foam.forEach(m => { const { x, z, o } = m.userData, k = (t * .8 + o) % 1; m.position.set(x + Math.sin(o * 5) * .1 * k, WATER + .02 + .16 * Math.sin(k * 3.14), z + k * .35); m.scale.setScalar(.35 + .8 * Math.sin(k * 3.14)); m.rotation.set(o, o + k, 0) })
   wisps.forEach(m => { const { x, y, z, o } = m.userData, k = (t * .11 + o) % 1; m.position.set(x - k * k * .5, y + k * 1.5, z); m.scale.setScalar(Math.sin(Math.min(1, k * 1.15) * 3.14) * (.6 + k * .6) + .001) })
@@ -1368,7 +1456,7 @@ sun.castShadow = true; sun.shadow.mapSize.setScalar(Math.min(innerWidth, innerHe
 const sunAt = V(99, 0, 0) // shadows cover the whole island, or just his surroundings, in finer detail, when following him
 function aimSun(x, z, span) {
   if (sun.shadow.camera.right === span && Math.hypot(sunAt.x - x, sunAt.z - z) < span * .2) return
-  sunAt.set(x, 0, z); sun.target.position.set(x, 0, z); const far = span > 25 ? 1.8 : 1; sun.position.set(x + 27.5 * far, 19.8 * far, z + 8.8 * far)
+  sunAt.set(x, 0, z); sun.target.position.set(x, 0, z); const far = span > 25 ? 2.3 : 1; sun.position.set(x + 27.5 * far, 19.8 * far, z + 8.8 * far)
   Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 1, far: 75 * far }); sun.shadow.camera.updateProjectionMatrix()
 }
 scene.add(sun, sun.target, hemi, rim)
@@ -1392,13 +1480,14 @@ const mix = (o, a, b, n) => o.set(a).lerp(new THREE.Color(b), n)
 let night = 0, nightTo = 0, cut = 0 // cut: 0 whole tower, 1 sliced open
 function light(t) {
   const n = night, f = 1 + Math.sin(t * 7) * .03 + Math.sin(t * 17.3) * .02
-  mix(sun.color, '#ffc98c', '#8fa4ff', n); sun.intensity = lerp(5.5, .85, n)
-  mix(hemi.color, '#c4c9e4', '#5a62b4', n); mix(hemi.groundColor, '#9a8f90', '#2b2748', n); hemi.intensity = lerp(1.55, .75, n)
+  mix(sun.color, '#ffd6a2', '#8fa4ff', n); sun.intensity = lerp(4.6, .85, n)
+  mix(hemi.color, '#cfe6ee', '#5a62b4', n); mix(hemi.groundColor, '#8fa088', '#2b2748', n); hemi.intensity = lerp(1.75, .75, n)
   rim.intensity = lerp(.4, .4, n)
   lamps.forEach(l => l.intensity = lerp(.4, 9, n) * f); brew.intensity = lerp(1.2, 8, n) * f; blaze.intensity = lerp(1.5, 14, n) * f
   const lit = Math.max(cut, walk.open * .7); fire.intensity = lit * lerp(2.2, 4, n) * f; candle.intensity = lit * lerp(.8, 1.8, n) * f
   halos.forEach((h, i) => h.material.opacity = lerp(.035, .5, n) * f * (i < 5 ? 1 - cut : 1))
   slice.constant = world.position.y + (cut < .002 ? 50 : lerp(FLOOR + .002, 11, (1 - cut) ** 2))
+  if (skyPuffs[0]) { const m = skyPuffs[0].material; m.emissiveIntensity = .35 * (1 - n); m.color.setScalar(1 - .45 * n) }
   stars.material.opacity = n; stars.visible = n > .01
   $('night').style.opacity = n
 }
@@ -1407,7 +1496,7 @@ const camera = new THREE.PerspectiveCamera(24, 1, 1, 700), controls = new OrbitC
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 Object.assign(controls, { enableDamping: true, dampingFactor: .07, enablePan: true, screenSpacePanning: false, autoRotate: !still, autoRotateSpeed: .9, minPolarAngle: .35, maxPolarAngle: 2.05 })
 $('bSpin').setAttribute('aria-pressed', !still)
-const VIEWS = { all: { c: V(23, .4, 2), w: 82, h: 34, most: 110, span: 34 }, village: { c: V(0, .4, 0), w: 37, h: 21, most: 64, span: 21 }, farm: { c: V(FARM.x - .5, .4, FARM.z), w: 42, h: 23, most: 70, span: 23 } }
+const VIEWS = { all: { c: V(22, -2.6, -1.5), w: 101, h: 50, most: 130, span: 46 }, village: { c: V(0, .4, 0), w: 37, h: 21, most: 64, span: 21 }, farm: { c: V(FARM.x - .5, .4, FARM.z), w: 42, h: 23, most: 70, span: 23 } }
 let view = innerWidth > innerHeight ? VIEWS.all : VIEWS.farm
 let fit = 0, glide = null, near = false // near: visiting the dwarf
 function resize() {
@@ -1423,14 +1512,14 @@ function resize() {
 const PHI = rad(60)
 function home() { // the whole village
   controls.target.copy(view.c)
-  camera.position.setFromSphericalCoords(fit, PHI, 0).add(controls.target); controls.update()
+  camera.position.setFromSphericalCoords(fit, view === VIEWS.all ? rad(53) : PHI, view === VIEWS.all ? rad(24) : 0).add(controls.target); controls.update()
 }
 resize(); home(); addEventListener('resize', resize)
 
 const toggle = (b, fn) => $(b).addEventListener('click', e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); fn(on) })
 toggle('bNight', on => nightTo = +on); toggle('bSpin', on => { if (!glide && !near) controls.autoRotate = on })
 // Glide between the whole village and a close-up of the dwarf
-const TALL = [[HUB.x, HUB.z, 2.2, 13], [FALL.x, FALL.z - 1.4, 4.4, 9], [43.6, -7, 3.2, 10], [47.6, -8, 1.2, 10], [34, -5.2, 3, 9], [30.4, 8.6, 1.9, 9], [27.4, 7.2, 1.6, 8]] // [x, z, radius, how far off it still blocks the view]
+const TALL = [[HUB.x, HUB.z, 2.2, 13], [FALL.x, FALL.z - 1.4, 4.4, 9], [43.6, -7, 3.2, 10], [47.6, -8, 1.2, 10], [34, -5.2, 3, 9], [30.4, 8.6, 1.9, 9], [27.4, 7.2, 1.6, 8], [20.4, -18, 5, 14], [-7.4, -15, 5, 12]] // [x, z, radius, how far off it still blocks the view]
 let inView = false, camAz = 0, sideAz = 0 // inView: the follow camera is looking into the room
 const indoors = () => walk.place === 'room' || (walk.place === 'door' && walk.r < (walk.home ? 2.1 : 1.5))
 const press = (b, on) => $(b).setAttribute('aria-pressed', on)
@@ -1438,7 +1527,7 @@ function visit(on) {
   inView = on && indoors(); near = on; press('bDwarf', on)
   controls.minDistance = on ? 2.5 : 0
   const span = !on ? 0 : inView ? Math.max(3.5, 3.9 / camera.aspect) : walk.place === 'ride' ? Math.max(7.6, 6 / camera.aspect) : Math.max(5.6, 4 / camera.aspect), d = on ? span / (Math.tan(rad(12)) * 2) : fit
-  glide = { k: 0, t0: controls.target.clone(), a: new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)), b: new THREE.Spherical(d, rad(!on ? 60 : inView ? 47 : 58), 0) }
+  glide = { k: 0, t0: controls.target.clone(), a: new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)), b: new THREE.Spherical(d, rad(!on ? view === VIEWS.all ? 53 : 60 : inView ? 47 : 58), !on && view === VIEWS.all ? rad(24) : 0) }
   controls.autoRotate = false
 }
 const spinning = () => $('bSpin').getAttribute('aria-pressed') === 'true'
@@ -1517,7 +1606,7 @@ addEventListener('pointerup', e => {
   const ray = new THREE.Raycaster(), solidsOnly = []; ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera)
   world.traverse(o => { if (o.isMesh && o !== flag && o.visible) solidsOnly.push(o) })
   const hit = ray.intersectObjects(solidsOnly, false)[0]; if (!hit || hit.point.y < world.position.y - .6 || inView) return
-  const s = hit.object.userData.story; if (s) { tellStory(s); const q = placeOf(s); if (q && walk.place !== 'ride') goTo(q); $('story').hidden = false; return }
+  const s = hit.object.userData.story || (Math.hypot(hit.point.x - CAVE.x, hit.point.z - CAVE.z + 1) < 5.5 && 'cave'); if (s) { tellStory(s); const q = placeOf(s); if (q && walk.place !== 'ride') goTo(q); $('story').hidden = false; return }
   if (walk.place === 'ride') return
   const i = nearest(hit.point), p = V(cx(i), 0, cz(i)); flag.position.set(p.x, ground(p) + .04, p.z); goTo({ p, act: 'look', hold: 7 })
 })

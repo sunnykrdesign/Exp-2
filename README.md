@@ -26,6 +26,8 @@ Drag to orbit, scroll or pinch to zoom, right-drag or use two fingers to move ac
 
 A bridge leads east to Bram's family farm: a farmhouse, big barn, treehouse, greenhouse, his brother's caravan, an orchard, cows, pigs, a pond and fields. "Drive" puts him in Ember, a tractor built around a bathtub. She follows the farm lane by herself until you steer with the arrow keys, WASD or the on-screen pad. "Look at…" switches between the village, the farm and everything. Every building belongs to someone in Bram's life; tap one to read its story. The stories are in `STORIES` in `index.html`, ready to use for new films.
 
+The village and the farm sit in one big floating island: wooded hills, a mountain with Echo Cave, a second river that flows under the long bridge, and grass hanging over dark rock cliffs. This wider land is scenery; the dwarf stays in the village and on the farm. It is built in the "wider land" part of `index.html` (`landY` gives its height at any point).
+
 - `wizard-tower/index.html`: the interactive scene. All geometry is built in code; three.js loads from a CDN, so it needs an internet connection.
 - `wizard-tower/wizard-tower.glb`: the same model for Blender, Unity, Godot and other 3D tools. It has vertex colours, simple textures on the water, and no animation. Buildings, trees, animals and the dwarf's head, legs, left arm and axe are separate parts.
 
