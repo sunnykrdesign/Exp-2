@@ -11,8 +11,11 @@ def lay(track, x, t):
 def rms(x): return np.sqrt((x ** 2).mean())
 PACE = 1.05; VOICE = [(.12, 5, 1.5), (5.45, 9.55, 6.5), (10, 15.55, 10.75), (16.02, 17.2, 16.4), (17.45, 20.4, 17.52), (20.73, 22.45, 20.7), (22.9, 25.12, 22.95), (25.64, 28.75, 25.4)]  # as in film.js
 voice = np.zeros((L * R, 2), np.float32)
-for a, b, t in VOICE: lay(voice, fade(load('voice', '-af', f'atrim={a}:{b},asetpts=N/SR/TB,atempo={PACE},highpass=f=70')), t)
-voice *= 10 ** (-17 / 20) / rms(voice[np.abs(voice).max(1) > .01])
+speaking = np.zeros(L * R, np.float32)
+for a, b, t in VOICE:  # the soft lines are lifted so every line sits at a similar level
+    x = fade(load('voice', '-af', f'atrim={a}:{b},asetpts=N/SR/TB,atempo={PACE},highpass=f=70,acompressor=threshold=0.06:ratio=2.5:attack=8:release=160'))
+    e = np.abs(x).max(1); x *= 10 ** (-17 / 20) / rms(x[e > e.max() * .08]); lay(voice, x, t); speaking[int((t - .1) * R):int(t * R) + len(x)] = 1
+voice = np.tanh(voice * 1.0 / .8) * .8
 # Music: the swell comes at 20 s but is wanted at 22.5 s, so repeat about 2.5 s of the opening, joined where the two sides match best
 m = load('music'); mono = m.mean(1); w = int(.5 * R); best = (-9,)
 for j in range(int(3.5 * R), int(9 * R), R // 100):
@@ -24,7 +27,7 @@ c, j, g = best; x = int(.06 * R); k = np.linspace(0, 1, x)[:, None]
 m = np.concatenate([m[:j], m[j:j + x] * np.cos(k * np.pi / 2) ** 2 + m[j - g:j - g + x] * np.sin(k * np.pi / 2) ** 2, m[j - g + x:]])
 print(f'music: join at {j / R:.2f}s, {g / R:.2f}s repeated, match {c:.2f}')
 music = np.zeros_like(voice); lay(music, m, 0)
-env = np.convolve(np.abs(voice).max(1), np.ones(4800) / 4800, 'same'); duck = np.convolve((env > .008).astype(np.float32), np.ones(16800) / 16800, 'same')
+duck = np.convolve(speaking, np.ones(14400) / 14400, 'same')
 lvl = np.sqrt(np.convolve((music ** 2).mean(1), np.ones(R) / R, 'same')) + 1e-6
 under = np.minimum(.6, 10 ** (-29 / 20) / lvl)  # while Bram's story is being told, hold the music about 12 dB under the voice
 music *= (10 ** (-1 / 20) * (1 + (under - 1) * duck))[:, None]
@@ -34,4 +37,4 @@ mix = voice + music + amb + fx; n = int(.6 * R); mix[-n:] *= np.linspace(1, 0, n
 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(R), '-ac', '2', '-i', '-', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000', sys.argv[1]], input=mix.astype(np.float32).tobytes(), check=True)
 for a, b, t in VOICE:
     i, j = int(t * R), int((t + (b - a) / PACE) * R); v, q = voice[i:j], music[i:j]
-    print(f'{t:5.2f}s  voice over music: {20 * np.log10(rms(v[np.abs(v).max(1) > .01]) / rms(q)):.0f} dB')
+    print(f'{t:5.2f}s  voice over music: {20 * np.log10(rms(v[np.abs(v).max(1) > .02]) / rms(q)):.0f} dB')
