@@ -15,3 +15,10 @@ A furry creature rendered in the browser with WebGL2: up to 60,000 strands of fu
 Open `index.html` from any web server. The camera only works over https or on localhost.
 
 Hand tracking uses MediaPipe Hand Landmarker, loaded from a CDN the first time the camera opens, so it needs an internet connection. The video is processed in the browser and is not sent anywhere.
+
+# Wizard tower island
+
+A low-poly 3D wizard's tower on a floating island, in `wizard-tower/`. Drag to orbit, scroll or pinch to zoom, and use the buttons for night, spin and reset.
+
+- `wizard-tower/index.html`: the interactive scene. All geometry is built in code; three.js loads from a CDN, so it needs an internet connection.
+- `wizard-tower/wizard-tower.glb`: the same model for Blender, Unity, Godot and other 3D tools. It uses vertex colours and has no textures or animation.

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wizard tower island</title>
+<meta name="claude:search" content="An interactive low-poly 3D scene of a wizard's tower on a floating island, with a bent witch-hat roof, glowing windows, smoking chimney, brass telescope, pine trees, toadstools and a bubbling green cauldron. Drag to orbit, scroll or pinch to zoom, and switch between dusk and night. Stylised diorama in three.js, like a small game model viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;font:600 15px/1.2 "Nunito","Avenir Next","Segoe UI",system-ui,sans-serif;color:#fff;
+  background:radial-gradient(90% 60% at 100% 12%,#e2bcb8 0%,#e2bcb800 100%),linear-gradient(200deg,#c9b0c4 0%,#aaa6c8 42%,#8aa0c4 72%,#7a9abd 100%)}
+#night{position:fixed;inset:0;opacity:0;background:radial-gradient(80% 60% at 80% 10%,#4a3f78 0%,#4a3f7800 100%),linear-gradient(200deg,#2a2858,#1a2148 55%,#16294a)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+nav{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:16px;background:#2d2547d9}
+button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:none;color:#fff;font:inherit;white-space:nowrap;cursor:pointer}
+button:hover{background:#ffffff1c}
+button[aria-pressed=true]{background:#ffd566;color:#2d2547}
+:focus-visible{outline:3px solid #ffd566;outline-offset:2px}
+#msg{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#2d2547;font-size:17px;pointer-events:none}
+</style>
+</head>
+<body>
+<h1>Wizard tower on a floating island</h1>
+<div id="night"></div>
+<p id="msg" role="status">Raising the tower…</p>
+<canvas id="c" tabindex="0" aria-label="3D wizard tower. Drag or use the arrow keys to turn it, scroll or pinch to zoom."></canvas>
+<nav aria-label="Scene controls">
+  <button id="bNight" aria-pressed="false">Night</button>
+  <button id="bSpin" aria-pressed="true">Spin</button>
+  <button id="bReset">Reset view</button>
+</nav>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>
+// Runs even if the module below never loads (offline, blocked CDN, no WebGL).
+addEventListener('error', () => { if (!window.tower) document.getElementById('msg').textContent = 'The 3D scene could not start. Check that WebGL is on and reload the page.' }, true)
+</script>
+<script type="module">
+import * as THREE from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+
+/* ---------- helpers ----------
+   Units: the island is about 8 wide. y is up, +z faces the opening camera.
+   Angles ("az") are degrees clockwise from the front, so +90 is screen right. */
+const V = (x, y, z) => new THREE.Vector3(x, y, z)
+const rad = THREE.MathUtils.degToRad
+const lerp = THREE.MathUtils.lerp
+let seed = 7
+const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647 }
+const at = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(
+  V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), V(s, s, s))
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d)
+
+/* Joins rings of points (ordered by az, listed bottom to top) into a faceted skin. */
+function loft(rings, capA = true, capB = true) {
+  const p = [], n = rings[0].length, tri = (...v) => v.forEach(q => p.push(q.x, q.y, q.z))
+  for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < n; j++) {
+    const a = rings[i][j], b = rings[i][(j + 1) % n], c = rings[i + 1][(j + 1) % n], d = rings[i + 1][j]
+    if (a.distanceToSquared(b) > 1e-9) tri(a, b, c)
+    if (c.distanceToSquared(d) > 1e-9) tri(a, c, d)
+  }
+  const cap = (r, up) => {
+    const m = r.reduce((s, q) => s.add(q), V(0, 0, 0)).divideScalar(n)
+    r.forEach((q, j) => up ? tri(m, q, r[(j + 1) % n]) : tri(m, r[(j + 1) % n], q))
+  }
+  if (capA) cap(rings[0], false)
+  if (capB) cap(rings.at(-1), true)
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3))
+}
+const ring = (r, y, n, az0 = 0) => Array.from({ length: n }, (_, j) => {
+  const a = rad(az0) + j / n * Math.PI * 2; return V(Math.sin(a) * r, y, Math.cos(a) * r)
+})
+/* Solid of revolution: profile is [radius, y] from the bottom, round the outside, to the top. */
+const lathe = (prof, n, az0 = 0, a = true, b = true) => loft(prof.map(([r, y]) => ring(r, y, n, az0)), a, b)
+const extrude = (shape, depth) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 5 })
+const poly = pts => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)))
+const block = (w, h, d, c = .035) => { w /= 2; h /= 2; return extrude(poly([[-w + c, -h], [w - c, -h], [w, -h + c], [w, h - c], [w - c, h], [-w + c, h], [-w, h - c], [-w, -h + c]]), d) }
+const arch = (w, h) => { // flat bottom at y=0, round top, total height h
+  const r = w / 2, pts = [[-r, 0], [r, 0]]
+  for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI; pts.push([Math.cos(a) * r, h - r + Math.sin(a) * r]) }
+  return pts
+}
+/* A beam between two points. */
+function beam(a, b, w, d = w) {
+  const m = new THREE.Matrix4().lookAt(b, a, Math.abs(b.y - a.y) > .95 * a.distanceTo(b) ? V(0, 0, 1) : V(0, 1, 0))
+  return [box(w, d, a.distanceTo(b)), m.setPosition(a.clone().lerp(b, .5))]
+}
+
+/* Collects many coloured parts into one mesh plus one set of thin ink lines. */
+const inkMat = new THREE.LineBasicMaterial({ color: '#2b1a2e', transparent: true, opacity: .42 })
+const solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, flatShading: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
+const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
+class Batch {
+  pos = []; col = []; ink = []
+  add(geo, color, m, { vary = .025, ink = true, crease = 24 } = {}) {
+    let g = geo.index ? geo.toNonIndexed() : geo.clone()
+    if (m) g.applyMatrix4(m)
+    const p = g.attributes.position.array, c = new THREE.Color()
+    for (let i = 0; i < p.length; i += 9) {
+      c.set(color).offsetHSL(0, 0, rnd(-vary, vary))
+      for (let k = 0; k < 3; k++) this.col.push(c.r, c.g, c.b)
+    }
+    for (const v of p) this.pos.push(v)
+    if (ink) for (const v of new THREE.EdgesGeometry(g, crease).attributes.position.array) this.ink.push(v)
+    return this
+  }
+  build(mat = solidMat, name = '') {
+    const attr = a => new THREE.Float32BufferAttribute(a, 3)
+    const g = new THREE.BufferGeometry().setAttribute('position', attr(this.pos)).setAttribute('color', attr(this.col))
+    g.computeVertexNormals()
+    const mesh = new THREE.Mesh(g, mat)
+    mesh.name = name
+    mesh.castShadow = mesh.receiveShadow = mat === solidMat
+    if (this.ink.length) mesh.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', attr(this.ink)), inkMat))
+    return mesh
+  }
+}
+
+/* ---------- palette ---------- */
+const C = {
+  stone: '#a59ea6', brick: '#7e7a85', plinth: '#77737f', timber: '#955a30', timberDk: '#7c4725', plaster: '#dccbb2',
+  hat: '#665b76', hatDk: '#544a70', grass: '#7c9c3c', dirt: '#925a3b', dirtDk: '#85492f', trunk: '#74402a',
+  red: '#cc3f37', cream: '#f0dfc8', iron: '#403a55', gold: '#d99a35', glow: '#ffd75e', path: '#ab9c98'
+}
+
+/* ---------- model ---------- */
+const world = new THREE.Group(); world.name = 'WizardTowerIsland'
+const S = new Batch(), G = new Batch()
+
+{ // Floating island
+  const n = 15, wob = Array.from({ length: n }, () => rnd(-.16, .16))
+  const edge = (r, y) => ring(r, y, n, 6).map((p, j) => p.multiply(V(1 + wob[j] / 4, 1, 1 + wob[j] / 4)))
+  S.add(loft([edge(3.98, -.36), edge(4.08, -.3), edge(4.06, -.06), edge(3.98, 0)]), C.grass, null, { vary: .008 })
+  const lv = [[.35, -5.1, .1], [1.05, -4.45, .25], [2.0, -3.4, .32], [3.05, -2.2, .26], [3.72, -1.15, .12], [3.95, -.34, 0]]
+  const rings = lv.map(([r, y, j], i) => edge(r, y).map(p => V(p.x * (1 + rnd(-j, j) * .5) + (i < 2 ? .15 : 0), p.y + rnd(-j, j), p.z * (1 + rnd(-j, j) * .5))))
+  S.add(loft(rings), C.dirt, null, { vary: .022 })
+  for (const [az, y, r, s] of [[42, -2.5, 2.25, 1.15], [165, -2.2, 2.6, 1.1], [-105, -2.7, 2.1, 1.05]]) {
+    const g = new THREE.IcosahedronGeometry(s, 0); g.scale(1, 1.25, .8)
+    S.add(g, C.dirtDk, at(Math.sin(rad(az)) * r, y, Math.cos(rad(az)) * r, .3, rad(az), .4))
+  }
+}
+
+/* Tower: an octagon with faces centred on 35deg + 45k, so door and windows share one face. */
+const T0 = 12.5, COS8 = Math.cos(Math.PI / 8), FACES = [35, 80, 125, 170, 215, 260, 305, 350]
+const prof = [[1.82, 0], [1.6, 1.85], [1.37, 3.2], [1.24, 4.7]], upper = [[1.5, 4.8], [1.6, 6.75]]
+function face(az, y, u = 0, p = prof, out = 0) { // frame lying on a wall face: x along, y up the slope, z outward
+  let i = 0; while (i < p.length - 2 && y > p[i + 1][1]) i++
+  const k = (p[i + 1][0] - p[i][0]) / (p[i + 1][1] - p[i][1]), a = (p[i][0] + k * (y - p[i][1])) * COS8, s = Math.sin(rad(az)), c = Math.cos(rad(az))
+  const X = V(c, 0, -s), Y = V(s * k * COS8, 1, c * k * COS8).normalize(), Z = X.clone().cross(Y)
+  return new THREE.Matrix4().makeBasis(X, Y, Z).setPosition(V(s * a, y, c * a).addScaledVector(X, u).addScaledVector(Z, out))
+}
+const tower = new THREE.Matrix4().makeScale(1, .94, 1).setPosition(.12, 0, -.15)
+const put = (g, c, m, o) => S.add(g, c, tower.clone().multiply(m || new THREE.Matrix4()), o)
+const lit = (g, m, c = C.glow) => G.add(g, c, tower.clone().multiply(m), { vary: .02, ink: false })
+
+function windowAt(m, w, h, bars = true) {
+  const mm = (x, y, z) => m.clone().multiply(at(x, y, z)), t = .1
+  const f = poly(arch(w + t * 2, h + t * 1.4)); f.holes.push(poly(arch(w, h).map(([x, y]) => [x, y + .03])))
+  put(extrude(f, .13), C.timber, mm(0, 0, -.02))
+  lit(new THREE.ShapeGeometry(poly(arch(w, h))), mm(0, .03, .025))
+  put(box(w + t * 3.2, .11, .22), C.timber, mm(0, -.03, .06))
+  if (bars) {
+    put(box(.045, h - .03, .05), C.timber, mm(0, h / 2, .04))
+    for (const y of [.33, .64]) put(box(w, .045, .05), C.timber, mm(0, h * y, .04))
+  }
+}
+
+{ // Stone shaft
+  put(lathe([[2.02, -.05], [1.98, .26], [1.8, .36]], 8, T0), C.plinth)
+  put(lathe(prof, 8, T0), C.stone, null, { vary: .012 })
+  put(lathe([[1.6, 1.68], [1.78, 1.7], [1.74, 1.96], [1.5, 1.98]], 8, T0), C.timber)
+  const bricks = [[305, 4.25, -.1], [305, 3.85, .22], [305, 2.3, -.12], [305, 1.4, -.25], [305, 1.12, .28], [305, .7, .2],
+    [350, 4.2, -.28], [350, 2.95, .08], [350, 2.6, -.26], [350, 2.2, .36], [350, 1.3, -.36], [350, .8, -.45],
+    [35, 2.25, .46], [35, 4.3, .3], [80, 2.7, .1], [80, 4.05, -.12], [80, 1.25, .3], [80, .75, .1], [80, 2.35, -.24]]
+  for (const f of [125, 170, 215, 260]) for (const y of [.75, 1.3, 2.35, 2.7, 3.7, 4.15]) bricks.push([f, y + rnd(-.1, .1), rnd(-.34, .34)])
+  for (const [f, y, u] of bricks) put(block(rnd(.34, .46), rnd(.22, .27), .1), C.brick, face(f, y, u, prof, -.03))
+  for (const [f, u] of [[350, .1], [305, -.62], [80, .5], [125, .6], [215, 0], [260, .1]])
+    put(box(.2, 1.5, .14), C.timber, face(f, 1.0, u, prof, .03))
+  windowAt(face(35, 2.75), .38, .92, false)
+  windowAt(face(215, 2.75), .38, .92, false)
+}
+
+{ // Doorway
+  const base = at(Math.sin(rad(35)) * 1.6, 0, Math.cos(rad(35)) * 1.6, 0, rad(35)), m = (...a) => base.clone().multiply(at(...a))
+  const ri = .47, ro = .78, hj = .98, dep = .52
+  put(extrude(poly(arch(ri * 2 + .1, hj + ri + .05)), .16), C.timberDk, m(0, .05, 0))
+  for (const [x, h] of [[-.31, 1.24], [0, 1.4], [.31, 1.24]]) put(box(.27, h, .07), '#a5602f', m(x, h / 2 + .05, .2))
+  put(new THREE.TorusGeometry(.095, .025, 5, 10), C.iron, m(.27, .72, .29))
+  put(box(.09, .09, .1), C.iron, m(.27, .83, .27))
+  for (const s of [-1, 1]) [.33, .33, .3].reduce((y, h, i) => {
+    put(block(ro - ri + (i % 2 ? .03 : .08), h, dep + (i % 2 ? 0 : .05), .04), i % 2 ? '#8d8892' : C.brick, m(s * (ro + ri) / 2, y + h / 2, 0)); return y + h
+  }, .02)
+  for (let i = 0; i < 7; i++) { // arch stones
+    const a = (i + .04) / 7 * Math.PI, b = (i + .96) / 7 * Math.PI, o = ro + (i % 2 ? .05 : 0)
+    put(extrude(poly([[Math.cos(a) * ri, Math.sin(a) * ri], [Math.cos(a) * o, Math.sin(a) * o], [Math.cos(b) * o, Math.sin(b) * o], [Math.cos(b) * ri, Math.sin(b) * ri]]), dep + (i % 2 ? .04 : 0)), i % 2 ? C.brick : '#8d8892', m(0, hj, 0))
+  }
+  put(box(1.15, .12, .62), C.path, m(0, .06, .38))
+  put(block(.34, .5, .34), C.brick, m(-1.0, .24, .12))
+}
+
+{ // Half-timbered top floor
+  put(lathe(upper, 8, T0), C.plaster, null, { vary: .008 })
+  put(lathe([[1.3, 4.6], [1.68, 4.62], [1.7, 4.9], [1.45, 4.92]], 8, T0), C.timber)
+  put(lathe([[1.55, 6.3], [1.68, 6.3], [1.7, 6.6], [1.5, 6.6]], 8, T0), C.timber)
+  FACES.forEach(f => {
+    const e = rad(f - 22.5), p = (r, y) => V(Math.sin(e) * r, y, Math.cos(e) * r)
+    const [g, m] = beam(p(1.51, 4.85), p(1.59, 6.45), .19); put(g, C.timber, m)
+    { const az = f - 22.5 // corbel
+      put(extrude(poly([[-.06, 0], [.42, 0], [.42, -.1], [.08, -.52], [-.06, -.52]]), .2), C.timberDk, at(0, 4.64, 0, 0, rad(az - 90)).multiply(at(1.2, 0, -.1))) }
+    if ([35, 305, 80, 170, 215].includes(f)) windowAt(face(f, 5.12, 0, upper), .44, .92)
+    else { // diagonal brace
+      const a = V(-.44, 1.5, .02), b = V(.46, .1, .02), w = face(f, 4.9, 0, upper), [g, m] = beam(a, b, .15, .1)
+      put(g, C.timber, w.multiply(m))
+    }
+  })
+}
+
+{ // Hat roof
+  const n = 11, brim = (r, y, w) => ring(r, y, n, 8).map((p, j) => p.multiplyScalar(1).setY(y + w * Math.sin(j * 2.3) * .07))
+  put(loft([brim(1.3, 6.55, 0), brim(2.36, 6.42, 1), brim(2.4, 6.52, 1), brim(1.35, 6.98, 0)]), C.hat, null, { vary: .012 })
+  const spine = [[0, 6.9, 1.34], [-.02, 7.6, 1.08], [-.02, 8.3, .84], [.04, 8.95, .63], [.17, 9.5, .45], [.36, 9.92, .3], [.62, 10.15, .2], [.92, 10.1, .13], [1.12, 9.72, .015]]
+  put(loft(spine.map(([x, y, r], i) => {
+    const a = spine[Math.max(0, i - 1)], b = spine[Math.min(spine.length - 1, i + 1)], t = i ? Math.atan2(b[0] - a[0], b[1] - a[1]) : 0
+    return ring(r, 0, 10, 10).map(p => p.applyAxisAngle(V(0, 0, 1), -t).add(V(x, y, 0)))
+  })), C.hat, null, { vary: .016, crease: 40 })
+  put(lathe([[1.4, 6.82], [1.52, 6.84], [1.43, 7.14], [1.2, 7.16]], 11, 8), C.timber)
+
+  // Dormer
+  const d = at(Math.sin(rad(35)) * .22, 6.95, Math.cos(rad(35)) * .22, 0, rad(35), 0, .87), m = (...a) => d.clone().multiply(at(...a))
+  put(extrude(poly([[-.4, 0], [.4, 0], [.4, .52], [0, .98], [-.4, .52]]), 1.2), C.timber, m(0, 0, .42))
+  const win = [[-.25, .14], [.25, .14], [.25, .5], [0, .78], [-.25, .5]]
+  lit(new THREE.ShapeGeometry(poly(win)), m(0, 0, 1.63))
+  put(box(.05, .62, .05), C.timber, m(0, .44, 1.65)); put(box(.5, .05, .05), C.timber, m(0, .42, 1.65))
+  put(box(.84, .1, .16), C.timber, m(0, .08, 1.66))
+  for (const s of [-1, 1]) put(box(.82, .1, 1.5), C.hatDk, m(s * .27, .8, 1.02, 0, 0, -s * .855))
+
+  // Crooked chimney
+  const sq = (x, y, z, w, tilt = 0) => ring(w * .707, 0, 4, 45 + 12).map(p => V(x + p.x, y + p.x * tilt, z + p.z))
+  put(loft([sq(-.72, 6.9, -.5, .56, .6), sq(-1.34, 7.62, -.55, .56, .5), sq(-1.5, 8.3, -.55, .5)]), C.stone)
+  put(loft([sq(-1.5, 8.26, -.55, .74), sq(-1.5, 8.6, -.55, .78), sq(-1.5, 8.6, -.55, .46), sq(-1.5, 8.4, -.55, .44)]), C.brick)
+  put(block(.24, .16, .06, .03), C.brick, at(-1.4, 7.95, -.3, 0, rad(12)))
+  put(block(.22, .15, .06, .03), C.brick, at(-1.22, 7.62, -.28, 0, rad(12)))
+
+  // Telescope on its tripod
+  const foot = V(1.55, 6.72, -.72), top = V(1.55, 7.5, -.72)
+  for (const a of [20, 140, 260]) { const [g, mm] = beam(top, foot.clone().add(V(Math.sin(rad(a)) * .3, 0, Math.cos(rad(a)) * .3)), .075); put(g, C.timberDk, mm) }
+  put(lathe([[.1, 0], [.1, .16]], 8), C.gold, at(1.55, 7.42, -.72))
+  const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(.82, .4, .42).normalize())
+  const tube = new THREE.Matrix4().compose(V(1.62, 7.72, -.68), q, V(1, 1, 1))
+  const seg = (pr, c) => put(lathe(pr, 12), c, tube, { crease: 40 })
+  seg([[.07, -.72], [.1, -.7], [.1, -.55], [.07, -.55]], C.gold)
+  seg([[.12, -.56], [.13, -.12]], C.gold); seg([[.16, -.16], [.17, .34]], C.timber)
+  seg([[.19, -.18], [.19, -.08]], C.gold)
+  seg([[.18, .3], [.22, .32], [.23, .56], [.18, .56], [.17, .48]], C.gold)
+  S.add(lathe([[.17, .47], [.17, .5]], 12), '#b9cfdc', tower.clone().multiply(tube), { ink: false })
+}
+
+/* Garden */
+function tree(x, z, h, r, c, tiers = 3) {
+  S.add(lathe([[.2, -.05], [.16, .5]], 7), C.trunk, at(x, 0, z))
+  const y0 = .32, H = h - y0
+  for (let i = 0; i < tiers; i++) {
+    const y = y0 + H * i / tiers * .82, R = r * (1 - i * .2), last = i === tiers - 1
+    const base = ring(R, y, 9, rnd(0, 40)).map(p => p.setY(y + rnd(-.05, .05))), tip = last ? h : y + H / tiers * 1.12
+    S.add(loft([base.map(p => V(p.x * .3, y + .1, p.z * .3)), base, base.map(p => V(p.x * (last ? .02 : .42), tip, p.z * (last ? .02 : .42)))]), c, at(x, 0, z), { vary: .012, crease: 48 })
+  }
+}
+tree(-3.12, -.55, 3.45, .8, '#3f6b34'); tree(-2.45, -1.75, 4.35, .86, '#396431'); tree(-1.35, -2.75, 3.75, .7, '#437036')
+tree(-2.2, .85, 3.0, .8, '#5f8f3a')
+tree(.7, -3.0, 2.5, .62, '#4a7836')
+
+function mushroom(x, z, s, lean = 0) {
+  const m = at(x, 0, z, 0, rnd(0, 6), lean, s)
+  S.add(lathe([[.13, -.03], [.1, .2], [.11, .34]], 8), C.cream, m, { crease: 50 })
+  S.add(lathe([[.1, .3], [.33, .3], [.34, .37], [.26, .52], [.12, .61], [.01, .63]], 10), C.red, m, { crease: 40 })
+  for (let i = 0; i < 7; i++) {
+    const a = i < 6 ? i / 6 * 6.28 : 0, r = i === 6 ? .03 : i % 2 ? .3 : .19, y = i === 6 ? .625 : i % 2 ? .45 : .57
+    const g = new THREE.IcosahedronGeometry(i % 2 ? .045 : .055, 0); g.scale(1, .55, 1)
+    S.add(g, '#f7e7d8', m.clone().multiply(at(Math.sin(a) * r, y, Math.cos(a) * r, i % 2 ? .9 : .4, a)), { ink: false })
+  }
+}
+[[-2.85, 1.75, .82], [-2.45, 1.95, .5], [-.5, 2.5, .88], [-.17, 2.75, .52], [2.0, -1.75, 1.05], [2.4, -1.4, .7], [-1.1, -3.2, .8], [2.5, -2.3, .5]].forEach(a => mushroom(...a, .06))
+
+for (const [x, z] of [[-1.42, 1.75], [-1.65, 2.75], [2.05, -.35], [3.2, 1.7], [-3.4, .5], [1.6, -3.2], [3.3, -1], [-.2, -3.4]])
+  for (let i = 0; i < 6; i++) {
+    const a = rnd(0, 6.28), h = rnd(.22, .42), l = rnd(.06, .2), b = V(Math.sin(a) * .1, 0, Math.cos(a) * .1), t = b.clone().multiplyScalar(1 + l * 10).setY(h)
+    const at3 = (c, r) => ring(r, 0, 3, i * 40).map(p => p.add(c))
+    S.add(loft([at3(b, .04), at3(b.clone().lerp(t, .45).setY(h * .6), .03), at3(t, .003)]), '#55802f', at(x, 0, z))
+  }
+[[1.33, 2.12, .17], [1.95, 1.95, .26], [1.72, 2.62, .24], [2.55, 2.55, .25], [1.72, 3.22, .16]].forEach(([x, z, r]) =>
+  S.add(lathe([[r, -.02], [r, .045], [r * .88, .07]], 7, rnd(0, 50)), C.path, at(x, 0, z).scale(V(1.12, 1, .9))))
+
+// Cauldron
+const pot = V(2.95, .2, .55)
+for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28 + .3; S.add(lathe([[.1, -.24], [.1, .24]], 7), i % 2 ? C.timber : C.timberDk, at(pot.x + Math.sin(a) * .3, .1, pot.z + Math.cos(a) * .3, 0, a).multiply(at(0, 0, 0, 1.25))) }
+S.add(lathe([[.22, 0], [.42, .13], [.52, .36], [.47, .6], [.38, .7], [.46, .74], [.46, .82], [.37, .82], [.36, .7]], 12), C.iron, at(pot.x, pot.y, pot.z), { crease: 40 })
+G.add(lathe([[.38, 0], [.36, .03]], 12), '#86e04f', at(pot.x, pot.y + .73, pot.z), { ink: false })
+
+const glow = G.build(glowMat, 'Glow')
+world.add(S.build(solidMat, 'Model'), glow)
+
+/* Moving parts */
+const lump = (r, color) => { const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position, seen = {}
+  for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(3)).join(), s = seen[k] ??= rnd(.9, 1.08); p.setXYZ(i, p.getX(i) * s, p.getY(i) * s, p.getZ(i) * s) }
+  return new Batch().add(g, color, null, { ink: false }) }
+const smoke = Array.from({ length: 6 }, () => { const m = lump(.36, '#e6dcd6').build(solidMat, 'Smoke'); world.add(m); return m })
+const bubbles = Array.from({ length: 5 }, (_, i) => { const m = lump(.07, '#a4f268').build(glowMat, 'Bubble'); m.userData = { a: i * 2.4, r: .08 + i * .045 }; world.add(m); return m })
+function pose(t) {
+  smoke.forEach((m, i) => { // tight column at the pot, then it breaks into separate puffs
+    const k = (t * .055 + i / smoke.length) % 1, y = Math.pow(k, 1.25) * 2.1, puff = k < .4 ? .4 + k * 1.45 : .98 - (k - .4) * 1.35
+    m.position.set(-1.38 + Math.sin(k * 5.5) * .17, 8.0 + y, -.7)
+    m.scale.setScalar(puff * Math.min(1, k * 12, (1 - k) * 12) + .001); m.rotation.set(k * 2, i, k)
+  })
+  bubbles.forEach((m, i) => {
+    const k = (t * .45 + i * .37) % 1, { a, r } = m.userData
+    m.position.set(pot.x + Math.sin(a) * r, pot.y + .74 + k * k * .28, pot.z + Math.cos(a) * r); m.scale.setScalar(Math.sin(k * Math.PI) * 1.1 + .01)
+  })
+  world.position.y = Math.sin(t * .8) * .09
+}
+
+/* ---------- renderer, light, camera ---------- */
+const canvas = document.getElementById('c'), $ = id => document.getElementById(id)
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = THREE.PCFSoftShadowMap
+const scene = new THREE.Scene(); scene.add(world)
+
+const sun = new THREE.DirectionalLight(), hemi = new THREE.HemisphereLight(), rim = new THREE.DirectionalLight('#8f9be0')
+sun.position.set(8, 11, 6.5); sun.target.position.set(0, 2.5, 0); rim.position.set(-8, 4, -7)
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .035; sun.shadow.bias = -.0004; sun.shadow.radius = 3
+Object.assign(sun.shadow.camera, { left: -7.5, right: 7.5, top: 8.5, bottom: -8.5, near: 1, far: 32 })
+scene.add(sun, sun.target, hemi, rim)
+
+// Pools of light that come up at night
+const lamp = (x, y, z, c, d) => { const l = new THREE.PointLight(c, 0, d, 1.6); l.position.set(x, y, z); world.add(l); return l }
+const lamps = [lamp(1.75, 3.1, 2.1, '#ffb347', 5), lamp(1.6, 5.6, 1.9, '#ffb347', 4), lamp(-1.9, 5.6, 1.3, '#ffb347', 4), lamp(1.4, 7.5, 1.8, '#ffb347', 3)]
+const brew = lamp(pot.x, pot.y + 1.15, pot.z, '#7dff4a', 4)
+const haloTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32)
+  g.addColorStop(0, '#fff'); g.addColorStop(.35, '#ffffff55'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c) })()
+const halos = [[1.0, 3.0, 1.2, 2, '#ffae3d'], [1.05, 5.3, 1.25, 2, '#ffae3d'], [-1.2, 5.3, .8, 2, '#ffae3d'], [1.1, 6.95, 1.35, 1.9, '#ffae3d'], [1.65, 5.3, .15, 1.8, '#ffae3d'], [pot.x, 1.1, pot.z, 2, '#6dff45']].map(([x, y, z, s, c]) => {
+  const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); h.position.set(x, y, z); h.scale.setScalar(s); h.name = 'Halo'; world.add(h); return h })
+const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 1600 }, () => {
+  const y = rnd(-1, 1), a = rnd(0, 6.283), r = Math.sqrt(1 - y * y) * 90; return [Math.sin(a) * r, y * 90, Math.cos(a) * r] }).flat(), 3)),
+  new THREE.PointsMaterial({ color: '#fff3d0', size: 2, sizeAttenuation: false, transparent: true, depthWrite: false }))
+scene.add(stars)
+
+const mix = (o, a, b, n) => o.set(a).lerp(new THREE.Color(b), n)
+let night = 0, nightTo = 0
+function light(t) {
+  const n = night, f = 1 + Math.sin(t * 7) * .03 + Math.sin(t * 17.3) * .02
+  mix(sun.color, '#ffdcb4', '#8fa4ff', n); sun.intensity = lerp(3.0, .85, n)
+  mix(hemi.color, '#cbc6e4', '#5a62b4', n); mix(hemi.groundColor, '#9a7a86', '#2b2748', n); hemi.intensity = lerp(1.55, .75, n)
+  rim.intensity = lerp(.55, .4, n)
+  lamps.forEach(l => l.intensity = lerp(.8, 9, n) * f); brew.intensity = lerp(1.2, 8, n) * f
+  halos.forEach(h => h.material.opacity = lerp(.035, .5, n) * f)
+  stars.material.opacity = n; stars.visible = n > .01
+  $('night').style.opacity = n
+}
+
+const camera = new THREE.PerspectiveCamera(24, 1, 1, 200), controls = new OrbitControls(camera, canvas)
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+Object.assign(controls, { enableDamping: true, dampingFactor: .07, enablePan: false, autoRotate: !still, autoRotateSpeed: .9, minPolarAngle: .35, maxPolarAngle: 2.05 })
+$('bSpin').setAttribute('aria-pressed', !still)
+let fit = 0
+function resize() {
+  const w = innerWidth, h = innerHeight
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false)
+  camera.aspect = w / h; camera.updateProjectionMatrix()
+  // whichever is tighter: the full height, or the island's width
+  const was = fit, k = Math.tan(rad(12)) * 2
+  fit = Math.max(16.4 / k, 9.7 / k / camera.aspect)
+  controls.minDistance = fit * .3; controls.maxDistance = fit * 1.6
+  if (was) camera.position.sub(controls.target).multiplyScalar(fit / was).add(controls.target)
+}
+function home() { // the view in the reference picture
+  controls.target.set(0, 2.6, 0)
+  camera.position.setFromSphericalCoords(fit, rad(90 - 25), 0).add(controls.target); controls.update()
+}
+resize(); home(); addEventListener('resize', resize)
+
+const toggle = (b, fn) => $(b).addEventListener('click', e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); fn(on) })
+toggle('bNight', on => nightTo = +on); toggle('bSpin', on => controls.autoRotate = on)
+$('bReset').addEventListener('click', home)
+canvas.addEventListener('keydown', e => {
+  const d = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, -.08], ArrowDown: [0, .08] }[e.key]; if (!d) return
+  e.preventDefault()
+  const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)); s.theta += d[0]
+  s.phi = THREE.MathUtils.clamp(s.phi + d[1], controls.minPolarAngle, controls.maxPolarAngle); camera.position.setFromSpherical(s).add(controls.target)
+})
+
+const clock = new THREE.Clock(); let t = 2
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05)
+  if (!still) t += dt
+  night = still ? nightTo : THREE.MathUtils.damp(night, nightTo, 4, dt)
+  pose(t); light(t); controls.update(dt); renderer.render(scene, camera)
+})
+window.tower = { THREE, scene, world, camera, controls, renderer } // handy in the console
+$('msg').remove()
+</script>
+</body>
+</html>
