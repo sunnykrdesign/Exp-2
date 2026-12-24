@@ -56,7 +56,7 @@ let tiny = .15, heroSize = tiny, heroAz = 135, mood = -.7, wave = 0, hop = 0, la
 /* Shots: s is seconds into the shot, k runs 0 to 1 across it. Each returns [camera position, what it looks at, lens angle]. */
 const SHOTS = [
   { at: 0, init() { put2(.75, 2.95, 12, 'look'); dogAt(1.55, 3.35, -10) }, run(s, k) { tilt = 0; const e = 1 - (1 - k) ** 2; return [from(V(0, 3.5, 0), lerp(-34, -14, e), lerp(13, 20, e), lerp(76, 58, e)), V(0, lerp(6.6, 5.6, e), 0), 24] } },
-  { at: 4.35, init() { put2(.75, 3.3, 8, 'look'); dogAt(1.72, 3.55, -8) }, run(s, k) { wave = k01(.1, .5, s); return [V(lerp(2.1, 1.55, k), lerp(.8, .95, k), lerp(8.3, 7.5, k)), V(1.1, lerp(.95, .9, k), 3.2), 27] } },
+  { at: 4.35, init() { put2(.75, 3.3, 8, 'look'); dogAt(1.72, 3.55, -8) }, run(s, k) { wave = k01(.1, .5, s); if (UPRIGHT) k = .62 + .38 * k; return [V(lerp(2.1, 1.55, k), lerp(.8, .95, k), lerp(8.3, 7.5, k)), V(1.1, lerp(.95, .9, k), 3.2), 27] } },
   { at: 6.4, init() { put2(4, 5.9, 0, 'look'); dogAt(5, 6, 0) }, run(s, k) { heroAz = 138; sunK = [100, 36, 1]; mood = -.7; const e = k01(1.7, 3.3, s), look = V(-11.4, .3, 6.25); return [mixV(V(-8.3 - s * .12, 1.55, 3.3 + s * .1), from(V(-9.9, .12, 6), 140, 17, 1.75), e), mixV(look, V(-9.93, .16, 6.02), e), 32] } },
   { at: 10.6, init() { put2(-2.6, 4.72, -90, null); w.bucket = true; w.on = true; w.way = [V(-5.9, 0, 4.9)]; w.v = .8; dogAt(-1.6, 4.6, -90); for (let i = 0; i < 9; i++) dogTrail.push(V(-1.6 - i * .1, 0, 4.65)) }, run(s) { sunK = [35, 32, 1]; const d = w.p; return [V(d.x - 2.9, 1.05, d.z + 3.1), V(d.x + .25, .72, d.z), 29] } },
   { at: 13.35, init() { put2(DOCK.x, DOCK.z, -90, 'fill'); w.bucket = true; w.lift = .5; w.began = w.t - .5; dogAt(-5.35, 4.75, -90) }, run(s, k) { sunK = [-25, 34, 1]; return [V(lerp(-7.45, -7.3, k), lerp(1.0, .85, k), lerp(7.5, 7.3, k)), V(-6.4, .58, 4.85), 32] } },
@@ -74,7 +74,7 @@ const SHOTS = [
 /* Vertical version: how each shot is re-framed. m opens the lens up, x is the point of the wide frame to centre on
    (-1 left edge, 1 right edge), y lifts the picture. Pairs run from the start of the shot to the end. */
 const REFRAME = [
-  { m: [2.5, 2.6], x: [-.02, -.02], y: [.03, .03] }, { m: [1.8, 1.72], x: [0, .01], y: [.2, .2] }, { m: [2.5, 1.45], x: [0, 0], y: [.05, .1], a: 1.7, b: 3.3 },
+  { m: [2.5, 2.6], x: [-.02, -.02], y: [.03, .03] }, { m: [1.92, 1.8], x: [0, .01], y: [.2, .2] }, { m: [2.5, 1.45], x: [0, 0], y: [.05, .1], a: 1.7, b: 3.3 },
   { m: [1.6, 1.6], x: [.02, .02], y: [.18, .18] }, { m: [1.75, 1.7], x: [.05, .05], y: [.2, .2] }, { m: [1.9, 1.9], x: [-.03, -.02], y: [.1, .1] },
   { m: [1.6, 1.5], x: [0, 0], y: [.1, .1] }, { m: [1.75, 1.7], x: [.06, .06], y: [.1, .1] }, { m: [1.5, 1.4], x: [0, 0], y: [.1, .1] },
   { m: [2.1, 2.35], x: [.09, .02], y: [.06, .06], a: 0, b: .7 }, { m: [2.25, 2.6], x: [-.1, 0], y: [.02, -.08], a: .7, b: 4.3 }]
