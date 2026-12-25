@@ -32,6 +32,7 @@ const snowOn = o => o.snow === false || /^(koi|bed|petal|bud|grass)$/.test(o.key
   // Where a big surface is cut off at the edge of the picture, a colour can come out as an absurd number, and the lens would smear that single dot into a white disc
   swap('int kind = int(vGrain.w * 127. + .5);', 'diffuseColor.rgb = clamp(diffuseColor.rgb, 0., 4.); int kind = int(vGrain.w * 127. + .5);'); swap('`#include <opaque_fragment>\\n${o.leaf', '`#include <opaque_fragment>\\ngl_FragColor.rgb = clamp(gl_FragColor.rgb, 0., 200.);\\n${o.leaf')
   swap('frame < 3 || frame % 2 === 0', 'true'); swap('* h * .95, .0125 * h, 1.7)', '* h * .95 * (LOOK.blur ?? 1), .0125 * h * (LOOK.wide ?? 1), 1.7)'); swap('camera.aspect > 1.2 ? .042 * bars : 0', 'LOOK.bars ?? 0')
+  swap('put(P.air, { tShadow:', 'if (LOOK.mist) M.set(...LOOK.mist); put(P.air, { tShadow:') // a snowstorm hides what is far away
   swap('T.rim.position.set(.25, .32, 1); T.rim.color.setRGB(.86, .90, 1); T.rim.intensity = lerp(1.15, .22, n)', 'if (LOOK.rim) { T.rim.position.set(...LOOK.rim.slice(0, 3)); T.rim.color.setRGB(...LOOK.rim.slice(3, 6)); T.rim.intensity = LOOK.rim[6] }')
   swap('|Pig|Butterfly)$/, hsl', '|Pig|Butterfly|Santa|Reindeer|Sleigh|Gift)$/, hsl')
   swap('Object.assign(v2, { show,', 'Object.assign(v2, { dress, std, kinds: { PLAIN, WOOD, PAINTED, STONE, METAL, CLOTH, SAND }, movers, noRay, show,')

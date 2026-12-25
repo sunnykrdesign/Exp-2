@@ -4,11 +4,12 @@
     python3 merge.py --script   writes crash-script.md again after a change in crash.json
 crash.json lists everything that is heard, when, and the name each new file must have in audio/crash/ (mp3, wav, m4a, ogg or flac).
 What is missing is left out, so this can be run after every new file. The silent videos are never changed.
+--story snowman does the same for The Snowman's Only Rule, with snowman.json and audio/snowman/ (the page of words is only for the first).
 --audio <dir> looks for the new files somewhere else, --out <dir> writes somewhere else."""
 import json, os, subprocess, sys, re, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); opt = lambda n, d: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
-S, R = json.load(open(f'{HERE}/crash.json', encoding='utf8')), 48000
-NEW, OLD, OUT, NAME, L = opt('--audio', f'{HERE}/audio/crash'), f'{HERE}/audio', opt('--out', HERE), 'the-night-santa-crashed', S['length']
+STORY = opt('--story', 'crash'); S, R = json.load(open(f'{HERE}/{STORY}.json', encoding='utf8')), 48000
+NEW, OLD, OUT, NAME, L = opt('--audio', f'{HERE}/audio/{STORY}'), f'{HERE}/audio', opt('--out', HERE), S.get('name', 'the-night-santa-crashed'), S['length']
 notes, db = [], lambda d: 10 ** (d / 20)
 
 def ff(args, data=None): return subprocess.run(['ffmpeg', '-v', 'error', *args], input=data, capture_output=True, check=True)
@@ -54,7 +55,7 @@ def cut(x, texts): # one long take becomes single lines: of all the pauses, take
     for i in range(n, 0, -1): k = back[i, j]; ends.append((sp[k][0], sp[j - 1][1])); j = k
     return ends[::-1]
 def voices():
-    track, busy, seen = np.zeros((L * R, 2), np.float32), np.zeros(L * R, np.float32), []; parts = {}
+    track, busy, seen = np.zeros((int(L * R), 2), np.float32), np.zeros(int(L * R), np.float32), []; parts = {}
     for who, v in S['voices'].items():
         mine = [l for l in S['lines'] if l['who'] == who]; take = find(v['file']) if 'file' in v else None
         if take:
@@ -86,12 +87,12 @@ def loop(x, n): # long enough, joined softly
     while len(out) < n: out = np.concatenate([out[:-w], out[-w:] * np.sqrt(1 - k) + x[:w] * np.sqrt(k), x[w:]])
     return out[:n].copy()
 def effects():
-    track, seen = np.zeros((L * R, 2), np.float32), []
+    track, seen = np.zeros((int(L * R), 2), np.float32), []
     for e in S['effects']:
         if e.get('make') == 'bells':
             for t, *q in e['at']: lay(track, bells(t, *q), t)
             continue
-        path = find(e['file']) if 'file' in e else find(e['have'], OLD); seen.append((e, path))
+        path = find(e['file']) if 'file' in e else find(e['have'], OLD) or find(e['have']); seen.append((e, path))
         if not path: continue
         x = load(path, e.get('filter'))
         if 'bed' in e: a, b = e['bed']; q = loop(x, int((b - a) * R)); lay(track, fade(q * (db(e['level']) / rms(q)), .8, 1.2), a); continue
@@ -111,8 +112,8 @@ def music(busy):
     else: # until there is new music: the first film's, begun twice, so that its swell (20 s in) comes when Bram flies past the moon
         old = load(f'{OLD}/music.mp3'); a, mono, best = 21.2, old.mean(1), (-9, 0); w = R // 2; ref = mono[int(a * R):int(a * R) + w:8]
         for g in range(0, int(.7 * R), 48): q = mono[g:g + w:8]; best = max(best, (float(ref @ q / (np.linalg.norm(ref) * np.linalg.norm(q) + 1e-9)), g))
-        i, g, w = int(a * R), best[1], int(.3 * R); k = np.linspace(0, 1, w)[:, None]; two = old[g:]; x = np.concatenate([old[:i], old[i:i + w] * np.sqrt(1 - k) + two[:w] * np.sqrt(k), two[w:]]); x = loop(x, L * R)
-    out = np.zeros((L * R, 2), np.float32); x = x[:L * R]; lay(out, fade(x * (db(m['level']) / rms(x)), .01, .8), 0)
+        i, g, w = int(a * R), best[1], int(.3 * R); k = np.linspace(0, 1, w)[:, None]; two = old[g:]; x = np.concatenate([old[:i], old[i:i + w] * np.sqrt(1 - k) + two[:w] * np.sqrt(k), two[w:]]); x = loop(x, int(L * R))
+    out = np.zeros((int(L * R), 2), np.float32); x = x[:int(L * R)]; lay(out, fade(x * (db(m['level']) / rms(x)), .01, .8), 0)
     if path and 'shape' in m: t, d = zip(*m['shape']); out *= (10 ** (np.interp(np.arange(len(out)) / R, t, d) / 20))[:, None].astype(np.float32) # louder and softer by hand, in dB
     duck = mean(busy, 14400); lv = np.sqrt(mean((out ** 2).mean(1), R)) + 1e-6
     return (out * (1 + (np.minimum(.6, db(-29) / lv) - 1) * duck)[:, None]).astype(np.float32), path # about 12 dB under the voice while somebody speaks
@@ -236,7 +237,7 @@ The words are already written on the picture, in both videos. If you change a li
 `merge.py` keeps the music quiet while somebody speaks and sets the whole sound to {dash}14 LUFS, a usual loudness for online video. All times and loudness values are in `crash.json`. After a change there, `python3 merge.py --script` writes this page again.
 '''
 def main():
-    if '--script' in sys.argv: open(f'{HERE}/crash-script.md', 'w', encoding='utf8').write(script()); return print('wrote crash-script.md')
+    if '--script' in sys.argv and STORY == 'crash': open(f'{HERE}/crash-script.md', 'w', encoding='utf8').write(script()); return print('wrote crash-script.md')
     voice, busy, lines = voices(); fx, used = effects(); fx *= (1 - (1 - db(-4)) * mean(busy, 14400))[:, None].astype(np.float32); tune, path = music(busy); report(lines, used, path)
     if '--check' in sys.argv: return
     os.makedirs(OUT, exist_ok=True); mix = voice + fx + tune; n = int(.4 * R); mix[-n:] *= np.linspace(1, 0, n)[:, None] ** 1.5; raw = mix.astype(np.float32).tobytes(); src = ['-f', 'f32le', '-ar', str(R), '-ac', '2', '-i', '-']; aim = 'loudnorm=I=-14:TP=-1.5:LRA=11'

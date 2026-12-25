@@ -1,0 +1,680 @@
+{
+ "title": "The Snowman's Only Rule",
+ "name": "the-snowmans-only-rule",
+ "stage": "crash",
+ "length": 58.5,
+ "story": "A snowman has only one rule: stay away from fire. Bram the dwarf builds one on Christmas Eve, so he won't be alone, and gives him his own hat. That night the smallest lamb walks into a snowstorm. Bram goes after her, finds her, and loses his way when the wind blows out his lantern. Back at the farm somebody notices. The snowman takes the lantern from its hook and holds it up all night long, although it melts him. Bram sees the light and comes home.",
+ "twist": "In the morning there is only a heap of snow, a hat, and one twig that still holds up the lantern. So Bram gathers up every last bit of him and starts again. It is the same snow, and it is the same snowman.",
+ "clues": "In the very first picture he already looks at the lantern as if he knew what is coming. When Bram walks off with his back turned, the snowman blinks. And at the end he carries the lantern again, but on a very long stick.",
+ "shots": {
+  "rule": 0,
+  "title": 4.7,
+  "build": 6.9,
+  "hat": 10.4,
+  "storm": 13.9,
+  "search": 17.4,
+  "lost": 21.4,
+  "notice": 25.6,
+  "choice": 28.7,
+  "hold": 33.4,
+  "seen": 39.4,
+  "fading": 42.5,
+  "gone": 44.5,
+  "again": 47.6,
+  "back": 50.5,
+  "end": 53.7
+ },
+ "seen": {
+  "rule": "A snowman in a red hat looks at a lantern beside his cheek. He does not trust it. A drop runs down his face.",
+  "title": "The farm on Christmas Eve. Title: The Snowman's Only Rule.",
+  "build": "Bram sets the last snowball on top. Two eyes, a carrot, a smile.",
+  "hat": "He gives the snowman his own hat and goes in. As soon as nobody looks, the snowman blinks.",
+  "storm": "A very small lamb walks out into the snowstorm, all alone.",
+  "search": "Bram and the dog lean into the wind. A gust blows out his lantern.",
+  "lost": "He holds the lamb. Left, right: everything is white.",
+  "notice": "Back at the farm the snowman opens his eyes and looks out into the storm. Then he looks at the lantern.",
+  "choice": "He reaches out, waits, and takes the flame.",
+  "hold": "He holds the lantern up in the storm, as high as he can. He begins to melt.",
+  "seen": "Far away in the white, Bram sees a small golden light and walks towards it.",
+  "fading": "The snowman is almost gone. He is still smiling.",
+  "gone": "Morning. A heap of snow, a hat, a carrot, and one twig that still holds up the lantern. Bram kneels down.",
+  "again": "Sunrise. Bram, the dog and the lamb roll a new snowball.",
+  "back": "Bram puts the hat back on. A moment. A blink.",
+  "end": "All of them together. The snowman holds the lantern again, on a very long stick."
+ },
+ "voices": {
+  "narrator": {
+   "name": "George",
+   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+   "model_id": "eleven_v4",
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "file": "narrator"
+  },
+  "bram": {
+   "name": "Fjalar, a gruff Scottish dwarf, voice ID `TLS15X9bCEDl1vGoUK57`",
+   "model_id": "eleven_v4",
+   "stability": 0.4,
+   "similarity_boost": 0.75
+  }
+ },
+ "lines": [
+  {
+   "id": "01",
+   "who": "narrator",
+   "at": 0.35,
+   "until": 2.95,
+   "say": "A snowman has only one rule.",
+   "tts": "[calm, low storyteller voice] A snowman has only ONE rule.",
+   "show": [
+    [
+     0.3,
+     2.95,
+     "A snowman has *only one rule.*"
+    ]
+   ]
+  },
+  {
+   "id": "02",
+   "who": "narrator",
+   "at": 3.1,
+   "until": 4.65,
+   "say": "Stay away from fire.",
+   "tts": "[quiet, serious] Stay away from fire.",
+   "show": [
+    [
+     3.05,
+     4.7,
+     "Stay away from *fire.*"
+    ]
+   ]
+  },
+  {
+   "id": "03",
+   "who": "narrator",
+   "at": 6.95,
+   "until": 10.4,
+   "say": "Bram built him on Christmas Eve, so he wouldn't be alone.",
+   "tts": "[warm] Bram built him on Christmas Eve, so he wouldn't be alone.",
+   "show": [
+    [
+     6.95,
+     8.75,
+     "Bram built him on Christmas Eve,"
+    ],
+    [
+     8.8,
+     10.4,
+     "so he *wouldn’t be alone.*"
+    ]
+   ]
+  },
+  {
+   "id": "04",
+   "who": "narrator",
+   "at": 10.95,
+   "until": 12.85,
+   "say": "He even gave him his own hat.",
+   "tts": "[tender, amused] He even gave him his own hat.",
+   "show": [
+    [
+     10.9,
+     12.9,
+     "He even gave him *his own hat.*"
+    ]
+   ]
+  },
+  {
+   "id": "05",
+   "who": "narrator",
+   "at": 14.05,
+   "until": 17.3,
+   "say": "That night, the smallest lamb walked into the storm.",
+   "tts": "[hushed, worried] That night, the smallest lamb walked into the storm.",
+   "show": [
+    [
+     14.0,
+     15.7,
+     "That night, the *smallest lamb*"
+    ],
+    [
+     15.75,
+     17.35,
+     "walked into the storm."
+    ]
+   ]
+  },
+  {
+   "id": "06",
+   "who": "narrator",
+   "at": 17.6,
+   "until": 19.25,
+   "say": "So Bram went after her.",
+   "tts": "[firm] So Bram went after her.",
+   "show": [
+    [
+     17.55,
+     19.3,
+     "So Bram went after her."
+    ]
+   ]
+  },
+  {
+   "id": "07",
+   "who": "narrator",
+   "at": 19.75,
+   "until": 21.4,
+   "say": "And the wind took his light.",
+   "tts": "[tense] And the wind took his light.",
+   "show": [
+    [
+     19.7,
+     21.4,
+     "And the wind *took his light.*"
+    ]
+   ]
+  },
+  {
+   "id": "08",
+   "who": "narrator",
+   "at": 21.8,
+   "until": 22.65,
+   "say": "He found her.",
+   "tts": "[relieved] He found her.",
+   "show": [
+    [
+     21.75,
+     22.9,
+     "He found her."
+    ]
+   ]
+  },
+  {
+   "id": "09",
+   "who": "narrator",
+   "at": 23.4,
+   "until": 25.2,
+   "say": "But he couldn't find the way home.",
+   "tts": "[soft, afraid] But he couldn't find the way home.",
+   "show": [
+    [
+     23.35,
+     25.4,
+     "But he couldn’t find the *way home.*"
+    ]
+   ]
+  },
+  {
+   "id": "10",
+   "who": "narrator",
+   "at": 26.0,
+   "until": 28.55,
+   "say": "Back at the farm... somebody noticed.",
+   "tts": "[quiet, curious] Back at the farm... somebody noticed.",
+   "show": [
+    [
+     25.95,
+     27.35,
+     "Back at the farm…"
+    ],
+    [
+     27.4,
+     28.65,
+     "*somebody* noticed."
+    ]
+   ]
+  },
+  {
+   "id": "11",
+   "who": "narrator",
+   "at": 29.35,
+   "until": 30.7,
+   "say": "Only one rule.",
+   "tts": "[whispers] Only one rule.",
+   "show": [
+    [
+     29.3,
+     30.9,
+     "*Only one rule.*"
+    ]
+   ]
+  },
+  {
+   "id": "12",
+   "who": "narrator",
+   "at": 34.2,
+   "until": 37.0,
+   "say": "He held it high. All night long.",
+   "tts": "[slow, full of awe] He held it high. All night long.",
+   "show": [
+    [
+     34.15,
+     35.7,
+     "He held it *high.*"
+    ],
+    [
+     35.75,
+     37.4,
+     "All night long."
+    ]
+   ]
+  },
+  {
+   "id": "13",
+   "who": "narrator",
+   "at": 40.0,
+   "until": 42.15,
+   "say": "And far away, Bram saw it.",
+   "tts": "[hopeful] And far away, Bram saw it.",
+   "show": [
+    [
+     39.95,
+     41.2,
+     "And far away…"
+    ],
+    [
+     41.25,
+     42.45,
+     "Bram *saw it.*"
+    ]
+   ]
+  },
+  {
+   "id": "14",
+   "who": "narrator",
+   "at": 45.4,
+   "until": 47.35,
+   "say": "He had broken his only rule.",
+   "tts": "[very soft, sad] He had broken his only rule.",
+   "show": [
+    [
+     45.35,
+     47.5,
+     "He had *broken* his only rule."
+    ]
+   ]
+  },
+  {
+   "id": "15",
+   "who": "narrator",
+   "at": 47.75,
+   "until": 50.5,
+   "say": "So Bram gathered up every last bit of him...",
+   "tts": "[gentle] So Bram gathered up every last bit of him...",
+   "show": [
+    [
+     47.7,
+     49.1,
+     "So Bram gathered up"
+    ],
+    [
+     49.15,
+     50.5,
+     "*every last bit* of him…"
+    ]
+   ]
+  },
+  {
+   "id": "16",
+   "who": "narrator",
+   "at": 50.65,
+   "until": 51.85,
+   "say": "And started again.",
+   "tts": "[warm, quietly determined] And started again.",
+   "show": [
+    [
+     50.6,
+     51.95,
+     "and *started again.*"
+    ]
+   ]
+  },
+  {
+   "id": "17",
+   "who": "bram",
+   "at": 51.95,
+   "until": 54.2,
+   "say": "There you are!",
+   "tts": "[moved, relieved, soft chuckle] There you are!",
+   "show": [
+    [
+     52.3,
+     53.7,
+     "“*There you are!*”"
+    ]
+   ]
+  },
+  {
+   "id": "18",
+   "who": "narrator",
+   "at": 54.25,
+   "until": 57.7,
+   "say": "The warmest heart in the village... was made of snow.",
+   "tts": "[warm, soft, closing the book] The warmest heart in the village... was made of snow.",
+   "show": []
+  }
+ ],
+ "effects": [
+  {
+   "file": "fx-blizzard",
+   "seconds": 12,
+   "what": "The snowstorm",
+   "prompt": "Howling blizzard at night on an open field, strong gusting snowstorm wind, no music, no voices",
+   "bed": [
+    13.4,
+    29.2
+   ],
+   "level": -31
+  },
+  {
+   "have": "fx-blizzard",
+   "what": "The storm, further off at the farm",
+   "filter": "lowpass=f=1400",
+   "bed": [
+    28.2,
+    42.8
+   ],
+   "level": -32
+  },
+  {
+   "file": "fx-lamb",
+   "seconds": 1,
+   "what": "The smallest lamb",
+   "prompt": "One cute baby lamb bleats once, short and small, close, clean",
+   "at": [
+    [
+     13.95,
+     -23
+    ],
+    [
+     22.75,
+     -25
+    ],
+    [
+     53.0,
+     -28
+    ]
+   ]
+  },
+  {
+   "file": "fx-blowout",
+   "seconds": 1,
+   "what": "The wind blows out his lantern",
+   "prompt": "A lantern flame is blown out by one sharp gust of wind, soft puff and a faint hiss",
+   "at": [
+    [
+     19.72,
+     -17
+    ]
+   ]
+  },
+  {
+   "file": "fx-drop",
+   "seconds": 0.8,
+   "what": "A drop of him on the hot lantern",
+   "prompt": "One single water drop falls and lands on warm metal with a tiny sizzle, close, quiet room",
+   "at": [
+    [
+     2.98,
+     -26
+    ],
+    [
+     31.1,
+     -24
+    ],
+    [
+     37.6,
+     -26
+    ],
+    [
+     38.5,
+     -25
+    ],
+    [
+     43.0,
+     -25
+    ],
+    [
+     43.9,
+     -26
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-step",
+   "what": "Steps in the snow",
+   "at": [
+    [
+     12.95,
+     -27
+    ],
+    [
+     13.4,
+     -29
+    ],
+    [
+     17.5,
+     -30
+    ],
+    [
+     17.98,
+     -31
+    ],
+    [
+     18.46,
+     -30
+    ],
+    [
+     18.94,
+     -31
+    ],
+    [
+     19.42,
+     -30
+    ],
+    [
+     44.6,
+     -28
+    ],
+    [
+     45.08,
+     -29
+    ],
+    [
+     47.7,
+     -29
+    ],
+    [
+     48.2,
+     -30
+    ],
+    [
+     48.7,
+     -29
+    ],
+    [
+     49.2,
+     -30
+    ],
+    [
+     49.7,
+     -29
+    ],
+    [
+     50.2,
+     -30
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-flump",
+   "what": "The head goes on; later a new snowball",
+   "at": [
+    [
+     7.93,
+     -23
+    ],
+    [
+     50.45,
+     -31
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-clink",
+   "what": "The lantern leaves its hook",
+   "at": [
+    [
+     31.1,
+     -27
+    ]
+   ]
+  },
+  {
+   "have": "pop",
+   "filter": "atrim=1.0:2.4,asetpts=N/SR/TB,highpass=f=900",
+   "what": "A little chime: his eyes, his nose, the hat, and when he wakes",
+   "at": [
+    [
+     8.3,
+     -31
+    ],
+    [
+     8.78,
+     -30
+    ],
+    [
+     11.75,
+     -28
+    ],
+    [
+     13.25,
+     -31
+    ],
+    [
+     51.75,
+     -24
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-magic",
+   "what": "He is back",
+   "at": [
+    [
+     51.7,
+     -26,
+     0,
+     1.6
+    ]
+   ]
+  },
+  {
+   "have": "amb",
+   "filter": "lowpass=f=700,lowpass=f=700,highpass=f=90",
+   "what": "A still winter night",
+   "bed": [
+    0,
+    14
+   ],
+   "level": -40
+  },
+  {
+   "have": "amb",
+   "filter": "highpass=f=200",
+   "what": "A quiet morning with the first birds",
+   "bed": [
+    44.2,
+    58.5
+   ],
+   "level": -37
+  },
+  {
+   "make": "bells",
+   "what": "Sleigh bells",
+   "at": [
+    [
+     4.75,
+     8,
+     0.2,
+     0.16
+    ],
+    [
+     53.9,
+     16,
+     0.2,
+     0.12
+    ]
+   ]
+  }
+ ],
+ "music": {
+  "file": "music",
+  "level": -17,
+  "length_ms": 60000,
+  "model_id": "eleven_music_v2_5",
+  "prompt": "Original instrumental orchestral film score for a one-minute animated Christmas story, tender and moving, no vocals, exactly 59 seconds. 0 to 6 seconds: a lone celesta and soft music box, quiet and a little mysterious. 6 to 13 seconds: warm, cosy pizzicato strings, clarinet and light sleigh bells, two friends in the snow. 13 to 24 seconds: a snowstorm, uneasy tremolo strings, low cellos, slowly rising worry, no drums. 24 to 31 seconds: nearly silent, single high piano notes over a held string note, a brave decision. 31 to 40 seconds: a huge, heartfelt orchestral swell with soaring strings, French horns and wordless choir, noble and full of hope, peaking at 36 seconds. 40 to 47 seconds: it falls away to a lonely solo piano and one cello, heartbreaking and quiet. 47 to 53 seconds: sunrise, gentle strings, harp and glockenspiel grow with new hope. 53 to 59 seconds: the cosy theme returns warm and full with sleigh bells and ends on one glowing final chord.",
+  "shape": [
+   [
+    20.5,
+    0
+   ],
+   [
+    22.5,
+    -6
+   ],
+   [
+    25,
+    -7
+   ],
+   [
+    25.8,
+    0
+   ],
+   [
+    31.5,
+    2
+   ],
+   [
+    34,
+    8
+   ],
+   [
+    37.5,
+    8
+   ],
+   [
+    39.6,
+    1
+   ],
+   [
+    42.6,
+    1
+   ],
+   [
+    44,
+    0
+   ],
+   [
+    47.4,
+    1
+   ],
+   [
+    48.4,
+    6
+   ],
+   [
+    53.5,
+    8
+   ],
+   [
+    56,
+    11
+   ],
+   [
+    58.5,
+    15
+   ]
+  ]
+ }
+}

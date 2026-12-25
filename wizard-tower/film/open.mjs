@@ -1,9 +1,14 @@
 /* Opens ../index.html with a film's story acted out inside it. Needs playwright; the npm packages come from <deps dir> in FILM_DEPS or from node_modules here. */
 import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'
 const { chromium } = createRequire(import.meta.url)('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), D = process.env.FILM_DEPS || path.join(here, 'node_modules')
+const script = story => { // a story whose list names a "stage" plays with that film's people, snow and light, and brings only its own shots and titles
+  const read = f => fs.readFileSync(path.join(here, f), 'utf8'), list = path.join(here, story + '.json'), stage = fs.existsSync(list) && JSON.parse(read(story + '.json')).stage; if (!stage) return read(story + '.js')
+  const cut = (s, a, b, to) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw Error('stage changed, cannot find: ' + a); return s.slice(0, i) + to + s.slice(j) }
+  return cut(cut(read(stage + '.js'), 'function titles(T) {', 'const film = {', ''), 'const SHOTS = {', 'const NAMES =', read(story + '.js') + '\n')
+}
 export async function openFilm({ story = 'film', tall = false, quality = 1, width = 1000, height = 1000 } = {}) {
   let html = fs.readFileSync(path.join(here, '../index.html'), 'utf8'); const swap = (a, b) => { if (html.split(a).length !== 2) throw Error('scene changed, cannot find: ' + a); html = html.replace(a, () => b) }
-  swap('renderer.setAnimationLoop(() => {', 'const pageLoop = (() => {'); swap("$('msg').remove()", fs.readFileSync(path.join(here, story + '.js'), 'utf8'))
+  swap('renderer.setAnimationLoop(() => {', 'const pageLoop = (() => {'); swap("$('msg').remove()", script(story))
   // the patch's ordinary small pumpkins would spoil the story, so sink them out of sight; film.js plants big ones
   swap("at(q, .08, z, 0, rnd(0, 3), 0, s)", "at(q, -1.2, z, 0, rnd(0, 3), 0, s * .5)"); swap("at(q, .08 + .32 * s, z, .2)", "at(q, -1.2, z, .2)")
   const list = path.join(here, story + '.json'); if (fs.existsSync(list)) { (await import('./winter.mjs')).winter(swap); swap('</head>', `<script>window.STORY = ${fs.readFileSync(list, 'utf8')}</script></head>`) } // a story in the cinematic version, with its times and lines in a list of its own
