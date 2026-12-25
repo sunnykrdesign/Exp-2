@@ -1,0 +1,21 @@
+/* Opens ../index.html with a film's story acted out inside it. Needs playwright; the npm packages come from <deps dir> in FILM_DEPS or from node_modules here. */
+import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'
+const { chromium } = createRequire(import.meta.url)('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), D = process.env.FILM_DEPS || path.join(here, 'node_modules')
+export async function openFilm({ story = 'film', tall = false, quality = 1, width = 1000, height = 1000 } = {}) {
+  let html = fs.readFileSync(path.join(here, '../index.html'), 'utf8'); const swap = (a, b) => { if (html.split(a).length !== 2) throw Error('scene changed, cannot find: ' + a); html = html.replace(a, () => b) }
+  swap('renderer.setAnimationLoop(() => {', 'const pageLoop = (() => {'); swap("$('msg').remove()", fs.readFileSync(path.join(here, story + '.js'), 'utf8'))
+  // the patch's ordinary small pumpkins would spoil the story, so sink them out of sight; film.js plants big ones
+  swap("at(q, .08, z, 0, rnd(0, 3), 0, s)", "at(q, -1.2, z, 0, rnd(0, 3), 0, s * .5)"); swap("at(q, .08 + .32 * s, z, .2)", "at(q, -1.2, z, .2)")
+  const list = path.join(here, story + '.json'); if (fs.existsSync(list)) { (await import('./winter.mjs')).winter(swap); swap('</head>', `<script>window.STORY = ${fs.readFileSync(list, 'utf8')}</script></head>`) } // a story in the cinematic version, with its times and lines in a list of its own
+  const font = (f, p, w) => `@font-face{font-family:${f};font-weight:${w};src:url(http://film.test/dep/@fontsource/${p}/files/${p}-latin-${w}-normal.woff2)}`
+  swap('</style>', font('Nunito', 'nunito', 900) + font('Fraunces', 'fraunces', 900) + font('Schoolbell', 'schoolbell', 400) + '</style>')
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width, height } })
+  if (tall) await p.addInitScript(() => window.FILM_TALL = true)
+  p.on('pageerror', e => { console.log('ERR', e.message, e.stack?.split('\n')[1]); process.exit(1) }); p.on('console', m => m.type() === 'error' && console.log('console:', m.text().slice(0, 1500)))
+  // The signs are painted once, while the scene is being built, so the lettering has to be there first: three.js, which every script waits for, is only handed over then.
+  const lettering = () => p.evaluate(async () => { while (document.fonts.size < 2) await new Promise(r => setTimeout(r, 5)); for (const f of ['Nunito', 'Fraunces']) if (!(await document.fonts.load(`900 60px ${f}`)).length) throw Error('no font ' + f) })
+  await p.route('https://cdn.jsdelivr.net/npm/**', async r => { await lettering(); await r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(D, r.request().url().split('/npm/')[1].replace(/@[\d.]+\//, '/'))) }) })
+  await p.route('http://film.test/**', r => { const u = new URL(r.request().url()).pathname; return u.startsWith('/dep/') ? r.fulfill({ contentType: 'font/woff2', body: fs.readFileSync(path.join(D, u.slice(5))) }) : r.fulfill({ contentType: 'text/html', body: html }) })
+  await p.goto('http://film.test/'); await p.waitForFunction(() => window.film, null, { timeout: 60000 }); await p.evaluate(q => film.ready(q), quality)
+  return { b, p }
+}

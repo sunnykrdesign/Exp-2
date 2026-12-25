@@ -3,5 +3,5 @@
   "private": true,
   "type": "module",
   "scripts": { "film": "bash make.sh" },
-  "dependencies": { "@fontsource/fraunces": "5.3.2", "@fontsource/nunito": "5.3.1", "playwright": "*", "three": "0.170.0" }
+  "dependencies": { "@fontsource/fraunces": "5.3.2", "@fontsource/nunito": "5.3.1", "@fontsource/schoolbell": "5.3.1", "playwright": "*", "three": "0.170.0" }
 }
