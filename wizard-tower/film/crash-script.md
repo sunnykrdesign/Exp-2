@@ -1,6 +1,6 @@
 # The Night Santa Crashed
 
-A Christmas story in 60 seconds. The two videos are finished and silent: `the-night-santa-crashed.mp4` (16:9) and `the-night-santa-crashed-vertical.mp4` (9:16).
+A Christmas story in 60 seconds. The two videos are finished and silent: `the-night-santa-crashed.mp4` (16:9) and `the-night-santa-crashed-vertical.mp4` (9:16). The same two with sound end in `-with-sound.mp4`.
 This page holds the story and everything ElevenLabs needs to give it a voice, sounds and music.
 
 ## The story
@@ -110,8 +110,8 @@ If one line does not sound right, make only that line again and save it as `voic
 | 17 | 0:41.6–0:45.0 | For one night... Bram could fly. |
 | 18 | 0:45.5–0:47.9 | At sunrise, Santa gave him a letter. |
 | 19 | 0:48.0–0:49.2 | It was his own. |
-| 20 | 0:49.8–0:53.5 | Dear Santa... I wish I could fly. Bram, age six. |
-| 21 | 0:54.0–0:55.4 | Santa never crashes. |
+| 20 | 0:49.7–0:53.8 | Dear Santa... I wish I could fly. Bram, age six. |
+| 21 | 0:54.0–0:55.5 | Santa never crashes. |
 | 22 | 0:55.8–0:57.0 | Not by accident. |
 | 23 | 0:57.4–0:59.8 | Some wishes just take a little longer. |
 
@@ -119,8 +119,8 @@ If one line does not sound right, make only that line again and save it as `voic
 
 | File | When | Voice | Text to send |
 | --- | --- | --- | --- |
-| `voice-08.mp3` | 0:21.2–0:22.9 | Santa: a jolly old man with a deep, round laugh, model `eleven_v4`, stability 0.4, similarity 0.75 | [big jolly old man, dazed] Ho... ho... [hurt] ow. |
-| `voice-16.mp3` | 0:39.1–0:40.6 | Bram: a gruff, hearty old man, model `eleven_v4`, stability 0.4, similarity 0.75 | [gruff old man, overjoyed, shouting] WOO-HOO! |
+| `voice-08.mp3` | 0:21.2–0:22.9 | Santa: Mr. Claus, voice ID `uDsPstFWFBUXjIBimV7s`, model `eleven_v4`, stability 0.4, similarity 0.75 | [quick, dazed] Ho ho, ow! |
+| `voice-16.mp3` | 0:39.1–0:40.6 | Bram: Fjalar, a gruff Scottish dwarf, voice ID `TLS15X9bCEDl1vGoUK57`, model `eleven_v4`, stability 0.4, similarity 0.75 | [overjoyed, shouting] WOO-HOO! |
 
 Search the ElevenLabs voice library for these two. If you would rather not, let George say both lines.
 
@@ -131,7 +131,7 @@ Search the ElevenLabs voice library for these two. If you would rather not, let 
 | File | Seconds | Prompt | Used for |
 | --- | --- | --- | --- |
 | `fx-fall.mp3` | 2.5 | Cartoon falling whistle of something heavy tumbling down from the night sky, long and descending, with rushing wind, no impact at the end | Santa tumbles out of the sky; later the light comes down behind Bram |
-| `fx-hammer.mp3` | 0.6 | One single hammer blow on a wooden post outdoors in winter, close and dry | Bram hammers in the sign, three blows |
+| `fx-hammer.mp3` | 1 | Loud single wooden mallet hit on a wooden stake, solid knock, close-up | Bram hammers in the sign, three blows |
 | `fx-creak.mp3` | 1 | Small rusty metal letterbox lid creaks open slowly | The letter box opens |
 | `fx-boom.mp3` | 2.5 | Something heavy crashes into deep snow not far away, big soft boom with a low rumbling tail | The crash behind Bram |
 | `fx-slam.mp3` | 0.6 | Small metal letterbox lid slams shut once, sharp and hollow | The letter box slams shut |

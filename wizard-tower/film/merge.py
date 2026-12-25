@@ -104,12 +104,16 @@ def effects():
 # ---- music ----
 def music(busy):
     m = S['music']; path = find(m['file'])
-    if path: x = load(path)
+    if path:
+        x = load(path)
+        if 'tail' in m and len(x) > (m['tail'][0] + 1) * R: # the last chord is drawn out, so that it ends with the picture
+            t, k = m['tail']; i, w = int(t * R), int(.08 * R); q = through(x[i:], f'atempo={max(.5, 1 / k):.4f}'); g = np.linspace(0, 1, w)[:, None]; x = np.concatenate([x[:i], x[i:i + w] * (1 - g) + q[:w] * g, q[w:]])
     else: # until there is new music: the first film's, begun twice, so that its swell (20 s in) comes when Bram flies past the moon
         old = load(f'{OLD}/music.mp3'); a, mono, best = 21.2, old.mean(1), (-9, 0); w = R // 2; ref = mono[int(a * R):int(a * R) + w:8]
         for g in range(0, int(.7 * R), 48): q = mono[g:g + w:8]; best = max(best, (float(ref @ q / (np.linalg.norm(ref) * np.linalg.norm(q) + 1e-9)), g))
         i, g, w = int(a * R), best[1], int(.3 * R); k = np.linspace(0, 1, w)[:, None]; two = old[g:]; x = np.concatenate([old[:i], old[i:i + w] * np.sqrt(1 - k) + two[:w] * np.sqrt(k), two[w:]]); x = loop(x, L * R)
     out = np.zeros((L * R, 2), np.float32); x = x[:L * R]; lay(out, fade(x * (db(m['level']) / rms(x)), .01, .8), 0)
+    if path and 'shape' in m: t, d = zip(*m['shape']); out *= (10 ** (np.interp(np.arange(len(out)) / R, t, d) / 20))[:, None].astype(np.float32) # louder and softer by hand, in dB
     duck = mean(busy, 14400); lv = np.sqrt(mean((out ** 2).mean(1), R)) + 1e-6
     return (out * (1 + (np.minimum(.6, db(-29) / lv) - 1) * duck)[:, None]).astype(np.float32), path # about 12 dB under the voice while somebody speaks
 
@@ -132,7 +136,7 @@ def script(): # crash-script.md: the whole script in words, made from crash.json
     j = lambda x: json.dumps(x, ensure_ascii=False)
     return f'''# {S['title']}
 
-A Christmas story in {L} seconds. The two videos are finished and silent: `{NAME}.mp4` (16:9) and `{NAME}-vertical.mp4` (9:16).
+A Christmas story in {L} seconds. The two videos are finished and silent: `{NAME}.mp4` (16:9) and `{NAME}-vertical.mp4` (9:16). The same two with sound end in `-with-sound.mp4`.
 This page holds the story and everything ElevenLabs needs to give it a voice, sounds and music.
 
 ## The story
@@ -233,13 +237,13 @@ The words are already written on the picture, in both videos. If you change a li
 '''
 def main():
     if '--script' in sys.argv: open(f'{HERE}/crash-script.md', 'w', encoding='utf8').write(script()); return print('wrote crash-script.md')
-    voice, busy, lines = voices(); fx, used = effects(); tune, path = music(busy); report(lines, used, path)
+    voice, busy, lines = voices(); fx, used = effects(); fx *= (1 - (1 - db(-4)) * mean(busy, 14400))[:, None].astype(np.float32); tune, path = music(busy); report(lines, used, path)
     if '--check' in sys.argv: return
     os.makedirs(OUT, exist_ok=True); mix = voice + fx + tune; n = int(.4 * R); mix[-n:] *= np.linspace(1, 0, n)[:, None] ** 1.5; raw = mix.astype(np.float32).tobytes(); src = ['-f', 'f32le', '-ar', str(R), '-ac', '2', '-i', '-']; aim = 'loudnorm=I=-14:TP=-1.5:LRA=11'
     seen = subprocess.run(['ffmpeg', '-hide_banner', *src, '-af', aim + ':print_format=json', '-f', 'null', '-'], input=raw, capture_output=True, check=True).stderr.decode(); q = json.loads(seen[seen.rindex('{'):seen.rindex('}') + 1]) # measured first, so that the loudness is set once and does not wander
     wav = f'{OUT}/{NAME}.wav'; ff(['-y', *src, '-af', f"{aim}:measured_I={q['input_i']}:measured_TP={q['input_tp']}:measured_LRA={q['input_lra']}:measured_thresh={q['input_thresh']}:offset={q['target_offset']}:linear=true,aresample={R}", wav], raw)
     for l, src_, long, pace in lines:
-        if src_: i = int(l['at'] * R); j = i + int(long / pace * R); d = 20 * np.log10(rms(voice[i:j]) / rms((tune + fx)[i:j])); d < 8 and print(f"NOTE line {l['id']} is only {d:.0f} dB louder than what is under it")
+        if src_: i = int(l['at'] * R); j = i + int(long / pace * R); v = voice[i:j]; e = np.abs(v).max(1); d = 20 * np.log10(rms(v[e > e.max() * .08]) / rms((tune + fx)[i:j])); d < 7 and print(f"NOTE line {l['id']} is only {d:.0f} dB louder than what is under it")
     for tall in ('', '-vertical'):
         film = f'{HERE}/{NAME}{tall}.mp4'
         if os.path.exists(film): ff(['-y', '-i', film, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', f'{OUT}/{NAME}{tall}-with-sound.mp4']); print('wrote', f'{OUT}/{NAME}{tall}-with-sound.mp4')
