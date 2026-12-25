@@ -12,7 +12,9 @@ swap('</style>', font('Nunito', 'nunito', 900) + font('Fraunces', 'fraunces', 90
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1000, height: 1000 } })
 if (has('--tall')) await p.addInitScript(() => window.FILM_TALL = true)
 p.on('pageerror', e => { console.log('ERR', e.message, e.stack?.split('\n')[1]); process.exit(1) })
-await p.route('https://cdn.jsdelivr.net/npm/**', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(D, r.request().url().split('/npm/')[1].replace(/@[\d.]+\//, '/'))) }))
+// The signs are painted once, while the scene is being built, so the lettering has to be there first: three.js, which every script waits for, is only handed over then.
+const lettering = () => p.evaluate(async () => { while (document.fonts.size < 2) await new Promise(r => setTimeout(r, 5)); for (const f of ['Nunito', 'Fraunces']) if (!(await document.fonts.load(`900 60px ${f}`)).length) throw Error('no font ' + f) })
+await p.route('https://cdn.jsdelivr.net/npm/**', async r => { await lettering(); await r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(D, r.request().url().split('/npm/')[1].replace(/@[\d.]+\//, '/'))) }) })
 await p.route('http://film.test/**', r => { const u = new URL(r.request().url()).pathname; return u.startsWith('/dep/') ? r.fulfill({ contentType: 'font/woff2', body: fs.readFileSync(path.join(D, u.slice(5))) }) : r.fulfill({ contentType: 'text/html', body: html }) })
 await p.goto('http://film.test/'); await p.waitForFunction(() => window.film, null, { timeout: 60000 }); await p.evaluate(() => film.ready())
 const total = await p.evaluate(() => film.frames), [k, n] = has('--part') ? opt('--part').split('/').map(Number) : [0, 1]
