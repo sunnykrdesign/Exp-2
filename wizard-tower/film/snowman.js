@@ -10,7 +10,7 @@ const man = { g: actor('Gift'), base: new THREE.Group(), mid: new THREE.Group(),
 { const g = man.g; g.add(man.base, man.mid, man.head); man.mid.add(made((b, B) => { for (const [y, z] of [[.55, 1.12], [-.05, 1.28], [-.62, 1.13]]) B.add(new THREE.IcosahedronGeometry(.17, 1), '#2b2a33', at(0, y, z), quiet(.02)) }))
   man.arms = [-1, 1].map(s => { const a = new THREE.Group(); a.position.set(s * 1.0, .35, .1); a.add(made((b, B) => twig(B))); man.mid.add(a); return a })
   man.face = faceOf(man.head, 1, { eyes: [[-.36, .20, .90], [.36, .20, .90]], brows: [[-.38, .60, .80], [.38, .60, .80]], eye: ['#1f1d26', .2, .25, .1], brow: ['#5b3d2a', .36, .07, .10] })
-  for (const m of man.face.eyes) m.children[0].geometry = made((b, B) => B.add(new THREE.SphereGeometry(.165, 9, 7), '#1f1d26', null, quiet(.01))).geometry // round pieces of coal
+  for (const m of man.face.eyes) { m.geometry = made((b, B) => B.add(new THREE.SphereGeometry(.165, 10, 8), '#1f1d26', null, quiet(.01))).geometry; m.children[0].position.set(-.055, .065, .13) } // round pieces of coal
   man.nose = carrotOf(man.head); man.nose.position.set(0, -.04, .82); man.grin = Array.from({ length: 5 }, () => { const m = made((b, B) => B.add(new THREE.IcosahedronGeometry(.075, 1), '#2b2a33', null, quiet(0))); man.head.add(m); return m }); man.hat = capOf(man.head); man.hat.position.set(0, .90, -.08); man.hat.scale.setScalar(1.02) }
 const cap = actor('Gift'), capBody = capOf(cap); capBody.scale.setScalar(U1)
 const carrot = actor('Gift'); { const c = carrotOf(carrot); c.scale.setScalar(U1) }
