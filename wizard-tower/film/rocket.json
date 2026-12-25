@@ -1,0 +1,929 @@
+{
+ "title": "The Quietest Midnight",
+ "name": "the-quietest-midnight",
+ "stage": "crash",
+ "length": 180,
+ "story": "It is the last night of the year. Bram the dwarf has built the biggest and loudest rocket the village has ever seen. But when he tries a small one first, the smallest lamb runs away and hides. She is afraid of the bang. So Bram takes the bang out.",
+ "twist": "What goes up at midnight makes no sound at all. It opens into a lamb made of light. And the only loud noise of the whole night comes from the lamb herself.",
+ "clues": "The lamb runs out of the picture when the little rocket goes off, while everybody else cheers. The sign on the rocket first says Big Bang and later Shhh. And her own wool went into it.",
+ "shots": {
+  "eve": 0,
+  "title": 7.5,
+  "build": 12.5,
+  "tall": 19,
+  "loud": 25,
+  "guests": 31.5,
+  "test": 38,
+  "bang": 45,
+  "cheer": 47.5,
+  "empty": 53,
+  "prints": 59.5,
+  "found": 66,
+  "shiver": 71.5,
+  "kneel": 78.5,
+  "year": 86.5,
+  "her": 93,
+  "open": 99.5,
+  "pile": 106.5,
+  "hollow": 112.5,
+  "pocket": 118.5,
+  "wool": 125,
+  "ready": 131.5,
+  "count": 137.5,
+  "launch": 143,
+  "shut": 146.5,
+  "dark": 152,
+  "bloom": 155.2,
+  "lookup": 162.5,
+  "sky": 167.3,
+  "baa": 170.6,
+  "end": 173.6
+ },
+ "seen": {
+  "eve": "A full moon over the snowy village.",
+  "title": "The farm at night, with a tall striped rocket in the yard. Title: The Quietest Midnight.",
+  "build": "Bram hammers at the rocket.",
+  "tall": "The camera goes up, and up, to its tip.",
+  "loud": "The sign on its little door says Big Bang.",
+  "guests": "The sheep, the smallest lamb, the dog, the reindeer, and Santa, who waves.",
+  "test": "Bram lights a very small rocket and tiptoes away.",
+  "bang": "BANG! Everybody jumps. The lamb runs out of the picture.",
+  "cheer": "Bram and the others cheer.",
+  "empty": "A sheep looks round. Beside her are only small footprints.",
+  "prints": "Bram follows them with a lantern, and the dog goes ahead.",
+  "found": "The dog sits down by a bale of straw.",
+  "shiver": "The lamb trembles with her eyes shut.",
+  "kneel": "Bram kneels down and strokes her.",
+  "year": "With the lamb on his arm he stands before the rocket.",
+  "her": "He looks at the rocket, then at her.",
+  "open": "He opens the little door and takes out a black ball that says bang.",
+  "pile": "One bang after another lands on a heap. A last tiny one follows.",
+  "hollow": "Bram looks into the empty rocket and scratches his head.",
+  "pocket": "Santa pours gold dust into it.",
+  "wool": "A tuft of the lamb's wool floats in. The sign now says Shhh.",
+  "ready": "Everybody is there. Bram lights the fuse.",
+  "count": "Three: Bram and the lamb. Two: Santa and the reindeer. One: the fuse.",
+  "launch": "The rocket goes up on a trail of gold.",
+  "shut": "The lamb shuts her eyes.",
+  "dark": "Everybody looks up. Nothing.",
+  "bloom": "Without a sound a huge lamb of light opens in the sky.",
+  "lookup": "She opens her eyes and looks up.",
+  "sky": "Quiet fireworks and a heart over the farm.",
+  "baa": "BAAAA! Everybody jumps.",
+  "end": "All of them together. Happy New Year. Make it bright. Make it kind."
+ },
+ "voices": {
+  "narrator": {
+   "name": "George",
+   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+   "model_id": "eleven_v4",
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "file": "narrator"
+  },
+  "bram": {
+   "name": "Fjalar, a gruff Scottish dwarf, voice ID `TLS15X9bCEDl1vGoUK57`",
+   "model_id": "eleven_v4",
+   "stability": 0.4,
+   "similarity_boost": 0.75
+  }
+ },
+ "lines": [
+  {
+   "id": "01",
+   "who": "narrator",
+   "at": 0.9,
+   "until": 6.9,
+   "say": "It was the last night of the year, and the whole village was waiting for midnight.",
+   "tts": "It was the last night of the year, and the whole village was waiting for midnight.",
+   "show": [
+    [
+     0.85,
+     2.93,
+     "It was the last night of the year,"
+    ],
+    [
+     2.95,
+     5.97,
+     "and the whole village was *waiting for midnight.*"
+    ]
+   ]
+  },
+  {
+   "id": "02",
+   "who": "narrator",
+   "at": 13.1,
+   "until": 18.6,
+   "say": "Bram had spent all year building one thing.",
+   "tts": "Bram had spent all year building one thing.",
+   "show": [
+    [
+     13.05,
+     16.63,
+     "Bram had spent all year *building one thing.*"
+    ]
+   ]
+  },
+  {
+   "id": "03",
+   "who": "narrator",
+   "at": 19.8,
+   "until": 24.6,
+   "say": "The biggest rocket anybody had ever seen.",
+   "tts": "The biggest rocket anybody had ever seen.",
+   "show": [
+    [
+     19.75,
+     23.4,
+     "The *biggest rocket* anybody had ever seen."
+    ]
+   ]
+  },
+  {
+   "id": "04",
+   "who": "narrator",
+   "at": 25.6,
+   "until": 31.0,
+   "say": "It would be so loud, they'd hear it on the moon.",
+   "tts": "It would be so loud, they'd hear it on the moon.",
+   "show": [
+    [
+     25.55,
+     28.93,
+     "It would be *so loud,* they’d hear it on the moon."
+    ]
+   ]
+  },
+  {
+   "id": "05",
+   "who": "narrator",
+   "at": 32.1,
+   "until": 37.8,
+   "say": "Everybody came to watch. Even Santa. He had the night off.",
+   "tts": "Everybody came to watch. Even Santa. He had the night off.",
+   "show": [
+    [
+     32.05,
+     33.81,
+     "Everybody came to watch."
+    ],
+    [
+     33.83,
+     36.67,
+     "*Even Santa.* He had the night off."
+    ]
+   ]
+  },
+  {
+   "id": "06",
+   "who": "narrator",
+   "at": 38.6,
+   "until": 42.6,
+   "say": "But first, Bram tried a little one.",
+   "tts": "But first, Bram tried a little one.",
+   "show": [
+    [
+     38.55,
+     41.54,
+     "But first, Bram tried *a little one.*"
+    ]
+   ]
+  },
+  {
+   "id": "07",
+   "who": "bram",
+   "at": 48.0,
+   "until": 49.9,
+   "say": "Ha! Did you hear that?",
+   "tts": "Ha! Did you hear that?",
+   "show": [
+    [
+     47.95,
+     49.85,
+     "“Ha! *Did you hear that?*”"
+    ]
+   ]
+  },
+  {
+   "id": "08",
+   "who": "narrator",
+   "at": 53.6,
+   "until": 59.2,
+   "say": "Everybody cheered. Everybody... except one.",
+   "tts": "Everybody cheered. Everybody... except one.",
+   "show": [
+    [
+     53.55,
+     55.55,
+     "Everybody cheered."
+    ],
+    [
+     55.57,
+     58.19,
+     "Everybody… *except one.*"
+    ]
+   ]
+  },
+  {
+   "id": "09",
+   "who": "narrator",
+   "at": 60.3,
+   "until": 65,
+   "say": "The smallest lamb was gone.",
+   "tts": "The smallest lamb was gone.",
+   "show": [
+    [
+     60.25,
+     62.52,
+     "The *smallest lamb* was gone."
+    ]
+   ]
+  },
+  {
+   "id": "10",
+   "who": "narrator",
+   "at": 66.9,
+   "until": 71,
+   "say": "The dog found her first.",
+   "tts": "The dog found her first.",
+   "show": [
+    [
+     66.85,
+     68.84,
+     "The dog *found her* first."
+    ]
+   ]
+  },
+  {
+   "id": "11",
+   "who": "narrator",
+   "at": 72.4,
+   "until": 78.2,
+   "say": "She was hiding behind the straw, with her eyes shut tight.",
+   "tts": "She was hiding behind the straw, with her eyes shut tight.",
+   "show": [
+    [
+     72.35,
+     74.39,
+     "She was hiding behind the straw,"
+    ],
+    [
+     74.41,
+     76.38,
+     "with her eyes *shut tight.*"
+    ]
+   ]
+  },
+  {
+   "id": "12",
+   "who": "bram",
+   "at": 79.0,
+   "until": 81.6,
+   "say": "Ach... too loud, was it?",
+   "tts": "Ach... too loud, was it?",
+   "show": [
+    [
+     78.95,
+     81.55,
+     "“Ach… *too loud,* was it?”"
+    ]
+   ]
+  },
+  {
+   "id": "13",
+   "who": "narrator",
+   "at": 82.2,
+   "until": 86.4,
+   "say": "Every New Year, everybody else looked up. And she hid.",
+   "tts": "Every New Year, everybody else looked up. And she hid.",
+   "show": [
+    [
+     82.15,
+     85.57,
+     "Every New Year, everybody else looked up."
+    ],
+    [
+     85.59,
+     86.4,
+     "And *she hid.*"
+    ]
+   ]
+  },
+  {
+   "id": "14",
+   "who": "narrator",
+   "at": 87.6,
+   "until": 92.8,
+   "say": "Bram looked at his rocket. A whole year of work.",
+   "tts": "Bram looked at his rocket. A whole year of work.",
+   "show": [
+    [
+     87.55,
+     89.39,
+     "Bram looked at his rocket."
+    ],
+    [
+     89.41,
+     91.59,
+     "A *whole year* of work."
+    ]
+   ]
+  },
+  {
+   "id": "15",
+   "who": "narrator",
+   "at": 93.9,
+   "until": 99,
+   "say": "Then he looked at her.",
+   "tts": "Then he looked at her.",
+   "show": [
+    [
+     93.85,
+     95.56,
+     "Then he looked at *her.*"
+    ]
+   ]
+  },
+  {
+   "id": "16",
+   "who": "narrator",
+   "at": 100.2,
+   "until": 106.3,
+   "say": "So he opened it up... and took out the bang.",
+   "tts": "So he opened it up... and took out the bang.",
+   "show": [
+    [
+     100.15,
+     101.61,
+     "So he opened it up…"
+    ],
+    [
+     101.63,
+     103.47,
+     "and took out *the bang.*"
+    ]
+   ]
+  },
+  {
+   "id": "17",
+   "who": "narrator",
+   "at": 107.6,
+   "until": 112,
+   "say": "All of it.",
+   "tts": "All of it.",
+   "show": [
+    [
+     107.55,
+     108.83,
+     "*All* of it."
+    ]
+   ]
+  },
+  {
+   "id": "18",
+   "who": "narrator",
+   "at": 113.1,
+   "until": 118.2,
+   "say": "But an empty rocket won't make much of a midnight.",
+   "tts": "But an empty rocket won't make much of a midnight.",
+   "show": [
+    [
+     113.05,
+     116.04,
+     "But an *empty* rocket won’t make much of a midnight."
+    ]
+   ]
+  },
+  {
+   "id": "19",
+   "who": "narrator",
+   "at": 119.1,
+   "until": 124.7,
+   "say": "Luckily, Santa still had a little something in his pocket.",
+   "tts": "Luckily, Santa still had a little something in his pocket.",
+   "show": [
+    [
+     119.05,
+     122.94,
+     "Luckily, Santa still had *a little something* in his pocket."
+    ]
+   ]
+  },
+  {
+   "id": "20",
+   "who": "narrator",
+   "at": 125.6,
+   "until": 131,
+   "say": "And the lamb gave the softest thing she had.",
+   "tts": "And the lamb gave the softest thing she had.",
+   "show": [
+    [
+     125.55,
+     128.73,
+     "And the lamb gave *the softest thing* she had."
+    ]
+   ]
+  },
+  {
+   "id": "21",
+   "who": "narrator",
+   "at": 132.6,
+   "until": 137,
+   "say": "Then it was time.",
+   "tts": "Then it was time.",
+   "show": [
+    [
+     132.55,
+     134.33,
+     "Then it was *time.*"
+    ]
+   ]
+  },
+  {
+   "id": "22",
+   "who": "bram",
+   "at": 139.2,
+   "until": 142.95,
+   "say": "Three... two... one...",
+   "tts": "Three... two... one...",
+   "show": [
+    [
+     139.3,
+     140.55,
+     "“Three…”"
+    ],
+    [
+     140.6,
+     141.85,
+     "“two…”"
+    ],
+    [
+     141.9,
+     142.95,
+     "“*one…*”"
+    ]
+   ]
+  },
+  {
+   "id": "23",
+   "who": "narrator",
+   "at": 147.3,
+   "until": 151.8,
+   "say": "She shut her eyes, and waited for the bang.",
+   "tts": "She shut her eyes, and waited for the bang.",
+   "show": [
+    [
+     147.25,
+     150.43,
+     "She shut her eyes, and *waited for the bang.*"
+    ]
+   ]
+  },
+  {
+   "id": "24",
+   "who": "narrator",
+   "at": 157.4,
+   "until": 160.5,
+   "say": "It never came.",
+   "tts": "It never came.",
+   "show": [
+    [
+     157.35,
+     158.88,
+     "It *never* came."
+    ]
+   ]
+  },
+  {
+   "id": "25",
+   "who": "narrator",
+   "at": 162.9,
+   "until": 167.2,
+   "say": "And for the first time in her life... she looked up.",
+   "tts": "And for the first time in her life... she looked up.",
+   "show": [
+    [
+     162.85,
+     164.91,
+     "And for the first time in her life…"
+    ],
+    [
+     164.93,
+     166.24,
+     "*she looked up.*"
+    ]
+   ]
+  },
+  {
+   "id": "26",
+   "who": "narrator",
+   "at": 167.7,
+   "until": 170.6,
+   "say": "There was only one loud noise that night.",
+   "tts": "There was only one loud noise that night.",
+   "show": [
+    [
+     167.65,
+     170.42,
+     "There was only *one loud noise* that night."
+    ]
+   ]
+  },
+  {
+   "id": "27",
+   "who": "narrator",
+   "at": 174.0,
+   "until": 179.6,
+   "say": "Happy New Year. Make it bright... and make it kind.",
+   "tts": "Happy New Year. Make it bright... and make it kind.",
+   "show": []
+  }
+ ],
+ "effects": [
+  {
+   "file": "fx-fuse",
+   "seconds": 4,
+   "what": "The fuse of the little rocket, then of the big one",
+   "prompt": "A firework fuse is lit and sizzles steadily, close, bright sparks, clean, no bang, quiet night, 4 seconds",
+   "at": [
+    [
+     40.9,
+     -27
+    ],
+    [
+     134.3,
+     -29
+    ],
+    [
+     138.6,
+     -31
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-hammer",
+   "what": "Bram hammers",
+   "at": [
+    [
+     13.09,
+     -25
+    ],
+    [
+     13.87,
+     -25
+    ],
+    [
+     14.64,
+     -25
+    ],
+    [
+     15.43,
+     -25
+    ],
+    [
+     16.2,
+     -25
+    ],
+    [
+     16.98,
+     -25
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-boom",
+   "what": "The little rocket",
+   "at": [
+    [
+     45.0,
+     -7
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-creak",
+   "what": "The little door in the rocket",
+   "at": [
+    [
+     100.3,
+     -27
+    ],
+    [
+     128.7,
+     -29
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-clink",
+   "what": "Bangs, one after another",
+   "at": [
+    [
+     107.11,
+     -27
+    ],
+    [
+     107.61,
+     -27
+    ],
+    [
+     108.06,
+     -27
+    ],
+    [
+     108.41,
+     -27
+    ],
+    [
+     108.76,
+     -27
+    ],
+    [
+     109.06,
+     -27
+    ],
+    [
+     109.36,
+     -27
+    ],
+    [
+     110.76,
+     -27
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-step",
+   "what": "Steps in the snow",
+   "at": [
+    [
+     60,
+     -30
+    ],
+    [
+     60.6,
+     -30
+    ],
+    [
+     61.2,
+     -30
+    ],
+    [
+     61.8,
+     -30
+    ],
+    [
+     62.4,
+     -30
+    ],
+    [
+     63,
+     -30
+    ],
+    [
+     63.6,
+     -30
+    ],
+    [
+     64.2,
+     -30
+    ],
+    [
+     64.8,
+     -30
+    ],
+    [
+     68.2,
+     -30
+    ],
+    [
+     68.7,
+     -30
+    ],
+    [
+     69.2,
+     -30
+    ],
+    [
+     69.7,
+     -30
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-whoosh",
+   "what": "The rocket goes up",
+   "at": [
+    [
+     143.3,
+     -15
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-magic",
+   "what": "Gold: Santa's pocket, the wool, and the lamb in the sky",
+   "at": [
+    [
+     120.6,
+     -25
+    ],
+    [
+     128.0,
+     -26
+    ],
+    [
+     155.2,
+     -20
+    ],
+    [
+     167.4,
+     -26
+    ]
+   ]
+  },
+  {
+   "have": "pop",
+   "filter": "atrim=1.0:2.4,asetpts=N/SR/TB,highpass=f=900",
+   "what": "A little chime",
+   "at": [
+    [
+     23.1,
+     -28
+    ],
+    [
+     129.0,
+     -27
+    ],
+    [
+     155.3,
+     -23
+    ],
+    [
+     156.0,
+     -27
+    ],
+    [
+     163.6,
+     -28
+    ]
+   ]
+  },
+  {
+   "have": "snowman/fx-lamb",
+   "what": "The only loud noise that night",
+   "at": [
+    [
+     171.15,
+     -10
+    ]
+   ]
+  },
+  {
+   "have": "amb",
+   "filter": "lowpass=f=700,lowpass=f=700,highpass=f=90",
+   "what": "A still winter night",
+   "bed": [
+    0,
+    180
+   ],
+   "level": -41
+  },
+  {
+   "make": "bells",
+   "what": "Sleigh bells",
+   "at": [
+    [
+     7.6,
+     9,
+     0.2,
+     0.13
+    ],
+    [
+     33.9,
+     6,
+     0.2,
+     0.1
+    ],
+    [
+     173.8,
+     14,
+     0.2,
+     0.11
+    ]
+   ]
+  }
+ ],
+ "music": {
+  "file": "music",
+  "level": -17,
+  "length_ms": 180000,
+  "model_id": "eleven_music_v2_5",
+  "shape": [
+   [
+    0,
+    13
+   ],
+   [
+    6.5,
+    13
+   ],
+   [
+    8.2,
+    4
+   ],
+   [
+    20,
+    2
+   ],
+   [
+    30,
+    0
+   ],
+   [
+    53,
+    1
+   ],
+   [
+    70,
+    5
+   ],
+   [
+    72,
+    9
+   ],
+   [
+    76,
+    7
+   ],
+   [
+    98.5,
+    7
+   ],
+   [
+    100,
+    2
+   ],
+   [
+    112,
+    0
+   ],
+   [
+    124,
+    -2
+   ],
+   [
+    132,
+    -1
+   ],
+   [
+    133.5,
+    8
+   ],
+   [
+    142.8,
+    8
+   ],
+   [
+    144,
+    6
+   ],
+   [
+    154.8,
+    4
+   ],
+   [
+    155.4,
+    13
+   ],
+   [
+    161,
+    13
+   ],
+   [
+    162.5,
+    9
+   ],
+   [
+    166,
+    9
+   ],
+   [
+    168,
+    12
+   ],
+   [
+    171,
+    14
+   ],
+   [
+    172,
+    1
+   ],
+   [
+    180,
+    2
+   ]
+  ]
+ }
+}
