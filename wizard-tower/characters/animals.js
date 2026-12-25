@@ -4,13 +4,14 @@
 
      import { animal, CAST } from './animals.js'
      const lion = animal('lion'); scene.add(lion.group)
-     lion.at(3, 1, 45)                              x, z and the way it faces, in degrees; its feet stand at y = 0
-     lion.act('walk', t)                            any move of MOVES at second t; the same t always gives the same picture
-     lion.act('talk', t, { mood: 'sad', look: [.5, 0] })
-     lion.mix('stand', 'sit', k, t)                 from one move to another, k from 0 to 1
-     lion.hold('head', hat)                         puts a thing on its head, back, or in its mouth
+     lion.at(3, 1, 45)                              x, z and the way it faces, in degrees; its feet stand on lion.floor(x, z), which is 0 at first
+     lion.act('talk', t)                            any move of MOVE_NAMES at second t; the same t always gives the same picture
+     lion.act('sit', t, { mood: 'sad', see: p })    a mood of MOOD_NAMES, how much of it there is (much: .5), and a point in the world to look at
+     lion.go([[0, 0], [3, 1]], 2, 6, t)             stands, walks or runs there between second 2 and second 6, and stands again
+     lion.mix('stand', 'sit', k, t)                 from one move to another, k from 0 to 1; [t1, t2] gives each its own second, and [{ mood: 'calm' }, { mood: 'sad' }] its own mood
+     lion.hold('head', hat)                         puts a thing on its head or back, or in its mouth
 
-   In a film none of this has to be imported: a story just says cast('lion'). See the README.
+   In a film none of this has to be imported: a story just says cast('lion'). The README tells more, and index.html beside this file shows all nine.
    One unit is about a metre: Bram stands 1.24 high. Every animal faces +z. */
 import * as THREE from 'three'
 
@@ -26,7 +27,7 @@ const section = (w, h, k = .3, top = 1, low = 1) => { const a = w / 2, b = h / 2
 class Skin {
   pos = []; col = []; seed = 7
   dice(a = 0, b = 1) { this.seed = this.seed * 16807 % 2147483647; return a + (b - a) * this.seed / 2147483647 }
-  face(p, c, vary = .014) { tint.set(c).offsetHSL(0, 0, this.dice(-vary, vary)); for (let i = 1; i < p.length - 1; i++) for (const q of [p[0], p[i], p[i + 1]]) { this.pos.push(q.x, q.y, q.z); this.col.push(tint.r, tint.g, tint.b) } }
+  face(p, c, vary = .014) { tint.set(c).offsetHSL(0, 0, this.dice(-vary, vary)); for (let i = 1; i < p.length - 1; i++) if (V().subVectors(p[i], p[0]).cross(V().subVectors(p[i + 1], p[0])).length() > 1e-9) for (const q of [p[0], p[i], p[i + 1]]) { this.pos.push(q.x, q.y, q.z); this.col.push(tint.r, tint.g, tint.b) } } // a face without any area is left out
   quad(a, b, c, d, p) { // a plain colour, or { base, patch } with patches (giraffe) or spots (hyena) lying on it
     if (typeof p === 'string') return this.face([a, b, c, d], p)
     this.face([a, b, c, d], p.base); const up = b.clone().sub(a).cross(d.clone().sub(a)).normalize().multiplyScalar(.004), on = (u, v) => a.clone().lerp(b, u).lerp(d.clone().lerp(c, u), v).add(up), { rows = 1, cols = 1, gap = .12, few = 1, size = 1 } = p
@@ -251,7 +252,7 @@ export function animal(kind, { size } = {}) {
   a.eyes = group.worldToLocal(head.getWorldPosition(V())); a.ready = { sit: sitting(a), rest: lying(a), sleep: dozing(a), eat: grazing(a) }; a.speed = { walk: a.k.walk[1] / gaitOf(a, 'walk').on / a.k.walk[0] * scale, run: a.k.run[1] / gaitOf(a, 'run').on / a.k.run[0] * scale } // metres a second at which the feet do not slide
   a.floor = () => 0 // how high the ground is at (x, z); a story hands over its own
   a.at = (x, z, turn = 0, y = a.floor(x, z)) => { group.position.set(x, y, z); group.rotation.set(0, rad(turn), 0); return a }
-  a.dials = (move, t, o) => dial(a, move, t, o); a.act = (move, t, o) => set(dial(a, move, t, o)); a.mix = (from, to, k, t, o) => blend(dial(a, from, t, o), dial(a, to, t, o), soft(k, 0, 1))
+  a.dials = (move, t, o) => dial(a, move, t, o); a.act = (move, t, o) => set(dial(a, move, t, o)); a.mix = (from, to, k, t, o) => { const [t1, t2] = two(t), [o1, o2] = two(o); return blend(dial(a, from, t1, o1), dial(a, to, t2, o2), soft(k, 0, 1)) }
   const blend = (A, B, k) => { // the head turns the short way round from where it looks to where it will look; from sitting to lying the hind legs swing out to the side, like a dog's; and half-way up or down the body rises a little, so that no foot is in the ground
     if (k <= 0 || k >= 1) return set(k > 0 ? B : A); const s = mix(A, B, k), looks = () => { const r = new THREE.Quaternion(); for (let j = head; j !== group; j = j.parent) r.premultiply(j.quaternion); return r }; set(A); const look = looks(); set(B); look.slerp(looks(), k); set(s)
     const half = min(1, 5 * k, 5 * (1 - k)); for (let i = 0; i < 4; i++) if (A.legs[i * 4 + 2] * B.legs[i * 4 + 2] < 0) s.legs[i * 4] += 1.25 * sin(PI * k) * (A.fold[i] * B.fold[i]) ** 3; set(s)
@@ -263,7 +264,7 @@ export function animal(kind, { size } = {}) {
     const half = abs(legs[0].z - legs[2].z) / 2 * group.scale.y, f = along(m + half), b = along(m - half); a.at((f.x + b.x) / 2, (f.z + b.z) / 2, 0, (f.y + b.y) / 2); group.rotation.set(-Math.atan2(f.y - b.y, Math.hypot(f.x - b.x, f.z - b.z)), Math.atan2(f.x - b.x, f.z - b.z), 0, 'YXZ')
     const ease = min(.4, T / 3); return blend(dial(a, 'stand', t, o), dial(a, gait, m / a.speed[gait], o), soft(t, from, from + ease) * (1 - soft(t, to - ease, to))) }
   a.hold = (where, thing) => { spots[where].add(thing); return a }
-  a.clips = (fps = 15) => Object.keys(MOVES).map(m => clip(a, m, fps)); a.act('stand', 0); return a
+  a.clips = (fps = 60) => Object.keys(MOVES).map(m => clip(a, m, fps)); a.act('stand', 0); return a
 }
 
 /* ---------- moves ----------
@@ -306,7 +307,7 @@ const TRICKS = {
   hyena: [5.0, (t, a, s) => { const l = bump(t, .1, .4, 4.0, 4.5), ha = max(0, sin(t * TAU * 4.2)) * l, r = bump(t, 1.55, 2.05, 3.55, 4.15), roll = -1.52 * r; s.neck[0] = -.22 * l + .07 * ha; s.head = [-.22 * l + .10 * ha, 0, .12 * sin(t * 5) * l]; s.jaw = l * (.35 + .55 * ha); s.shut = .82 * l; s.raise = .4 * l; s.brow = -.4 * l; s.y = .012 * a.reach * sin(t * TAU * 4.2) * l; s.ears = [.3 * l, .2 * l, .3 * l, .2 * l]; s.tail = [.7 * l, .5 * sin(t * 11) * l, 0]
     if (t > 1.5 && t < 4.2) { s.roll = roll; s.x = -.10 * r; const f = bump(t, 1.5, 1.95, 3.6, 4.15); s.fold = Array(4).fill(f); for (let i = 0; i < 4; i++) { const w = sin(t * 13 + [0, 2.4, 3.6, 1.2][i]); s.legs.splice(i * 4, 4, i % 2 ? .12 : -.14, (i < 2 ? .55 : .25) + .45 * w, (i < 2 ? -.5 : .6) - .35 * w, .1) } s.y = 0; a.set(s); s.y = -a.low(a.group) } }],
   antelope: [4.0, (t, a, s) => { const e = bump(t, .2, 1.1, 2.6, 3.5), d = still(), R = a.reach; d.pitch = .36; d.y = -.18 * R; d.z = -.10 * R; d.step[0] = .40 * R; d.step[3] = -.16 * R; d.toe[1] = .2; d.neck = [.62, 0, 0]; d.head = [.18 + .12 * bump(t, 1.2, 1.5, 1.6, 2.0), 0, 0]; d.ears = [.2, 0, .2, 0]; d.shut = bump(t, 1.0, 1.4, 2.2, 2.5); d.raise = .3; d.tail = [.1, 0, 0]; into(s, d, e) }],
-  elephant: [4.4, (t, a, s) => { const e = bump(t, .2, 1.1, 3.1, 3.9), f = sin(t * TAU * 1.25), up = bump(t, .7, 1.0, 1.05, 1.25) + bump(t, 1.7, 2.0, 2.05, 2.25); s.nose = [2.75 * e, .10 * sin(t * 5) * e, .9 * e + .12 * sin(t * 24) * e]; s.neck[0] = -.10 * e; s.head = [-.22 * e, 0, .03 * sin(t * 5) * e]; s.jaw = .8 * bump(t, .9, 1.2, 2.9, 3.3); s.ears = [-.85 * e - .32 * f * e, 0, -.85 * e - .32 * f * e, 0]; s.step[1] = .34 * a.reach * up; s.step[0] = .16 * a.reach * up; s.toe[0] = .5 * up; s.shut = .35 * e; s.raise = .7 * e; s.tail = [.9 * e, .3 * sin(t * 6), 0]; s.pitch = -.03 * e }],
+  elephant: [4.4, (t, a, s) => { const e = bump(t, .2, 1.1, 3.1, 3.9), f = sin(t * TAU * 1.25), up = bump(t, .7, 1.0, 1.05, 1.25) + bump(t, 1.7, 2.0, 2.05, 2.25); s.nose = [2.75 * e, .10 * sin(t * 5) * e, .9 * e + .12 * sin(t * 24) * e]; s.neck[0] = -.10 * e; s.head = [-.22 * e, 0, .03 * sin(t * 5) * e]; s.jaw = .8 * bump(t, .9, 1.2, 2.9, 3.3); s.ears = [-.85 * e - .32 * f * e, 0, -.85 * e - .32 * f * e, 0]; s.step[1] = .34 * a.reach * up; s.step[0] = .16 * a.reach * up; s.toe[0] = .5 * up; s.shut = .35 * e; s.raise = .7 * e; s.tail = [.9 * e, .3 * sin(t * 6) * e, 0]; s.pitch = -.03 * e }],
   giraffe: [6.4, (t, a, s) => { const wide = bump(t, .2, 1.1, 5.2, 6.1), down = bump(t, .9, 2.0, 4.6, 5.7), R = a.reach, d = still(); s.step[0] = .20 * R * wide; s.step[2] = .60 * R * wide; s.step[3] = .20 * R * wide; s.step[5] = .60 * R * wide; s.step[1] = .06 * R * bump(t, .2, .4, .5, .7); s.step[4] = .06 * R * bump(t, .6, .8, .9, 1.1); s.pitch = .22 * wide; s.y = -.16 * R * wide; s.neck[0] = 1.98 * down; const q = bump(t, 2.2, 2.6, 3.0, 3.3) - bump(t, 3.1, 3.5, 4.0, 4.4); s.head = [-2.42 * down, .55 * q, .16 * q]; s.shut = blinks(t, 2.1, 3.15, 4.2); s.raise = .6 * down; s.jaw = .16 * down; s.ears = [0, .15 * down, 0, .15 * down]; s.tail = [.2, .5 * sin(t * TAU / 1.6), 0] }]
 }
 const MOVES = {
@@ -317,8 +318,8 @@ const MOVES = {
   talk: [4, (t, a, s) => { const j = speech(t); s.y = .004 * a.reach * wave(t, 4, 2); s.jaw = .72 * j; s.neck = [-.04 + .05 * wave(t, 4, 2, .1), .10 * wave(t, 4), 0]; s.head = [-.05 + .10 * bump(t, .25, .36, .4, .7) + .12 * bump(t, 1.34, 1.45, 1.5, 1.85) + .10 * bump(t, 2.6, 2.7, 2.75, 3.0), .12 * wave(t, 4, 1, .12), .07 * wave(t, 4, 2, .2)]; s.raise = .6 * bump(t, .2, .35, .7, .95) + .7 * bump(t, 2.5, 2.65, 3.1, 3.4); s.shut = blinks(t, 1.05, 2.4, 3.7); s.ears = [.1, .06 * wave(t, 4, 3), .1, .06 * wave(t, 4, 3)]; if (a.k.ear.sail) s.ears = [.1 * wave(t, 4, 2), 0, .1 * wave(t, 4, 2), 0]; s.tail = [.2, .3 * wave(t, 4, 2), 0]; s.nose = [.35 + .15 * wave(t, 4, 2), .25 * wave(t, 4), .3] }],
   yes: [1.6, (t, a, s) => { const w = max(0, sin(t / 1.6 * TAU * 2 - .3)) - .25; s.neck[0] = .10 * w; s.head[0] = .34 * w; s.raise = .4; s.ears = [0, .1 * w, 0, .1 * w]; s.shut = blinks(t, .15); s.tail = [.2, .3 * wave(t, 1.6), 0]; s.nose = [.2 * w, 0, 0] }],
   no: [1.6, (t, a, s) => { const w = wave(t, 1.6, 2); s.neck[1] = .14 * w; s.head = [.05, .42 * w, .05 * w]; s.brow = .35; s.shut = .15; s.ears = [.2, .16 * abs(w), .2, .16 * abs(w)]; s.tail = [.1, .2 * wave(t, 1.6), 0]; s.nose = [0, .5 * wave(t, 1.6, 2, -.08), 0] }],
-  happy: [a => .85 * sqrt(a.reach / .42), (t, a, s) => { const L = MOVES.happy[0](a), w = (n, o) => wave(t, L, n, o), R = a.reach; for (const [i, o, k] of [[0, 0, .20], [1, .5, .20], [2, .25, .09], [3, .75, .09]]) { const up = max(0, w(1, o)) ** 2; s.step[i * 3 + 1] = k * R * up; s.toe[i] = .5 * up } s.y = R * (.035 * abs(w(1)) - .02); s.roll = .045 * w(1, .25); s.x = -.03 * R * w(1, .25); s.pitch = -.05; s.neck = [-.14 + .05 * w(2), 0, .05 * w(1)]; s.head = [-.06 + .05 * w(2, .1), 0, .13 * w(1, .05)]; s.jaw = .30 + .08 * w(2); s.shut = .28; s.raise = .7; s.ears = [0, .10 + .14 * w(2), 0, .10 + .14 * w(2)]; if (a.k.ear.sail) s.ears = [-.3 + .4 * w(2), 0, -.3 + .4 * w(2), 0]; s.tail = [1.2, .7 * w(2), 0]; s.nose = [.9, .5 * w(1), .7] }],
-  hello: [2.6, (t, a, s) => { const e = bump(t, .1, .55, 2.0, 2.5), w = sin(t * TAU * 2.3) * bump(t, .45, .7, 1.8, 2.1); s.head = [-.10 * e, .10 * e, .14 * e]; s.neck[0] = -.05 * e; s.raise = .7 * e; s.jaw = .28 * bump(t, .5, .7, 1.3, 1.6); s.shut = blinks(t, .3) + .2 * e; s.tail = [.6 * e, .6 * sin(t * TAU * 2.3), 0]; if (a.k.nose) { s.nose = [2.5 * e, .85 * w, .8 * e]; s.ears = [-.6 * e, 0, -.6 * e, 0] } else { s.x = .10 * a.reach * e; s.roll = .035 * e; s.fold[1] = e; s.step[4] = .40 * a.reach * min(1, e * 4); s.legs.splice(4, 4, .20 - .14 * w, 1.34, 1.02 + .36 * w, 2.5) }
+  dance: [a => .85 * sqrt(a.reach / .42), (t, a, s) => { const L = MOVES.dance[0](a), w = (n, o) => wave(t, L, n, o), R = a.reach; for (const [i, o, k] of [[0, 0, .20], [1, .5, .20], [2, .25, .09], [3, .75, .09]]) { const up = max(0, w(1, o)) ** 2; s.step[i * 3 + 1] = k * R * up; s.toe[i] = .5 * up } s.y = R * (.035 * abs(w(1)) - .02); s.roll = .045 * w(1, .25); s.x = -.03 * R * w(1, .25); s.pitch = -.05; s.neck = [-.14 + .05 * w(2), 0, .05 * w(1)]; s.head = [-.06 + .05 * w(2, .1), 0, .13 * w(1, .05)]; s.jaw = .30 + .08 * w(2); s.shut = .28; s.raise = .7; s.ears = [0, .10 + .14 * w(2), 0, .10 + .14 * w(2)]; if (a.k.ear.sail) s.ears = [-.3 + .4 * w(2), 0, -.3 + .4 * w(2), 0]; s.tail = [1.2, .7 * w(2), 0]; s.nose = [.9, .5 * w(1), .7] }],
+  hello: [2.6, (t, a, s) => { const e = bump(t, .1, .55, 2.0, 2.5), w = sin(t * TAU * 2.3) * bump(t, .45, .7, 1.8, 2.1); s.head = [-.10 * e, .10 * e, .14 * e]; s.neck[0] = -.05 * e; s.raise = .7 * e; s.jaw = .28 * bump(t, .5, .7, 1.3, 1.6); s.shut = blinks(t, .3) + .2 * e; s.tail = [.6 * e, .6 * sin(t * TAU * 2.3) * e, 0]; if (a.k.nose) { s.nose = [2.5 * e, .85 * w, .8 * e]; s.ears = [-.6 * e, 0, -.6 * e, 0] } else { s.x = .10 * a.reach * e; s.roll = .035 * e; s.fold[1] = e; s.step[4] = .40 * a.reach * min(1, e * 4); s.legs.splice(4, 4, .20 - .14 * w, 1.34, 1.02 + .36 * w, 2.5) }
     if (a.kind === 'giraffe') { s.x = s.roll = 0; s.fold[1] = 0; s.neck = [.34 * e, 0, .20 * w]; s.head = [-.22 * e, .12 * e, -.26 * w]; s.ears = [0, .2 * w, 0, -.2 * w] } }],
   eat: [a => a.kind === 'elephant' ? 4.8 : 3.2, (t, a, s) => { const L = MOVES.eat[0](a), w = (n, o) => wave(t, L, n, o); put(s, copy(a.ready.eat)); s.shut = blinks(t, 1.2)
     if (a.kind === 'elephant') { const low = bump(t, .1, .9, 1.5, 2.1), grab = bump(t, .9, 1.4, 3.0, 3.5), up = bump(t, 1.6, 2.5, 3.0, 3.8); s.nose = [.30 * low + .10 * up, 0, .9 * grab * (1 - up) - 3.3 * up]; s.jaw = .75 * bump(t, 2.0, 2.4, 2.8, 3.1) + .25 * max(0, w(9)) * soft(t, 3.2, 3.5) * (1 - soft(t, 4.5, 4.8)); s.neck[0] = .16 * low; s.head[0] = .12 * low - .10 * up; s.ears = [.1 * w(2), 0, .1 * w(2), 0]; return }
@@ -334,6 +335,7 @@ const dozing = a => { // the head goes down to the ground, or onto the paws; a g
   const s = lying(a), paws = a.k.legs.knee?.[0] === -1; if (a.kind === 'giraffe') { for (let n = 1; n < 3.2; n += .03) { s.neck = [n, 3.2, .5]; face(a, s, .02, 2.75); a.set(s); if (a.low(a.joints.head) < .012) break } return s } if (a.k.nose) s.nose = [2.6, .2, .3]
   for (let n = .06; n < 2.2; n += .04) { s.neck = [n, .30, 0]; s.head = [-n * (paws ? .95 : .82), .30, .10]; a.set(s); if (a.low(a.k.nose ? a.joints.jaw : a.joints.head) < (a.kind === 'lion' ? .02 : paws ? a.legs[0].h * .95 : a.k.nose ? .12 : .015)) break } if (a.k.nose) s.nose = [.5, .25, .75]; return lay(a, s) }
 
+const two = v => Array.isArray(v) ? v : [v, v]
 const lines = new WeakMap(), lineOf = path => { if (path.getPointAt) return path; if (!lines.has(path)) { const c = new THREE.CatmullRomCurve3(path.map(([x, z]) => V(x, 0, z)), false, 'centripetal'); c.arcLengthDivisions = 600; lines.set(path, c) } return lines.get(path) } // a soft line through places on the ground
 
 /* ---------- moods ---------- lie over any move; k: how strongly */
@@ -352,11 +354,18 @@ function dial(a, move, t, { mood = 'calm', much = 1, look = [0, 0], see, say, sh
   if (see) { a.group.updateWorldMatrix(true, false); const p = a.group.worldToLocal(V(see.x ?? see[0], see.y ?? see[1], see.z ?? see[2])).sub(a.eyes); look = [clamp(Math.atan2(p.x, p.z), -1.35, 1.35), clamp(Math.atan2(p.y, Math.hypot(p.x, p.z)), -.9, .8)] }
   s.neck[1] += look[0] * .42; s.head[1] += look[0] * .58; s.neck[0] -= look[1] * .35; s.head[0] -= look[1] * .65; if (say !== undefined) s.jaw = say; s.shut = clamp(max(s.shut, shut), 0, 1); return s
 }
-/* The moves as three.js clips, for .glb files and for anything that plays clips. */
+/* The moves as three.js clips, for .glb files and for anything that plays clips. Every key that lies on the way between its neighbours is left out. */
+function thin(times, v, n, near) {
+  const keep = [0], last = times.length - 1, q = [0, 0, 0, 0], fits = (i, j) => { for (let m = i + 1; m < j; m++) { const u = (times[m] - times[i]) / (times[j] - times[i]); if (n === 4) { THREE.Quaternion.slerpFlat(q, 0, v, i * 4, v, j * 4, u); if (abs(q[0] * v[m * 4] + q[1] * v[m * 4 + 1] + q[2] * v[m * 4 + 2] + q[3] * v[m * 4 + 3]) < 1 - near * near / 8) return false } else for (let k = 0; k < n; k++) if (abs(lerp(v[i * n + k], v[j * n + k], u) - v[m * n + k]) > near) return false } return true }
+  for (let i = 0; i < last;) { let j = i + 1; while (j < last && j - i < 40 && fits(i, j + 1)) j++; keep.push(i = j) } return [keep.map(i => times[i]), keep.flatMap(i => v.slice(i * n, i * n + n))]
+}
 function clip(a, move, fps) {
-  const long = MOVES[move][0], L = long.call ? long(a) : long, n = max(2, Math.round(L * fps)), times = Array.from({ length: n + 1 }, (_, i) => i / n * L), track = new Map(), all = Object.values(a.joints), face = o => /^(eye|brow)/.test(o.name); a.set(still()); const first = new Map(all.map(o => [o, [o.quaternion.toArray(), o.position.toArray(), o.scale.toArray()]]))
+  const long = MOVES[move][0], L = long.call ? long(a) : long, n = max(2, Math.round(L * fps)), times = Array.from({ length: n + 1 }, (_, i) => i / n * L), track = new Map(), all = Object.values(a.joints), face = o => /^(eye|brow)/.test(o.name); a.act('stand', 0); const first = new Map(all.map(o => [o, [o.quaternion.toArray(), o.position.toArray(), o.scale.toArray()]]))
   for (const t of times) { a.act(move, t); for (const o of all) { const l = track.get(o) || track.set(o, [[], [], []]).get(o); l[0].push(...o.quaternion.toArray()); l[1].push(...o.position.toArray()); l[2].push(...o.scale.toArray()) } }
-  const moved = (v, f) => v.some((q, i) => abs(q - f[i % f.length]) > 1e-4), out = []; for (const [o, [q, p, s]] of track) { const [fq, fp, fs] = first.get(o); if (moved(q, fq)) out.push(new THREE.QuaternionKeyframeTrack(o.name + '.quaternion', times, q)); if ((o === a.joints.body || face(o) || /^leg/.test(o.name)) && moved(p, fp)) out.push(new THREE.VectorKeyframeTrack(o.name + '.position', times, p)); if (face(o) && moved(s, fs)) out.push(new THREE.VectorKeyframeTrack(o.name + '.scale', times, s)) } return new THREE.AnimationClip(move, L, out)
+  const moved = (v, f) => v.some((q, i) => abs(q - f[i % f.length]) > 1e-4), out = [], put = (Track, o, what, v, near) => { const [t, w] = thin(times, v, v.length / times.length, near); out.push(new Track(`${o.name}.${what}`, t, w)) }
+  for (const [o, [q, p, s]] of track) { const [fq, fp, fs] = first.get(o); if (moved(q, fq)) put(THREE.QuaternionKeyframeTrack, o, 'quaternion', q, .006); if ((o === a.joints.body || face(o) || /^leg/.test(o.name)) && moved(p, fp)) put(THREE.VectorKeyframeTrack, o, 'position', p, .0006); if (face(o) && moved(s, fs)) put(THREE.VectorKeyframeTrack, o, 'scale', s, .02) } return new THREE.AnimationClip(move, L, out)
 }
 export const CAST = Object.keys(KINDS), MOVE_NAMES = Object.keys(MOVES), MOOD_NAMES = Object.keys(MOODS)
 export const lengthOf = (a, move) => { const l = MOVES[move][0]; return l.call ? l(a) : l }
+/* The animal with all its moves as one .glb file. Three's GLTFExporter is handed over, so that a film does not have to load it. */
+export const glb = (kind, GLTFExporter, fps = 60) => { const a = animal(kind); a.group.userData = { name: a.name, kind, height: a.size, moves: MOVE_NAMES }; return new GLTFExporter().parseAsync(a.group, { binary: true, trs: true, onlyVisible: false, animations: a.clips(fps) }) }
