@@ -247,14 +247,21 @@ export function animal(kind, { size } = {}) {
   const near = new THREE.Matrix4(), low = (...parts) => { let y = 9; group.updateWorldMatrix(true, true); inv.copy(group.matrixWorld).invert(); for (const o of parts) o.traverse(m => { if (m.isMesh) { near.multiplyMatrices(inv, m.matrixWorld); const g = m.geometry.attributes.position; for (let i = 0; i < g.count; i++) y = min(y, p.fromBufferAttribute(g, i).applyMatrix4(near).y) } }); return y } // the lowest point of some parts, above the ground
   const a = { low, kind, name: k.name, about: k.about, trick: k.trick, group, joints, spots, k, by, bz, legs, set, ground }
   a.reach = legs[0].l1 + legs[0].l2 // how long a leg is, for steps that suit it
-  set(still()); group.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(group, true); a.natural = b.max.y; a.size = size || k.size; const scale = a.size / a.natural; group.scale.setScalar(scale)
-  a.ready = { sit: sitting(a), rest: lying(a), sleep: dozing(a), eat: grazing(a) }; a.speed = { walk: a.k.walk[1] / gaitOf(a, 'walk').on / a.k.walk[0] * scale, run: a.k.run[1] / gaitOf(a, 'run').on / a.k.run[0] * scale } // metres a second at which the feet do not slide
-  a.at = (x, z, turn = 0, y = 0) => { group.position.set(x, y, z); group.rotation.set(0, rad(turn), 0); return a }
-  a.dials = (move, t, o) => dial(a, move, t, o); a.act = (move, t, o) => set(dial(a, move, t, o)); a.mix = (from, to, q, t, o) => { // the head turns the short way round from where it looks to where it will look; from sitting to lying the hind legs swing out to the side, like a dog's; and half-way up or down the body rises a little, so that no foot is in the ground
-    const k = soft(q, 0, 1), A = dial(a, from, t, o), B = dial(a, to, t, o), s = mix(A, B, k), looks = () => { const r = new THREE.Quaternion(); for (let j = head; j !== group; j = j.parent) r.premultiply(j.quaternion); return r }; set(A); const look = looks(); set(B); look.slerp(looks(), k); set(s)
+  set(still()); group.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(group, true); a.natural = b.max.y; a.size = size || k.size; const scale = a.size / a.natural; group.scale.setScalar(scale); for (const n in spots) spots[n].scale.setScalar(1 / scale / (n === 'back' ? 1 : head.scale.x)) // so that a hat or a rider keeps its own size
+  a.eyes = group.worldToLocal(head.getWorldPosition(V())); a.ready = { sit: sitting(a), rest: lying(a), sleep: dozing(a), eat: grazing(a) }; a.speed = { walk: a.k.walk[1] / gaitOf(a, 'walk').on / a.k.walk[0] * scale, run: a.k.run[1] / gaitOf(a, 'run').on / a.k.run[0] * scale } // metres a second at which the feet do not slide
+  a.floor = () => 0 // how high the ground is at (x, z); a story hands over its own
+  a.at = (x, z, turn = 0, y = a.floor(x, z)) => { group.position.set(x, y, z); group.rotation.set(0, rad(turn), 0); return a }
+  a.dials = (move, t, o) => dial(a, move, t, o); a.act = (move, t, o) => set(dial(a, move, t, o)); a.mix = (from, to, k, t, o) => blend(dial(a, from, t, o), dial(a, to, t, o), soft(k, 0, 1))
+  const blend = (A, B, k) => { // the head turns the short way round from where it looks to where it will look; from sitting to lying the hind legs swing out to the side, like a dog's; and half-way up or down the body rises a little, so that no foot is in the ground
+    if (k <= 0 || k >= 1) return set(k > 0 ? B : A); const s = mix(A, B, k), looks = () => { const r = new THREE.Quaternion(); for (let j = head; j !== group; j = j.parent) r.premultiply(j.quaternion); return r }; set(A); const look = looks(); set(B); look.slerp(looks(), k); set(s)
     const half = min(1, 5 * k, 5 * (1 - k)); for (let i = 0; i < 4; i++) if (A.legs[i * 4 + 2] * B.legs[i * 4 + 2] < 0) s.legs[i * 4] += 1.25 * sin(PI * k) * (A.fold[i] * B.fold[i]) ** 3; set(s)
     if (s.fold.some(f => f > 0)) for (let n = 0, y; n < 2 && (y = low(...legs.map(l => l.up))) < 0; n++) { s.y -= y * half * .9; set(s) }
-    if (k > 0 && k < 1) { const n = new THREE.Quaternion(); for (let j = head.parent; j !== group; j = j.parent) n.premultiply(j.quaternion); head.quaternion.copy(n.invert().multiply(look)) } return a }
+    const n = new THREE.Quaternion(); for (let j = head.parent; j !== group; j = j.parent) n.premultiply(j.quaternion); head.quaternion.copy(n.invert().multiply(look)); return a }
+  a.go = (path, from, to, t, { move, ...o } = {}) => { // walks along places [x, z] between two moments and stands before and after; runs when there is little time; the feet never slide
+    const line = lineOf(path), far = line.getLength(), T = to - from, gait = move || (far / T > 1.8 * a.speed.walk ? 'run' : 'walk'), e = min(.5, (gait === 'run' ? .6 : .45) / T), q = clamp((t - from) / T, 0, 1)
+    const m = far * (q < e ? q * q / (2 * e * (1 - e)) : q > 1 - e ? 1 - (1 - q) ** 2 / (2 * e * (1 - e)) : (q - e / 2) / (1 - e)), along = m => { const p = line.getPointAt(clamp(m / far, 0, 1)), over = m < 0 ? m : max(0, m - far); if (over) p.addScaledVector(line.getTangentAt(m < 0 ? 0 : 1), over); p.y = a.floor(p.x, p.z); return p }
+    const half = abs(legs[0].z - legs[2].z) / 2 * group.scale.y, f = along(m + half), b = along(m - half); a.at((f.x + b.x) / 2, (f.z + b.z) / 2, 0, (f.y + b.y) / 2); group.rotation.set(-Math.atan2(f.y - b.y, Math.hypot(f.x - b.x, f.z - b.z)), Math.atan2(f.x - b.x, f.z - b.z), 0, 'YXZ')
+    const ease = min(.4, T / 3); return blend(dial(a, 'stand', t, o), dial(a, gait, m / a.speed[gait], o), soft(t, from, from + ease) * (1 - soft(t, to - ease, to))) }
   a.hold = (where, thing) => { spots[where].add(thing); return a }
   a.clips = (fps = 15) => Object.keys(MOVES).map(m => clip(a, m, fps)); a.act('stand', 0); return a
 }
@@ -327,6 +334,8 @@ const dozing = a => { // the head goes down to the ground, or onto the paws; a g
   const s = lying(a), paws = a.k.legs.knee?.[0] === -1; if (a.kind === 'giraffe') { for (let n = 1; n < 3.2; n += .03) { s.neck = [n, 3.2, .5]; face(a, s, .02, 2.75); a.set(s); if (a.low(a.joints.head) < .012) break } return s } if (a.k.nose) s.nose = [2.6, .2, .3]
   for (let n = .06; n < 2.2; n += .04) { s.neck = [n, .30, 0]; s.head = [-n * (paws ? .95 : .82), .30, .10]; a.set(s); if (a.low(a.k.nose ? a.joints.jaw : a.joints.head) < (a.kind === 'lion' ? .02 : paws ? a.legs[0].h * .95 : a.k.nose ? .12 : .015)) break } if (a.k.nose) s.nose = [.5, .25, .75]; return lay(a, s) }
 
+const lines = new WeakMap(), lineOf = path => { if (path.getPointAt) return path; if (!lines.has(path)) { const c = new THREE.CatmullRomCurve3(path.map(([x, z]) => V(x, 0, z)), false, 'centripetal'); c.arcLengthDivisions = 600; lines.set(path, c) } return lines.get(path) } // a soft line through places on the ground
+
 /* ---------- moods ---------- lie over any move; k: how strongly */
 const MOODS = {
   calm() {},
@@ -337,9 +346,11 @@ const MOODS = {
   scared(s, k) { s.brow -= .8 * k; s.raise += .9 * k; s.wide += .8 * k; s.shut *= 1 - .8 * k; s.neck[0] -= .05 * k; s.head[0] += .06 * k; s.jaw = max(s.jaw, .10 * k); s.ears = s.ears.map((v, i) => i % 2 ? lerp(v, .42, k) : lerp(v, .9, k)); s.tail = s.tail.map(v => v * (1 - k)); s.tail[0] -= .3 * k; s.y -= .02 * k * (s.fold[0] ? 0 : 1) },
   sleepy(s, k) { s.shut = max(s.shut, .58 * k); s.brow -= .3 * k; s.raise += .15 * k; s.neck[0] += .18 * k; s.head[0] += .10 * k; s.ears = s.ears.map((v, i) => i % 2 ? lerp(v, .45, k) : v) }
 }
-function dial(a, move, t, { mood = 'calm', much = 1, look = [0, 0], say, shut = 0 } = {}) { // look: [to its left, up], say: how far the mouth is open while it speaks, shut: eyes
+function dial(a, move, t, { mood = 'calm', much = 1, look = [0, 0], see, say, shut = 0 } = {}) { // look: [to its left, up], see: a point in the world to look at, say: how far the mouth is open while it speaks, shut: eyes
   if (!MOVES[move]) throw Error(`There is no move ${move}. There are: ${Object.keys(MOVES).join(', ')}`); if (!MOODS[mood]) throw Error(`There is no mood ${mood}. There are: ${Object.keys(MOODS).join(', ')}`)
-  const [long, f] = MOVES[move], L = long.call ? long(a) : long, s = still(); f((t % L + L) % L, a, s); MOODS[mood](s, much); s.neck[1] += look[0] * .42; s.head[1] += look[0] * .58; s.neck[0] -= look[1] * .35; s.head[0] -= look[1] * .65; if (say !== undefined) s.jaw = say; s.shut = clamp(max(s.shut, shut), 0, 1); return s
+  const [long, f] = MOVES[move], L = long.call ? long(a) : long, s = still(); f((t % L + L) % L, a, s); MOODS[mood](s, much)
+  if (see) { a.group.updateWorldMatrix(true, false); const p = a.group.worldToLocal(V(see.x ?? see[0], see.y ?? see[1], see.z ?? see[2])).sub(a.eyes); look = [clamp(Math.atan2(p.x, p.z), -1.35, 1.35), clamp(Math.atan2(p.y, Math.hypot(p.x, p.z)), -.9, .8)] }
+  s.neck[1] += look[0] * .42; s.head[1] += look[0] * .58; s.neck[0] -= look[1] * .35; s.head[0] -= look[1] * .65; if (say !== undefined) s.jaw = say; s.shut = clamp(max(s.shut, shut), 0, 1); return s
 }
 /* The moves as three.js clips, for .glb files and for anything that plays clips. */
 function clip(a, move, fps) {

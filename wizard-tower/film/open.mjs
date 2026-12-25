@@ -6,12 +6,16 @@ const script = story => { // a story whose list names a "stage" plays with that 
   const cut = (s, a, b, to) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw Error('stage changed, cannot find: ' + a); return s.slice(0, i) + to + s.slice(j) }
   return cut(cut(read(stage + '.js'), 'function titles(T) {', 'const film = {', ''), 'const SHOTS = {', 'const NAMES =', read(story + '.js') + '\n')
 }
+/* The characters of ../characters, for a story that asks for one with cast('lion'). They stand on the page's own ground, and version 2 paints them like the other animals. */
+const troupe = () => `const cast = (() => { ${fs.readFileSync(path.join(here, '../characters/animals.js'), 'utf8').replace(/^import .*$/m, '').replace(/^export /gm, '')}
+return (kind, o) => { const a = animal(kind, o); a.group.traverse(m => m.isMesh && PARTS.set(m.geometry, [[0, m.geometry.attributes.position.count, '#ffffff']])); a.floor = landY; (window.CASTED ??= new Set()).add(a.group.name); world.add(a.group); return a } })()\n`
 export async function openFilm({ story = 'film', tall = false, quality = 1, width = 1000, height = 1000 } = {}) {
   let html = fs.readFileSync(path.join(here, '../index.html'), 'utf8'); const swap = (a, b) => { if (html.split(a).length !== 2) throw Error('scene changed, cannot find: ' + a); html = html.replace(a, () => b) }
-  swap('renderer.setAnimationLoop(() => {', 'const pageLoop = (() => {'); swap("$('msg').remove()", script(story))
+  swap('renderer.setAnimationLoop(() => {', 'const pageLoop = (() => {'); const code = script(story), casts = /(?<![.\w])cast\(/.test(code); swap("$('msg').remove()", (casts ? troupe() : '') + code)
   // the patch's ordinary small pumpkins would spoil the story, so sink them out of sight; film.js plants big ones
   swap("at(q, .08, z, 0, rnd(0, 3), 0, s)", "at(q, -1.2, z, 0, rnd(0, 3), 0, s * .5)"); swap("at(q, .08 + .32 * s, z, .2)", "at(q, -1.2, z, .2)")
   const list = path.join(here, story + '.json'); if (fs.existsSync(list)) { (await import('./winter.mjs')).winter(swap); swap('</head>', `<script>window.STORY = ${fs.readFileSync(list, 'utf8')}</script></head>`) } // a story in the cinematic version, with its times and lines in a list of its own
+  if (casts) { swap('const BEASTS = /^(', 'const BEASTS = { test: n => window.CASTED?.has(n) || /^('); swap(')$/, hsl = {}', ')$/.test(n) }, hsl = {}') }
   const font = (f, p, w) => `@font-face{font-family:${f};font-weight:${w};src:url(http://film.test/dep/@fontsource/${p}/files/${p}-latin-${w}-normal.woff2)}`
   swap('</style>', font('Nunito', 'nunito', 900) + font('Fraunces', 'fraunces', 900) + font('Schoolbell', 'schoolbell', 400) + '</style>')
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width, height } })
