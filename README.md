@@ -28,7 +28,14 @@ A bridge leads east to Bram's family farm: a farmhouse, big barn, treehouse, gre
 
 The village and the farm sit in one big floating island, a rounded diamond that the page shows corner-on: a rock castle with Echo Cave in it, a second river that flows out of the cave, under the long bridge and into a lake, two waterfalls over the edge, turf hanging in long tongues over slate cliffs, and a front meadow with a stepped path, a jetty and a small garden. This wider land is scenery; the dwarf stays in the village and on the farm.
 
-It is built in the "wider land" part of `index.html`. `shore` is the outline of the island and `landY` gives the height at any point. `banks` are the river edges, `mouths` are where they meet the rim, `trails` are the paths and `TORS` are the rock towers. `woodline` is an older, smaller outline that still decides where the first woods grow. Leave it, the points of the two rivers and the recorded `seed` values alone unless you want those trees to move.
+The list at the top right of the page switches between two versions of the same island. `#v1` or `#v2` at the end of the address opens one directly.
+
+- **v1 · Original** is the plain low-poly scene. The films and the `.glb` are made from it.
+- **v2 · Cinematic** draws the same village like a film. Its trees are grown by space colonization, so they have real branches, blossom and needles. A shape grammar lays every stone, board and shingle, and copies a few shapes thousands of times. Wood, stone and grass get their patterns from one cube of noise. It adds soft shadows, ambient occlusion, clear water that bends the view, caustics, swimming koi, sunbeams, mist, falling petals, lens blur, glow and a film-like colour grade. "Look at… The pond" goes to the fish.
+
+v2 is the second script in `index.html` (`<script type="module" id="v2">`). It changes nothing in v1: it hides the materials of v1 and puts richer twins in their place, and takes them away again when v1 is chosen. It is built once, in the background, while v1 is on screen. On slow computers it draws fewer pixels, then fewer leaves. If the browser cannot run it, the page stays on v1. `STEPS` lists how it is built, `RULES` holds the shape grammar and `LOOK` the light and exposure for day and night.
+
+The land is built in the "wider land" part of `index.html`. `shore` is the outline of the island and `landY` gives the height at any point. `banks` are the river edges, `mouths` are where they meet the rim, `trails` are the paths and `TORS` are the rock towers. `woodline` is an older, smaller outline that still decides where the first woods grow. Leave it, the points of the two rivers and the recorded `seed` values alone unless you want those trees to move.
 
 Fences, signposts, lamp posts, barrels, bridge rails and the farm gate share one set of rough wooden parts (`post`, `plank`, `railing`, `lampPost`, `cooper`) in the "wooden props" part of `index.html`. Build new ones inside `ownDraws`, which keeps the random numbers of everything after them unchanged. The film files share the page's names, so check a new helper's name isn't already used there.
 
