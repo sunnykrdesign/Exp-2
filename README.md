@@ -50,7 +50,7 @@ Trees, logs and stumps are grown by `growPine`, `growLeafy`, `growLog` and `grow
 
 `wizard-tower/film/the-littlest-pumpkin.mp4` is a 30-second story (1920×1080) acted out in the village. `the-littlest-pumpkin-vertical.mp4` is the same story re-framed for phones (1080×1920). `film.js` holds the shots, captions and titles, `render.mjs` draws the frames from the scene, and `mix.py` cuts the soundtrack. The narration, music and sound effects in `audio/` were generated with ElevenLabs. To rebuild it, run `npm install` and `npm run film` in that folder. `TALL=1 npm run film` builds the vertical version.
 
-`the-last-lantern.mp4` is a 30-second Christmas story for phones (1080×1920), with the village under snow. Its shots are in `christmas.js`. It reuses the first film's music and sound effects, so only its narration is new. `STORY=christmas npm run film` builds it.
+`the-last-lantern.mp4` is a 30-second Christmas story for phones (1080×1920), with the village under snow. Its shots are in `christmas.js`. It has its own narration and music and reuses the first film's sound effects. `STORY=christmas npm run film` builds it.
 
 `the-night-santa-crashed.mp4` (1920×1080) and `the-night-santa-crashed-vertical.mp4` (1080×1920) are one Christmas story with a twist, a minute long, in the look of v2. They have no sound yet. `crash.js` holds the characters, shots and titles, and `crash.json` lists the times, spoken words, captions and sounds. `winter.mjs` turns v2 into winter while a film is being rendered, so the page itself stays as it is. `STORY=crash npm run film` builds the wide video and `STORY=crash TALL=1 npm run film` the vertical one. Each takes about an hour and a half on four processor cores without a graphics card.
 
