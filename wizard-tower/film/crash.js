@@ -367,12 +367,19 @@ const film = {
   frames: LENGTH * FPS, names: NAMES, starts: STARTS,
   tallest() { dress_(); bram(0, 0, 0, { y: 0, hat: 1 }); dwarf.updateMatrixWorld(true); const b = new THREE.Box3(); dwarf.traverseVisible(o => o.isMesh && b.expandByObject(o, true)); return [b.max.y - b.min.y, DOOR_H] },
   size(k) { scale = k; out.width = FW * k; out.height = FH * k; renderer.setPixelRatio(1); renderer.setSize(out.width, out.height, false) },
+  scene(k) { renderer.setSize(Math.round(FW * scale * k), Math.round(FH * scale * k), false); cx2.imageSmoothingQuality = 'high' }, // only the 3D picture smaller, the lettering stays as it is
   async ready(quality = 1) {
     await Promise.all(['900 60px Nunito', '900 60px Fraunces', '400 60px Schoolbell'].map(f => document.fonts.load(f))); for (const t of [...signTexs, letterTex, moonTex, HORN.uHorn.value]) t.draw(); while (!window.tower.v2.make) await new Promise(r => setTimeout(r, 20))
     film.size(1); crashed = true; const v = v2(); await v.make(); v.show(true); v.born = -1e9; v.quality = quality; v.LOOK.bars = 0; layDrifts(); for (const n of ['v2 petals', 'v2 flowers']) { const m = v.stage.getObjectByName(n); if (m) m.visible = false } const g = v.stage.getObjectByName('v2 grass'); g.count = Math.floor(g.count * .07); if (v.FISH) for (const f of [v.FISH].flat()) if (f?.isObject3D) f.visible = false
     letter.children[0].material = v.std({ map: letterTex, side: THREE.DoubleSide, roughness: .95 }, { kind: v.kinds.PLAIN, key: 'paper', snow: false })
     film.size(.1); film.shot(0); film.size(1) // the very first picture comes out without its snowflakes, so it is thrown away
   },
+  first(on = true) { // depth first: every solid surface is measured before any is painted, so that hidden ones cost nothing
+    if (film.plain) { if (!on) { renderer.render = film.plain; film.plain = null } return } if (!on) return; const plain = film.plain = renderer.render, twins = new Map(), none = new THREE.MeshBasicMaterial({ visible: false }); let sun_; scene.traverse(q => { if (q.isDirectionalLight && q.castShadow) sun_ = q })
+    const twin = m => { if (twins.has(m)) return twins.get(m); let t = none; if (!m.transparent && m.depthWrite && m.depthTest && m.visible && m.colorWrite && !m.alphaTest && !m.alphaHash && !m.isShaderMaterial) { t = m.clone(); t.colorWrite = false; const key = m.customProgramCacheKey(), f = m.onBeforeCompile; t.customProgramCacheKey = () => 'first' + key; t.onBeforeCompile = (s, r) => { f.call(m, s, r); const F = s.fragmentShader, cut = '#include <clipping_planes_fragment>', i = F.lastIndexOf('discard;'), j = i > 0 ? i + 8 : F.indexOf(cut) + cut.length; if (j < cut.length) film.holes.push(m); else s.fragmentShader = F.slice(0, j) + '\n gl_FragColor = vec4(1.); return;\n' + F.slice(j) } } twins.set(m, t); return t }
+    renderer.render = function (s, c) { if (s !== scene) return plain.call(renderer, s, c); const back_ = [], need = sun_.shadow.needsUpdate; scene.traverseVisible(q => { if (!q.material) return; back_.push([q, q.material]); q.material = Array.isArray(q.material) ? none : film.holes.includes(q.material) ? none : twin(q.material); const t = q.material, o = back_.at(-1)[1]; if (t !== none) t.side = o.side })
+      sun_.shadow.needsUpdate = false; plain.call(renderer, s, c); for (const [q, m] of back_) q.material = m; sun_.shadow.needsUpdate = need; const a = renderer.autoClear; renderer.autoClear = false; plain.call(renderer, s, c); renderer.autoClear = a }
+  }, holes: [],
   shot(T) { const o = set(T); v2().draw(1 / FPS, 40 + T); return o },
   frame(n) {
     const T = n / FPS, o = film.shot(T); cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.globalAlpha = 1; cx2.drawImage(canvas, 0, 0, out.width, out.height); cx2.setTransform(scale, 0, 0, scale, 0, 0); const cover = (c, a) => { if (a > 0) { cx2.globalAlpha = Math.min(1, a); cx2.fillStyle = c; cx2.fillRect(0, 0, FW, FH); cx2.globalAlpha = 1 } }
