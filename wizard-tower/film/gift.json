@@ -1,0 +1,634 @@
+{
+ "title": "The Present With No Name",
+ "name": "the-present-with-no-name",
+ "stage": "crash",
+ "length": 58.5,
+ "story": "Every Christmas Eve Bram the dwarf wraps one present too many. It has no name on it: it is for whoever got forgotten. He leaves it out in the snow, and by morning it is always gone. This year the dog stays up to find out who takes it. It is Santa, who gives all night long and never gets anything himself.",
+ "twist": "His mittens and his hat were in that box in other years. Bram never knew who he was making them for.",
+ "clues": "The tag is blank in the beginning. The dog wears the ribbon of the box in the morning. And where the present stood there is now another one, with a tag that says Bram.",
+ "shots": {
+  "wrap": 0,
+  "title": 4.5,
+  "tag": 6.7,
+  "leave": 10.7,
+  "gone": 13.5,
+  "peek": 17.0,
+  "wait": 20.3,
+  "boots": 24.4,
+  "reveal": 28.3,
+  "tired": 31.6,
+  "open": 37.0,
+  "wear": 41.3,
+  "secret": 46.0,
+  "fly": 49.6,
+  "morning": 51.6,
+  "end": 55.3
+ },
+ "seen": {
+  "wrap": "Bram ties up a big present. The lamb, the dog and the sheep each have one already. This one belongs to nobody.",
+  "title": "The farm on Christmas Eve. Title: The Present With No Name.",
+  "tag": "The tag says For, and then nothing.",
+  "leave": "He sets it down in the snow beside a lantern and goes home.",
+  "gone": "The next morning: a square in the snow, very big boot prints, and Bram scratching his head.",
+  "peek": "Night. The dog looks out from behind a bale of straw.",
+  "wait": "He falls asleep with snow on his head, starts up, and falls asleep again.",
+  "boots": "Two big black boots come through the snow and stop beside the present.",
+  "reveal": "The dog looks up, and up. It is Santa.",
+  "tired": "Santa sits down on a crate with the present on his lap. He looks at the empty tag.",
+  "open": "He opens it. Light, and a knitted scarf.",
+  "wear": "He wears it. He shows his mittens and touches his hat: they came from here as well.",
+  "secret": "The dog sneezes. Santa puts a finger to his lips and ties the ribbon round the dog's neck.",
+  "fly": "The sleigh crosses the moon with a yellow scarf in the wind.",
+  "morning": "Bram scratches his head again. The dog, with a golden bow, looks the other way.",
+  "end": "In the same place there is a new present. This one has a name on it: Bram."
+ },
+ "voices": {
+  "narrator": {
+   "name": "George",
+   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+   "model_id": "eleven_v4",
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "file": "narrator"
+  },
+  "santa": {
+   "name": "Mr. Claus, voice ID `uDsPstFWFBUXjIBimV7s`",
+   "model_id": "eleven_v4",
+   "stability": 0.4,
+   "similarity_boost": 0.75
+  }
+ },
+ "lines": [
+  {
+   "id": "01",
+   "who": "narrator",
+   "at": 0.35,
+   "until": 4.3,
+   "say": "Every Christmas Eve, Bram wraps one present too many.",
+   "tts": "Every Christmas Eve, Bram wraps one present too many.",
+   "show": [
+    [
+     0.3,
+     1.9,
+     "Every Christmas Eve,"
+    ],
+    [
+     1.95,
+     4.35,
+     "Bram wraps *one present too many.*"
+    ]
+   ]
+  },
+  {
+   "id": "02",
+   "who": "narrator",
+   "at": 6.95,
+   "until": 8.45,
+   "say": "It has no name on it.",
+   "tts": "It has no name on it.",
+   "show": [
+    [
+     6.9,
+     8.55,
+     "It has *no name* on it."
+    ]
+   ]
+  },
+  {
+   "id": "03",
+   "who": "narrator",
+   "at": 8.8,
+   "until": 10.7,
+   "say": "It's for whoever got forgotten.",
+   "tts": "It's for whoever got forgotten.",
+   "show": [
+    [
+     8.75,
+     10.7,
+     "It’s for whoever *got forgotten.*"
+    ]
+   ]
+  },
+  {
+   "id": "04",
+   "who": "narrator",
+   "at": 10.95,
+   "until": 12.9,
+   "say": "He leaves it out in the snow.",
+   "tts": "He leaves it out in the snow.",
+   "show": [
+    [
+     10.9,
+     13.2,
+     "He leaves it out in the snow."
+    ]
+   ]
+  },
+  {
+   "id": "05",
+   "who": "narrator",
+   "at": 13.7,
+   "until": 16.8,
+   "say": "And every year, by morning... it's gone.",
+   "tts": "And every year, by morning... it's gone.",
+   "show": [
+    [
+     13.65,
+     15.4,
+     "And every year, by morning…"
+    ],
+    [
+     15.45,
+     16.95,
+     "it’s *gone.*"
+    ]
+   ]
+  },
+  {
+   "id": "06",
+   "who": "narrator",
+   "at": 17.3,
+   "until": 19.9,
+   "say": "This year, the dog had to know who.",
+   "tts": "This year, the dog had to know who.",
+   "show": [
+    [
+     17.25,
+     20.0,
+     "This year, the dog *had to know* who."
+    ]
+   ]
+  },
+  {
+   "id": "07",
+   "who": "narrator",
+   "at": 20.6,
+   "until": 23.9,
+   "say": "So he waited. And waited.",
+   "tts": "So he waited. And waited.",
+   "show": [
+    [
+     20.55,
+     22.1,
+     "So he waited."
+    ],
+    [
+     22.15,
+     24.1,
+     "And *waited.*"
+    ]
+   ]
+  },
+  {
+   "id": "08",
+   "who": "narrator",
+   "at": 25.0,
+   "until": 28.2,
+   "say": "Then... boots. Very big boots.",
+   "tts": "Then... boots. Very big boots.",
+   "show": [
+    [
+     24.95,
+     26.5,
+     "Then… *boots.*"
+    ],
+    [
+     26.55,
+     28.3,
+     "*Very big* boots."
+    ]
+   ]
+  },
+  {
+   "id": "09",
+   "who": "narrator",
+   "at": 29.6,
+   "until": 31.5,
+   "say": "It was Santa himself.",
+   "tts": "It was Santa himself.",
+   "show": [
+    [
+     29.55,
+     31.6,
+     "It was *Santa* himself."
+    ]
+   ]
+  },
+  {
+   "id": "10",
+   "who": "narrator",
+   "at": 31.7,
+   "until": 34.3,
+   "say": "All night long, he gives and gives.",
+   "tts": "All night long, he gives and gives.",
+   "show": [
+    [
+     31.65,
+     34.4,
+     "All night long, he *gives and gives.*"
+    ]
+   ]
+  },
+  {
+   "id": "11",
+   "who": "narrator",
+   "at": 34.75,
+   "until": 36.8,
+   "say": "And nobody ever thinks of him.",
+   "tts": "And nobody ever thinks of him.",
+   "show": [
+    [
+     34.7,
+     37.0,
+     "And nobody ever *thinks of him.*"
+    ]
+   ]
+  },
+  {
+   "id": "12",
+   "who": "narrator",
+   "at": 37.8,
+   "until": 40.4,
+   "say": "Nobody... except Bram.",
+   "tts": "Nobody... except Bram.",
+   "show": [
+    [
+     37.75,
+     38.9,
+     "Nobody…"
+    ],
+    [
+     38.95,
+     41.0,
+     "except *Bram.*"
+    ]
+   ]
+  },
+  {
+   "id": "13",
+   "who": "narrator",
+   "at": 41.6,
+   "until": 43.5,
+   "say": "Last year, it was the mittens.",
+   "tts": "Last year, it was the mittens.",
+   "show": [
+    [
+     41.55,
+     43.6,
+     "Last year, it was *the mittens.*"
+    ]
+   ]
+  },
+  {
+   "id": "14",
+   "who": "narrator",
+   "at": 43.9,
+   "until": 45.8,
+   "say": "The year before, the hat.",
+   "tts": "The year before, the hat.",
+   "show": [
+    [
+     43.85,
+     45.95,
+     "The year before, *the hat.*"
+    ]
+   ]
+  },
+  {
+   "id": "15",
+   "who": "santa",
+   "at": 47.3,
+   "until": 49.5,
+   "say": "Our little secret, eh?",
+   "tts": "Our little secret, eh?",
+   "show": [
+    [
+     47.25,
+     49.6,
+     "“*Our little secret,* eh?”"
+    ]
+   ]
+  },
+  {
+   "id": "16",
+   "who": "narrator",
+   "at": 51.65,
+   "until": 53.6,
+   "say": "Bram still wonders who takes it.",
+   "tts": "Bram still wonders who takes it.",
+   "show": [
+    [
+     51.62,
+     53.65,
+     "Bram still wonders *who takes it.*"
+    ]
+   ]
+  },
+  {
+   "id": "17",
+   "who": "narrator",
+   "at": 53.8,
+   "until": 55.3,
+   "say": "The dog isn't telling.",
+   "tts": "The dog isn't telling.",
+   "show": [
+    [
+     53.75,
+     55.3,
+     "The dog *isn’t telling.*"
+    ]
+   ]
+  },
+  {
+   "id": "18",
+   "who": "narrator",
+   "at": 55.7,
+   "until": 58.2,
+   "say": "At Christmas, nobody should be forgotten.",
+   "tts": "At Christmas, nobody should be forgotten.",
+   "show": []
+  }
+ ],
+ "effects": [
+  {
+   "file": "fx-sneeze",
+   "seconds": 1,
+   "what": "The dog sneezes",
+   "prompt": "One small cute dog sneeze, close, clean, quiet night",
+   "at": [
+    [
+     46.42,
+     -19
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-paper",
+   "what": "Wrapping, and later unwrapping",
+   "at": [
+    [
+     0.5,
+     -27
+    ],
+    [
+     37.15,
+     -24
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-step",
+   "what": "Bram's steps, then very big boots",
+   "at": [
+    [
+     12.55,
+     -28
+    ],
+    [
+     13.0,
+     -29
+    ],
+    [
+     16.0,
+     -29
+    ],
+    [
+     16.4,
+     -30
+    ],
+    [
+     54.6,
+     -32
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-step",
+   "filter": "asetrate=48000*0.72,aresample=48000,bass=g=8:f=110",
+   "what": "Very big boots",
+   "at": [
+    [
+     24.75,
+     -25
+    ],
+    [
+     25.4,
+     -23
+    ],
+    [
+     26.05,
+     -21
+    ],
+    [
+     26.7,
+     -19
+    ],
+    [
+     27.35,
+     -17
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-creak",
+   "what": "Santa sits down on the crate",
+   "at": [
+    [
+     31.75,
+     -29
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-magic",
+   "what": "Santa; the box opens; the last present",
+   "at": [
+    [
+     29.45,
+     -26
+    ],
+    [
+     37.95,
+     -24
+    ],
+    [
+     55.45,
+     -27
+    ]
+   ]
+  },
+  {
+   "have": "pop",
+   "filter": "atrim=1.0:2.4,asetpts=N/SR/TB,highpass=f=900",
+   "what": "A little chime: the bow, the scarf, the dog's bow",
+   "at": [
+    [
+     1.75,
+     -27
+    ],
+    [
+     40.0,
+     -27
+    ],
+    [
+     48.65,
+     -26
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-whoosh",
+   "what": "The sleigh goes by",
+   "at": [
+    [
+     49.65,
+     -24
+    ]
+   ]
+  },
+  {
+   "have": "amb",
+   "filter": "lowpass=f=700,lowpass=f=700,highpass=f=90",
+   "what": "A still winter night",
+   "bed": [
+    0,
+    15.2
+   ],
+   "level": -40
+  },
+  {
+   "have": "amb",
+   "filter": "lowpass=f=700,lowpass=f=700,highpass=f=90",
+   "what": "The night watch",
+   "bed": [
+    16.9,
+    51.6
+   ],
+   "level": -41
+  },
+  {
+   "have": "amb",
+   "filter": "highpass=f=200",
+   "what": "A quiet morning with the first birds",
+   "bed": [
+    51.7,
+    58.5
+   ],
+   "level": -36
+  },
+  {
+   "make": "bells",
+   "what": "Sleigh bells",
+   "at": [
+    [
+     4.55,
+     8,
+     0.2,
+     0.14
+    ],
+    [
+     28.4,
+     6,
+     0.2,
+     0.1
+    ],
+    [
+     49.75,
+     11,
+     0.17,
+     0.18
+    ],
+    [
+     55.6,
+     14,
+     0.2,
+     0.11
+    ]
+   ]
+  }
+ ],
+ "music": {
+  "file": "music",
+  "level": -17,
+  "length_ms": 60000,
+  "model_id": "eleven_music_v2_5",
+  "shape": [
+   [
+    0,
+    0
+   ],
+   [
+    16.5,
+    0
+   ],
+   [
+    24.2,
+    -2
+   ],
+   [
+    25,
+    -8
+   ],
+   [
+    28,
+    -8
+   ],
+   [
+    28.6,
+    3
+   ],
+   [
+    31.5,
+    2
+   ],
+   [
+    33,
+    1
+   ],
+   [
+    37,
+    1
+   ],
+   [
+    38,
+    3
+   ],
+   [
+    45.5,
+    3
+   ],
+   [
+    46.2,
+    0
+   ],
+   [
+    49.4,
+    0
+   ],
+   [
+    49.8,
+    2
+   ],
+   [
+    51.5,
+    2
+   ],
+   [
+    52.2,
+    -1
+   ],
+   [
+    55,
+    0
+   ],
+   [
+    55.6,
+    3
+   ],
+   [
+    58.5,
+    5
+   ]
+  ]
+ }
+}
