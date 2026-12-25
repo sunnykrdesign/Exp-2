@@ -61,3 +61,38 @@ Trees, logs and stumps are grown by `growPine`, `growLeafy`, `growLog` and `grow
 `the-present-with-no-name-vertical-with-sound.mp4` (1080×1920 only, 58.5 seconds) is one more: every Christmas Eve Bram leaves a present without a name in the snow, and the dog stays up to find out who takes it. It works in the same way, with `gift.js`, `gift.json` and `audio/gift/`: `STORY=gift TALL=1 npm run film`, then `python3 merge.py --story gift`.
 
 `the-quietest-midnight-with-sound.mp4` (1920×1080, 3 minutes) is a New Year story: Bram has built the loudest rocket there ever was, but the smallest lamb is afraid of the bang, so he takes the bang out. `rocket.js`, `rocket.json` and `audio/rocket/`: `STORY=rocket npm run film`, then `python3 merge.py --story rocket`.
+
+## The characters
+
+`wizard-tower/characters/` is a library of characters that any story can call in. It starts with nine blocky animals in Bram's style. They are not on the island by themselves: Bram's travelling brother Odo met them on his way, so they turn up when a story gives them a reason.
+
+| Name | Animal | Height | Trick |
+| --- | --- | --- | --- |
+| Bristle | `warthog` | 0.80 | digs on his knees |
+| Kiki | `hyena` | 0.95 | laughs herself off her feet |
+| Saffi | `gazelle` | 1.10 | springs straight up on stiff legs |
+| Marmalade | `lion` | 1.15 | roars until his mane shakes |
+| Dumpling | `hippo` | 1.30 | the widest yawn in the world |
+| Domino | `zebra` | 1.40 | kicks up both back legs |
+| Juniper | `antelope` | 1.55 | bows down to the ground |
+| Pebble | `elephant` | 2.20 | trumpets with her trunk in the air |
+| Maple | `giraffe` | 3.00 | does the splits to look you in the eye |
+
+Heights are in the units of the island, where Bram is 1.24 high. Each animal has 14 moves (stand, walk, run, look, talk, yes, no, hello, dance, eat, sit, rest, sleep and its trick) and 7 moods (calm, happy, sad, cross, surprised, scared, sleepy). Any move goes with any mood.
+
+A story in `film/` asks for one by its animal, at the top, before anything is drawn:
+
+```js
+const lion = cast('lion')                              // it stands on the island's ground by itself
+lion.at(12, 14, 90)                                    // x, z and the way it faces, in degrees
+lion.act('talk', t, { mood: 'happy', see: point })     // a move at second t, a mood, and a point to look at
+lion.go([[12, 14], [15, 8]], 2, 9, t)                  // walks there between second 2 and second 9, or runs if time is short
+lion.mix('stand', 'sit', k, t)                         // from one move to another, k from 0 to 1
+lion.hold('back', dwarf)                               // puts a thing on its 'head' or 'back', or in its 'mouth'
+```
+
+The same second always gives the same picture, so frames can be rendered in any order. Version 2 paints a character like the other animals of the island. A story that plays in the snow of `crash.js` also sets `lion.floor = gy`, so that the animal stands on the snow.
+
+- `animals.js`: all nine, built in code. The notes at its top list everything a character can do. `cast('lion', { size: 2 })` makes a bigger one.
+- `index.html`: a page to try them: play the moves and moods, stop at any moment, turn an animal round, stand it next to Bram, and save a 3D model or a cut-out picture. Open it from a web server.
+- `glb/`: each animal as a 3D model with its 14 moves, for Blender, Unity, Godot and other 3D tools. Run `node export.mjs` after a change to `animals.js` (it needs `npm install` in `film/` once).
