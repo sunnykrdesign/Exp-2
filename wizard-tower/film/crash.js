@@ -353,7 +353,7 @@ function text(list, y, px, { font = 'Nunito', fill = '#fff', hot = '#ffd566', ed
   for (const pass of [0, 1]) { let a = x; list.forEach(([t, on], i) => { if (pass) { cx2.shadowColor = glow ? `rgba(255,196,92,${glow})` : 'transparent'; cx2.shadowBlur = px * .5 * glow; cx2.shadowOffsetY = 0; cx2.fillStyle = on ? hot : fill; cx2.fillText(t, a, 0) } else { cx2.shadowColor = '#070b2499'; cx2.shadowBlur = px * .30; cx2.shadowOffsetY = px * .06; cx2.strokeStyle = '#141a40'; cx2.lineWidth = px * edge; cx2.strokeText(t, a, 0) } a += w[i] + g }) } cx2.restore() }
 const wideOf = (list, px, font = 'Nunito') => { font_(font, px); return list.reduce((n, q) => n + cx2.measureText(q[0]).width + px * .27, -px * .27) }
 function captions(T) { // big enough to read on a phone, and clear of the buttons that apps lay over a tall video
-  const px = pick(60, 78), most = pick(1500, 900), low = pick(972, 1440), lead = px * 1.2
+  const px = pick(60, 78), most = pick(1500, 840), low = pick(972, 1440), lead = px * 1.2
   for (const l of STORY.lines) for (const [a, b, str] of l.show) if (T >= a && T < b) { const list = words(str), p = (T - a) / .22, k = Math.min(1, (T - a) / .10 + .2, (b - T) / .10), o = { k, up: (1 - back(p, 1.6)) * px * .28 }; if (wideOf(list, px) <= most) { text(list, low, px, o); continue }
     let at_ = 1, best = 1e9; for (let i = 1; i < list.length; i++) { const d = Math.abs(wideOf(list.slice(0, i), px) - wideOf(list.slice(i), px)); if (d < best) { best = d; at_ = i } } text(list.slice(0, at_), low - lead / 2, px, o); text(list.slice(at_), low + lead / 2, px, o) }
 }
