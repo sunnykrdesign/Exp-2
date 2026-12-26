@@ -74,7 +74,7 @@ const SUMMER = { night: 0, blur: .5, mist: [.010, .0008, 1.5, .8], span: 14 }
 const shot = (u, h, w, U, H, W, fov, o = {}) => { const b = gy(P.x, P.z), c = P.p(u, w), l = P.p(U, W); c.y = b + h; l.y = b + H; return [c, l, fov, { ...SUMMER, near: P === TOWER ? 1.95 : .1, sun: [P.a + (o.from ?? 38), o.high ?? 40], aim: P.p(0, 0), sharp: P.p(0, .4, 1), ...o }] }
 
 /* ---------- moving to the song ---------- */
-const BEAT = 60 / 112, beat = T => (T - 15.34) / BEAT, bob = (T, k = 1, i = 0) => k * Math.abs(Math.sin(Math.PI * (beat(T) + i))) // up and down once in every beat
+const BEAT = 60 / (STORY.bpm ?? 112), beat = T => (T - (STORY.beat ?? 15.34)) / BEAT, bob = (T, k = 1, i = 0) => k * Math.abs(Math.sin(Math.PI * (beat(T) + i))) // up and down once in every beat
 const sings = T => STORY.sing.some(([a, b]) => T >= a - .02 && T < b + .05) ? .18 + .40 * Math.abs(Math.sin(T * 13)) : 0
 const chant = T => d => { d.jaw = Math.max(d.jaw, sings(T) * 1.1) }
 const jump = (s, a, l, h) => { const u = lin(a, a + l, s); return 4 * h * u * (1 - u) }
