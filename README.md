@@ -68,6 +68,8 @@ Trees, logs and stumps are grown by `growPine`, `growLeafy`, `growLog` and `grow
 
 `the-runaway-alphabet-with-sound.mp4` (1920×1080, 3 minutes) is a song that teaches the alphabet, on the green island in summer: the wind blows Bram's 26 wooden letters away, and he and the nine animals sing them home, from A to Z. Its files are `film/abc.js`, `film/abc.json` (when every letter is sung, and the outlines of the letters, from the MgOpen font that comes with three.js) and `film/audio/abc/`.
 
+**Ten at the Picnic** (`ten-at-the-picnic-with-sound.mp4`, 2:20, 16:9) is a counting song from 1 to 10. Bram sits at his picnic and counts only one friend, himself. Nine animals join him, and every number brings something to count, from one cake to ten stars. `film/numbers.js` has its scenes and `film/numbers.json` its times; `"base": "abc"` gives it the props and helpers of `abc.js`.
+
 ## The characters
 
 `wizard-tower/characters/` is a library of characters that any story can call in. It starts with nine blocky animals in Bram's style. They are not on the island by themselves: Bram's travelling brother Odo met them on his way, so they turn up when a story gives them a reason.
