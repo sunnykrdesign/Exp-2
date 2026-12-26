@@ -3,8 +3,10 @@ import { createRequire } from 'module'; import fs from 'fs'; import path from 'p
 const { chromium } = createRequire(import.meta.url)('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), D = process.env.FILM_DEPS || path.join(here, 'node_modules')
 const script = story => { // a story whose list names a "stage" plays with that film's people, snow and light, and brings only its own shots and titles
   const read = f => fs.readFileSync(path.join(here, f), 'utf8'), list = path.join(here, story + '.json'), stage = fs.existsSync(list) && JSON.parse(read(story + '.json')).stage; if (!stage) return read(story + '.js')
-  const cut = (s, a, b, to) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw Error('stage changed, cannot find: ' + a); return s.slice(0, i) + to + s.slice(j) }
-  return cut(cut(read(stage + '.js'), 'function titles(T) {', 'const film = {', ''), 'const SHOTS = {', 'const NAMES =', read(story + '.js') + '\n')
+  const summer = JSON.parse(read(story + '.json')).summer, cut = (s, a, b, to) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw Error('stage changed, cannot find: ' + a); return s.slice(0, i) + to + s.slice(j) }
+  const all = cut(cut(read(stage + '.js'), 'function titles(T) {', 'const film = {', ''), 'const SHOTS = {', 'const NAMES =', read(story + '.js') + '\n')
+  if (!summer) return all; const warm = [['const gy = (x, z) => snowAt(x, z, crashed)', 'const gy = (x, z) => landY(x, z)'], ["for (const n of ['v2 petals', 'v2 flowers']) { const m = v.stage.getObjectByName(n); if (m) m.visible = false } const g = v.stage.getObjectByName('v2 grass'); g.count = Math.floor(g.count * .07); ", ''], ['blanket[0].visible = !crashed; blanket[1].visible = crashed;', 'blanket[0].visible = blanket[1].visible = false;']]
+  return warm.reduce((q, [a, b]) => { if (q.split(a).length !== 2) throw Error('stage changed, cannot find: ' + a); return q.replace(a, () => b) }, all) // a story in summer: the same people on the green island
 }
 /* The characters of ../characters, for a story that asks for one with cast('lion'). They stand on the page's own ground, and version 2 paints them like the other animals. */
 const troupe = () => `const cast = (() => { ${fs.readFileSync(path.join(here, '../characters/animals.js'), 'utf8').replace(/^import .*$/m, '').replace(/^export /gm, '')}
@@ -14,7 +16,7 @@ export async function openFilm({ story = 'film', tall = false, quality = 1, widt
   swap('renderer.setAnimationLoop(() => {', 'const pageLoop = (() => {'); const code = script(story), casts = /(?<![.\w])cast\(/.test(code); swap("$('msg').remove()", (casts ? troupe() : '') + code)
   // the patch's ordinary small pumpkins would spoil the story, so sink them out of sight; film.js plants big ones
   swap("at(q, .08, z, 0, rnd(0, 3), 0, s)", "at(q, -1.2, z, 0, rnd(0, 3), 0, s * .5)"); swap("at(q, .08 + .32 * s, z, .2)", "at(q, -1.2, z, .2)")
-  const list = path.join(here, story + '.json'); if (fs.existsSync(list)) { (await import('./winter.mjs')).winter(swap); swap('</head>', `<script>window.STORY = ${fs.readFileSync(list, 'utf8')}</script></head>`) } // a story in the cinematic version, with its times and lines in a list of its own
+  const list = path.join(here, story + '.json'); if (fs.existsSync(list)) { (await import('./winter.mjs')).winter(swap, JSON.parse(fs.readFileSync(list, 'utf8')).summer); swap('</head>', `<script>window.STORY = ${fs.readFileSync(list, 'utf8')}</script></head>`) } // a story in the cinematic version, with its times and lines in a list of its own
   if (casts) { swap('const BEASTS = /^(', 'const BEASTS = { test: n => window.CASTED?.has(n) || /^('); swap(')$/, hsl = {}', ')$/.test(n) }, hsl = {}') }
   const font = (f, p, w) => `@font-face{font-family:${f};font-weight:${w};src:url(http://film.test/dep/@fontsource/${p}/files/${p}-latin-${w}-normal.woff2)}`
   swap('</style>', font('Nunito', 'nunito', 900) + font('Fraunces', 'fraunces', 900) + font('Schoolbell', 'schoolbell', 400) + '</style>')

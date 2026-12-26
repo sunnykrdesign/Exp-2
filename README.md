@@ -66,6 +66,8 @@ Trees, logs and stumps are grown by `growPine`, `growLeafy`, `growLog` and `grow
 
 `who-ate-the-cake-with-sound.mp4` (1920×1080, 5 minutes) is another New Year story with the same nine animals: Bram bakes a cake and guards it himself, in the morning it is gone, and he turns detective. Its files are `film/cake.js`, `film/cake.json` and `film/audio/cake/`.
 
+`the-runaway-alphabet-with-sound.mp4` (1920×1080, 3 minutes) is a song that teaches the alphabet, on the green island in summer: the wind blows Bram's 26 wooden letters away, and he and the nine animals sing them home, from A to Z. Its files are `film/abc.js`, `film/abc.json` (when every letter is sung, and the outlines of the letters, from the MgOpen font that comes with three.js) and `film/audio/abc/`.
+
 ## The characters
 
 `wizard-tower/characters/` is a library of characters that any story can call in. It starts with nine blocky animals in Bram's style. They are not on the island by themselves: Bram's travelling brother Odo met them on his way, so they turn up when a story gives them a reason.
