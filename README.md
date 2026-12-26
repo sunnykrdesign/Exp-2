@@ -64,6 +64,8 @@ Trees, logs and stumps are grown by `growPine`, `growLeafy`, `growLog` and `grow
 
 `the-great-big-yawn-with-sound.mp4` (1920×1080, 3 minutes) is a New Year story with the nine animals of `characters/`: somebody has to ring the old bell at midnight, but the hippo yawns, and a yawn is catching. It has titles but no captions. `yawn.js`, `yawn.json` and `audio/yawn/`: `STORY=yawn npm run film`, then `python3 merge.py --story yawn`.
 
+`who-ate-the-cake-with-sound.mp4` (1920×1080, 5 minutes) is another New Year story with the same nine animals: Bram bakes a cake and guards it himself, in the morning it is gone, and he turns detective. Its files are `film/cake.js`, `film/cake.json` and `film/audio/cake/`.
+
 ## The characters
 
 `wizard-tower/characters/` is a library of characters that any story can call in. It starts with nine blocky animals in Bram's style. They are not on the island by themselves: Bram's travelling brother Odo met them on his way, so they turn up when a story gives them a reason.

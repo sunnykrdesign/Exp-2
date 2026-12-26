@@ -1,0 +1,1105 @@
+{
+ "title": "Who Ate the Cake?",
+ "name": "who-ate-the-cake",
+ "stage": "crash",
+ "length": 300,
+ "story": "In Bram's village the new year begins with a cake. He guards it himself. In the morning it is gone, and there are nine suspects.",
+ "twist": "Bram walks in his sleep, and eats in it, too. The cherry was in his own beard.",
+ "clues": "Bristle licks the bowl beside the table on the night before. Bram falls asleep right next to the cake, with his nightcap on. Somebody takes the slices from his side. And in the flashback Bristle sees it all, which is what he wanted to explain.",
+ "shots": {
+  "eve": 0,
+  "title": 7.5,
+  "build": 14,
+  "watch": 23.5,
+  "rule": 31,
+  "guard": 37,
+  "night": 44,
+  "munch": 48,
+  "morning": 57,
+  "shock": 64,
+  "detect": 69.5,
+  "suspects": 75,
+  "hippo": 82.5,
+  "neck": 92,
+  "zebra": 99.5,
+  "kiki": 107,
+  "dread": 114.5,
+  "no": 119,
+  "crumbs": 124,
+  "trail": 129,
+  "found": 138,
+  "sad": 145.5,
+  "lick": 147.9,
+  "stare": 150,
+  "own1": 157,
+  "own2": 163.5,
+  "own3": 168.5,
+  "own4": 172.5,
+  "eight": 181.5,
+  "liars": 186.5,
+  "beard": 194,
+  "cherry": 198.5,
+  "ah": 205,
+  "walk": 209.5,
+  "feast": 214,
+  "sorry": 221,
+  "share": 231,
+  "bake2": 238,
+  "crooked": 242,
+  "eat": 250,
+  "end": 261,
+  "again": 274,
+  "follow": 281.5
+ },
+ "seen": {
+  "eve": "One firework. Then Bram, mixing.",
+  "title": "The bowl. Title: Who Ate the Cake?",
+  "build": "Three floors, a bucket of cream, one cherry.",
+  "watch": "Nine animals stare.",
+  "rule": "Nobody touches it till morning!",
+  "guard": "Bram sits beside it and nods off. Bristle licks the bowl.",
+  "night": "The moon goes by.",
+  "munch": "Slice after slice leaves the cake.",
+  "morning": "Crumbs.",
+  "shock": "My cake!",
+  "detect": "A cap, a magnifying glass, a very big eye.",
+  "suspects": "Nine guilty faces.",
+  "hippo": "A mouth full of snow.",
+  "neck": "A stiff neck.",
+  "zebra": "Stripes.",
+  "kiki": "She laughs.",
+  "dread": "Nobody wants to ask the lion.",
+  "no": "He says no.",
+  "crumbs": "A crumb.",
+  "trail": "Many crumbs, and a hole.",
+  "found": "Bristle, with cream on his nose.",
+  "sad": "He wants to explain.",
+  "lick": "He only licked the bowl.",
+  "stare": "Everybody looks at him.",
+  "own1": "It was me, says Marmalade.",
+  "own2": "No, me, says Dumpling.",
+  "own3": "Me, says Maple.",
+  "own4": "Me, me, and me.",
+  "eight": "They all nod.",
+  "liars": "Bram looks at them.",
+  "beard": "He strokes his beard.",
+  "cherry": "Out falls the cherry.",
+  "ah": "Ah.",
+  "walk": "The night before: Bram walks in his sleep.",
+  "feast": "And eats.",
+  "sorry": "He says sorry.",
+  "share": "Half a cherry each.",
+  "bake2": "All ten bake.",
+  "crooked": "It leans.",
+  "eat": "They eat it together.",
+  "end": "Happy New Year.",
+  "again": "A slice leaves the cake.",
+  "follow": "Bram walks in his sleep, with nine friends behind him."
+ },
+ "voices": {
+  "narrator": {
+   "name": "George",
+   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+   "model_id": "eleven_v4",
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "file": "narrator"
+  },
+  "bram": {
+   "name": "Fjalar, a gruff Scottish dwarf, voice ID `TLS15X9bCEDl1vGoUK57`",
+   "model_id": "eleven_v4",
+   "stability": 0.4,
+   "similarity_boost": 0.75,
+   "file": "bram"
+  }
+ },
+ "lines": [
+  {
+   "id": "01",
+   "who": "narrator",
+   "at": 0.9,
+   "until": 6.81,
+   "say": "In Bram's village, the new year does not begin with a bang. It begins with a cake.",
+   "tts": "In Bram's village, the new year does not begin with a bang. It begins with a cake.",
+   "show": []
+  },
+  {
+   "id": "02",
+   "who": "narrator",
+   "at": 14.4,
+   "until": 22.74,
+   "say": "He baked it on the last day of the year. Three floors of sponge, a whole bucket of cream, and one very red cherry.",
+   "tts": "He baked it on the last day of the year. Three floors of sponge, a whole bucket of cream, and one very red cherry.",
+   "show": []
+  },
+  {
+   "id": "03",
+   "who": "narrator",
+   "at": 24.0,
+   "until": 29.99,
+   "say": "Nine friends watched every bit of it. Nobody had ever looked at anything so hard.",
+   "tts": "Nine friends watched every bit of it. Nobody had ever looked at anything so hard.",
+   "show": []
+  },
+  {
+   "id": "04",
+   "who": "bram",
+   "at": 31.6,
+   "until": 34.4,
+   "say": "Nobody touches it till morning!",
+   "tts": "Nobody touches it till morning!",
+   "show": []
+  },
+  {
+   "id": "05",
+   "who": "narrator",
+   "at": 37.9,
+   "until": 42.74,
+   "say": "And to make quite sure, Bram sat down beside it, to guard it himself.",
+   "tts": "And to make quite sure, Bram sat down beside it, to guard it himself.",
+   "show": []
+  },
+  {
+   "id": "06",
+   "who": "narrator",
+   "at": 44.6,
+   "until": 51.67,
+   "say": "The fire burned low. The moon went by. And somewhere in the night, somebody went... munch.",
+   "tts": "The fire burned low. The moon went by. And somewhere in the night, somebody went... munch.",
+   "show": []
+  },
+  {
+   "id": "07",
+   "who": "narrator",
+   "at": 57.9,
+   "until": 62.41,
+   "say": "On the first morning of the new year, this is what was left.",
+   "tts": "On the first morning of the new year, this is what was left.",
+   "show": []
+  },
+  {
+   "id": "08",
+   "who": "bram",
+   "at": 66.0,
+   "until": 67.7,
+   "say": "My cake!",
+   "tts": "My cake!",
+   "show": []
+  },
+  {
+   "id": "09",
+   "who": "narrator",
+   "at": 70.2,
+   "until": 72.74,
+   "say": "So Bram became a detective.",
+   "tts": "So Bram became a detective.",
+   "show": []
+  },
+  {
+   "id": "10",
+   "who": "narrator",
+   "at": 75.9,
+   "until": 80.48,
+   "say": "There were nine suspects. And every single one of them looked guilty.",
+   "tts": "There were nine suspects. And every single one of them looked guilty.",
+   "show": []
+  },
+  {
+   "id": "11",
+   "who": "narrator",
+   "at": 83.3,
+   "until": 89.68,
+   "say": "Dumpling had a mouth exactly the size of a cake. But she had slept with it open, and it was full of snow.",
+   "tts": "Dumpling had a mouth exactly the size of a cake. But she had slept with it open, and it was full of snow.",
+   "show": []
+  },
+  {
+   "id": "12",
+   "who": "narrator",
+   "at": 92.9,
+   "until": 97.32,
+   "say": "Maple could have reached it from anywhere. But Maple had a stiff neck.",
+   "tts": "Maple could have reached it from anywhere. But Maple had a stiff neck.",
+   "show": []
+  },
+  {
+   "id": "13",
+   "who": "narrator",
+   "at": 100.3,
+   "until": 105.31,
+   "say": "Domino was already wearing stripes. Bram found that very suspicious.",
+   "tts": "Domino was already wearing stripes. Bram found that very suspicious.",
+   "show": []
+  },
+  {
+   "id": "14",
+   "who": "narrator",
+   "at": 107.8,
+   "until": 112.92,
+   "say": "Kiki laughed at every question. But then, Kiki laughs at everything.",
+   "tts": "Kiki laughed at every question. But then, Kiki laughs at everything.",
+   "show": []
+  },
+  {
+   "id": "15",
+   "who": "narrator",
+   "at": 115.2,
+   "until": 117.59,
+   "say": "Nobody wanted to ask Marmalade.",
+   "tts": "Nobody wanted to ask Marmalade.",
+   "show": []
+  },
+  {
+   "id": "16",
+   "who": "narrator",
+   "at": 121.0,
+   "until": 122.62,
+   "say": "Marmalade said no.",
+   "tts": "Marmalade said no.",
+   "show": []
+  },
+  {
+   "id": "17",
+   "who": "narrator",
+   "at": 125.2,
+   "until": 128.05,
+   "say": "And then, Bram found the crumbs.",
+   "tts": "And then, Bram found the crumbs.",
+   "show": []
+  },
+  {
+   "id": "18",
+   "who": "narrator",
+   "at": 129.6,
+   "until": 136.49,
+   "say": "One crumb. Two crumbs. Three. All the way across the snow, to a very small hole.",
+   "tts": "One crumb. Two crumbs. Three. All the way across the snow, to a very small hole.",
+   "show": []
+  },
+  {
+   "id": "19",
+   "who": "narrator",
+   "at": 138.7,
+   "until": 142.53,
+   "say": "And in the hole was Bristle. With cream on his nose.",
+   "tts": "And in the hole was Bristle. With cream on his nose.",
+   "show": []
+  },
+  {
+   "id": "20",
+   "who": "bram",
+   "at": 143.2,
+   "until": 145.1,
+   "say": "Oh, Bristle.",
+   "tts": "Oh, Bristle.",
+   "show": []
+  },
+  {
+   "id": "21",
+   "who": "narrator",
+   "at": 146.0,
+   "until": 154.28,
+   "say": "Bristle wanted to explain. He had only licked the plate. But when everybody looks at you at once, words are very hard to find.",
+   "tts": "Bristle wanted to explain. He had only licked the plate. But when everybody looks at you at once, words are very hard to find.",
+   "show": []
+  },
+  {
+   "id": "22",
+   "who": "narrator",
+   "at": 157.9,
+   "until": 162.2,
+   "say": "Then somebody stepped forward. It was me, said Marmalade.",
+   "tts": "Then somebody stepped forward. It was me, said Marmalade.",
+   "show": []
+  },
+  {
+   "id": "23",
+   "who": "narrator",
+   "at": 164.0,
+   "until": 168.02,
+   "say": "No, it was me, said Dumpling. With my big mouth.",
+   "tts": "No, it was me, said Dumpling. With my big mouth.",
+   "show": []
+  },
+  {
+   "id": "24",
+   "who": "narrator",
+   "at": 169.1,
+   "until": 171.99,
+   "say": "It was me, said Maple, from higher up.",
+   "tts": "It was me, said Maple, from higher up.",
+   "show": []
+  },
+  {
+   "id": "25",
+   "who": "narrator",
+   "at": 173.0,
+   "until": 180.61,
+   "say": "Me, said Domino. Me, said Juniper. And Saffi. And Pebble. And Kiki said it too, as soon as she could stop laughing.",
+   "tts": "Me, said Domino. Me, said Juniper. And Saffi. And Pebble. And Kiki said it too, as soon as she could stop laughing.",
+   "show": []
+  },
+  {
+   "id": "26",
+   "who": "narrator",
+   "at": 182.2,
+   "until": 186.15,
+   "say": "In one minute, the same cake had been eaten eight times.",
+   "tts": "In one minute, the same cake had been eaten eight times.",
+   "show": []
+  },
+  {
+   "id": "27",
+   "who": "narrator",
+   "at": 187.3,
+   "until": 193.35,
+   "say": "Bram looked at them. He had never met such terrible liars. Or such good friends.",
+   "tts": "Bram looked at them. He had never met such terrible liars. Or such good friends.",
+   "show": []
+  },
+  {
+   "id": "28",
+   "who": "narrator",
+   "at": 194.9,
+   "until": 197.77,
+   "say": "He stroked his beard, the way detectives do.",
+   "tts": "He stroked his beard, the way detectives do.",
+   "show": []
+  },
+  {
+   "id": "29",
+   "who": "narrator",
+   "at": 199.3,
+   "until": 202.65,
+   "say": "And out fell one very red cherry.",
+   "tts": "And out fell one very red cherry.",
+   "show": []
+  },
+  {
+   "id": "30",
+   "who": "bram",
+   "at": 207.3,
+   "until": 208.2,
+   "say": "Ah.",
+   "tts": "Ah.",
+   "show": []
+  },
+  {
+   "id": "31",
+   "who": "narrator",
+   "at": 210.2,
+   "until": 215.31,
+   "say": "Bram, you see, walks in his sleep. And it turns out, he eats in it, too.",
+   "tts": "Bram, you see, walks in his sleep. And it turns out, he eats in it, too.",
+   "show": []
+  },
+  {
+   "id": "32",
+   "who": "narrator",
+   "at": 221.8,
+   "until": 226.53,
+   "say": "He had to say sorry to nine friends. He began with the smallest.",
+   "tts": "He had to say sorry to nine friends. He began with the smallest.",
+   "show": []
+  },
+  {
+   "id": "33",
+   "who": "bram",
+   "at": 227.2,
+   "until": 229.9,
+   "say": "Sorry, wee one. It was me.",
+   "tts": "Sorry, wee one. It was me.",
+   "show": []
+  },
+  {
+   "id": "34",
+   "who": "narrator",
+   "at": 231.8,
+   "until": 236.1,
+   "say": "And Bristle, who can never stay cross for long, shared the cherry.",
+   "tts": "And Bristle, who can never stay cross for long, shared the cherry.",
+   "show": []
+  },
+  {
+   "id": "35",
+   "who": "narrator",
+   "at": 238.8,
+   "until": 243.78,
+   "say": "Then they baked another one. It took all ten of them, and it was not very straight.",
+   "tts": "Then they baked another one. It took all ten of them, and it was not very straight.",
+   "show": []
+  },
+  {
+   "id": "36",
+   "who": "narrator",
+   "at": 250.9,
+   "until": 255.64,
+   "say": "But nobody guarded it this time. They just sat down, and ate it together.",
+   "tts": "But nobody guarded it this time. They just sat down, and ate it together.",
+   "show": []
+  },
+  {
+   "id": "37",
+   "who": "narrator",
+   "at": 262.4,
+   "until": 266.81,
+   "say": "Happy New Year. There is always enough, if you share the cake.",
+   "tts": "Happy New Year. There is always enough, if you share the cake.",
+   "show": []
+  },
+  {
+   "id": "38",
+   "who": "narrator",
+   "at": 276.2,
+   "until": 279.96,
+   "say": "Although... if you hear somebody munching in the night...",
+   "tts": "Although... if you hear somebody munching in the night...",
+   "show": []
+  },
+  {
+   "id": "39",
+   "who": "narrator",
+   "at": 282.6,
+   "until": 283.68,
+   "say": "follow him.",
+   "tts": "follow him.",
+   "show": []
+  }
+ ],
+ "effects": [
+  {
+   "file": "fx-munch",
+   "seconds": 4,
+   "what": "Somebody munches",
+   "prompt": "Cartoon character happily munching a big soft cream cake, several big bites, chewing and one gulp",
+   "at": [
+    [
+     50.95,
+     -15
+    ],
+    [
+     54.0,
+     -17,
+     0,
+     2.4
+    ],
+    [
+     214.6,
+     -15
+    ],
+    [
+     217.6,
+     -17,
+     0,
+     2.2
+    ],
+    [
+     279.0,
+     -18,
+     0,
+     2.4
+    ],
+    [
+     235.7,
+     -22,
+     0,
+     1.6
+    ]
+   ]
+  },
+  {
+   "have": "yawn/fx-snore",
+   "what": "Everybody snores",
+   "bed": [
+    42.5,
+    56.5
+   ],
+   "level": -38
+  },
+  {
+   "have": "yawn/fx-snore",
+   "what": "And again",
+   "bed": [
+    209.6,
+    220.8
+   ],
+   "level": -38
+  },
+  {
+   "have": "yawn/fx-snore",
+   "what": "And again",
+   "bed": [
+    274.2,
+    281.4
+   ],
+   "level": -38
+  },
+  {
+   "have": "yawn/fx-laugh",
+   "what": "Kiki laughs",
+   "at": [
+    [
+     107.2,
+     -19,
+     0,
+     3.6
+    ],
+    [
+     112.5,
+     -20,
+     0,
+     2.0
+    ],
+    [
+     176.4,
+     -21
+    ]
+   ]
+  },
+  {
+   "have": "yawn/fx-bucket",
+   "what": "The bucket of cream",
+   "at": [
+    [
+     18.5,
+     -22
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-boom",
+   "what": "Fireworks",
+   "at": [
+    [
+     2.95,
+     -13
+    ],
+    [
+     261.4,
+     -24
+    ],
+    [
+     261.9,
+     -27
+    ],
+    [
+     262.7,
+     -27
+    ],
+    [
+     264.0,
+     -28
+    ],
+    [
+     265.3,
+     -28
+    ],
+    [
+     267.6,
+     -28
+    ],
+    [
+     268.4,
+     -29
+    ],
+    [
+     270,
+     -28
+    ],
+    [
+     272,
+     -29
+    ]
+   ],
+   "filter": "lowpass=f=1100"
+  },
+  {
+   "have": "crash/fx-flump",
+   "what": "Sponge, cream and snow",
+   "at": [
+    [
+     16.92,
+     -20
+    ],
+    [
+     17.47,
+     -20
+    ],
+    [
+     18.02,
+     -20
+    ],
+    [
+     19.35,
+     -17
+    ],
+    [
+     89.45,
+     -11
+    ],
+    [
+     177.0,
+     -14
+    ],
+    [
+     173.9,
+     -27
+    ],
+    [
+     175.2,
+     -27
+    ],
+    [
+     176.6,
+     -27
+    ],
+    [
+     66.2,
+     -24
+    ],
+    [
+     138.75,
+     -24
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-whoosh",
+   "what": "Things that fly past",
+   "at": [
+    [
+     65.7,
+     -26,
+     0,
+     1.0
+    ],
+    [
+     163.6,
+     -26,
+     0,
+     1.0
+    ],
+    [
+     95.9,
+     -30,
+     0,
+     0.8
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-step",
+   "what": "Steps in the snow",
+   "at": [
+    [
+     116.8,
+     -30
+    ],
+    [
+     117.16,
+     -33
+    ],
+    [
+     117.52,
+     -30
+    ],
+    [
+     122.6,
+     -28
+    ],
+    [
+     122.89,
+     -31
+    ],
+    [
+     123.18,
+     -28
+    ],
+    [
+     123.38,
+     -31
+    ],
+    [
+     131.5,
+     -31
+    ],
+    [
+     131.89,
+     -34
+    ],
+    [
+     132.28,
+     -31
+    ],
+    [
+     132.58,
+     -34
+    ],
+    [
+     132.97,
+     -31
+    ],
+    [
+     133.36,
+     -34
+    ],
+    [
+     133.66,
+     -31
+    ],
+    [
+     134.05,
+     -34
+    ],
+    [
+     134.44,
+     -31
+    ],
+    [
+     134.74,
+     -34
+    ],
+    [
+     135.13,
+     -31
+    ],
+    [
+     157.2,
+     -28
+    ],
+    [
+     157.59,
+     -31
+    ],
+    [
+     157.98,
+     -28
+    ],
+    [
+     158.28,
+     -31
+    ],
+    [
+     158.67,
+     -28
+    ],
+    [
+     209.8,
+     -29
+    ],
+    [
+     210.25,
+     -32
+    ],
+    [
+     210.7,
+     -29
+    ],
+    [
+     211.06,
+     -32
+    ],
+    [
+     211.51,
+     -29
+    ],
+    [
+     211.96,
+     -32
+    ],
+    [
+     212.32,
+     -29
+    ],
+    [
+     212.77,
+     -32
+    ],
+    [
+     213.22,
+     -29
+    ],
+    [
+     281.8,
+     -33
+    ],
+    [
+     282.14,
+     -36
+    ],
+    [
+     282.48,
+     -33
+    ],
+    [
+     282.73,
+     -36
+    ],
+    [
+     283.07,
+     -33
+    ],
+    [
+     283.41,
+     -36
+    ],
+    [
+     283.66,
+     -33
+    ],
+    [
+     284.0,
+     -36
+    ],
+    [
+     284.34,
+     -33
+    ],
+    [
+     284.59,
+     -36
+    ],
+    [
+     284.93,
+     -33
+    ],
+    [
+     285.27,
+     -36
+    ],
+    [
+     285.52,
+     -33
+    ],
+    [
+     285.86,
+     -36
+    ],
+    [
+     286.2,
+     -33
+    ],
+    [
+     286.45,
+     -36
+    ],
+    [
+     286.79,
+     -33
+    ],
+    [
+     287.13,
+     -36
+    ],
+    [
+     287.38,
+     -33
+    ],
+    [
+     287.72,
+     -36
+    ],
+    [
+     288.06,
+     -33
+    ],
+    [
+     288.31,
+     -36
+    ],
+    [
+     288.65,
+     -33
+    ],
+    [
+     288.99,
+     -36
+    ],
+    [
+     289.24,
+     -33
+    ],
+    [
+     289.58,
+     -36
+    ],
+    [
+     289.92,
+     -33
+    ],
+    [
+     290.17,
+     -36
+    ],
+    [
+     290.51,
+     -33
+    ],
+    [
+     290.85,
+     -36
+    ],
+    [
+     291.1,
+     -33
+    ],
+    [
+     291.44,
+     -36
+    ],
+    [
+     291.78,
+     -33
+    ],
+    [
+     292.03,
+     -36
+    ],
+    [
+     292.37,
+     -33
+    ],
+    [
+     292.71,
+     -36
+    ],
+    [
+     292.96,
+     -33
+    ],
+    [
+     293.3,
+     -36
+    ],
+    [
+     293.64,
+     -33
+    ],
+    [
+     293.89,
+     -36
+    ],
+    [
+     294.23,
+     -33
+    ],
+    [
+     294.57,
+     -36
+    ],
+    [
+     294.82,
+     -33
+    ],
+    [
+     295.16,
+     -36
+    ],
+    [
+     295.5,
+     -33
+    ],
+    [
+     295.75,
+     -36
+    ],
+    [
+     296.09,
+     -33
+    ],
+    [
+     296.43,
+     -36
+    ],
+    [
+     296.68,
+     -33
+    ]
+   ]
+  },
+  {
+   "have": "pop",
+   "what": "A little chime: the cherry, a thought, a crumb, the truth",
+   "at": [
+    [
+     21.75,
+     -22
+    ],
+    [
+     71.8,
+     -27
+    ],
+    [
+     126.6,
+     -25
+    ],
+    [
+     129.6,
+     -27
+    ],
+    [
+     130.8,
+     -27
+    ],
+    [
+     131.85,
+     -27
+    ],
+    [
+     141.5,
+     -25
+    ],
+    [
+     201.25,
+     -18
+    ],
+    [
+     233.95,
+     -22
+    ],
+    [
+     245.9,
+     -26
+    ]
+   ]
+  },
+  {
+   "have": "amb",
+   "filter": "lowpass=f=700,lowpass=f=700,highpass=f=90",
+   "what": "A still winter night",
+   "bed": [
+    0,
+    300
+   ],
+   "level": -41
+  }
+ ],
+ "music": {
+  "file": "music",
+  "level": -17,
+  "length_ms": 300000,
+  "model_id": "eleven_music_v2_5",
+  "shape": [
+   [
+    0,
+    1
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    13.8,
+    2
+   ],
+   [
+    14.6,
+    0
+   ],
+   [
+    300,
+    0
+   ]
+  ]
+ }
+}
