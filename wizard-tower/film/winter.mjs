@@ -36,7 +36,7 @@ const snowOn = o => o.snow === false || /^(koi|bed|petal|bud|grass)$/.test(o.key
   swap('put(P.air, { tShadow:', 'if (LOOK.mist) M.set(...LOOK.mist); put(P.air, { tShadow:') // a snowstorm hides what is far away
   swap('T.rim.position.set(.25, .32, 1); T.rim.color.setRGB(.86, .90, 1); T.rim.intensity = lerp(1.15, .22, n)', 'if (LOOK.rim) { T.rim.position.set(...LOOK.rim.slice(0, 3)); T.rim.color.setRGB(...LOOK.rim.slice(3, 6)); T.rim.intensity = LOOK.rim[6] }')
   swap('|Pig|Butterfly)$/, hsl', '|Pig|Butterfly|Santa|Reindeer|Sleigh|Gift)$/, hsl')
-  swap('Object.assign(v2, { show,', 'Object.assign(v2, { dress, std, kinds: { PLAIN, WOOD, PAINTED, STONE, METAL, CLOTH, SAND }, movers, noRay, show,')
+  swap('Object.assign(v2, { show,', 'Object.assign(v2, { dress, std, kinds: { PLAIN, WOOD, PAINTED, STONE, METAL, CLOTH, SAND }, movers, noRay, wet, show,')
   if (!summer) return
   // A clear summer day: a blue sky, white near the ground, and only a little haze
   swap('vec3 low = mix(vec3(.78, .66, .52), vec3(1.55, .98, .52), pow(s, 2.));', 'vec3 low = mix(vec3(.62, .78, .92), vec3(1.35, 1.10, .80), pow(s, 3.));'); swap('mix(low, vec3(.20, .43, .56), pow(sat(h * 1.15), .70))', 'mix(low, vec3(.10, .33, .78), pow(sat(h * 1.25), .62))')
