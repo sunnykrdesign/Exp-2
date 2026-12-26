@@ -62,6 +62,8 @@ Trees, logs and stumps are grown by `growPine`, `growLeafy`, `growLog` and `grow
 
 `the-quietest-midnight-with-sound.mp4` (1920×1080, 3 minutes) is a New Year story: Bram has built the loudest rocket there ever was, but the smallest lamb is afraid of the bang, so he takes the bang out. `rocket.js`, `rocket.json` and `audio/rocket/`: `STORY=rocket npm run film`, then `python3 merge.py --story rocket`.
 
+`the-great-big-yawn-with-sound.mp4` (1920×1080, 3 minutes) is a New Year story with the nine animals of `characters/`: somebody has to ring the old bell at midnight, but the hippo yawns, and a yawn is catching. It has titles but no captions. `yawn.js`, `yawn.json` and `audio/yawn/`: `STORY=yawn npm run film`, then `python3 merge.py --story yawn`.
+
 ## The characters
 
 `wizard-tower/characters/` is a library of characters that any story can call in. It starts with nine blocky animals in Bram's style. They are not on the island by themselves: Bram's travelling brother Odo met them on his way, so they turn up when a story gives them a reason.

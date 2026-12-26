@@ -1,0 +1,993 @@
+{
+ "title": "The Great Big Yawn",
+ "name": "the-great-big-yawn",
+ "stage": "crash",
+ "length": 180,
+ "story": "It is the last night of the year, and nine friends of Bram's brother have come to stay: a warthog, a hyena, a gazelle, a lion, a hippo, a zebra, an antelope, an elephant and a giraffe. At midnight somebody has to ring the old bell. But the hippo yawns, and a yawn is catching.",
+ "twist": "The smallest of them, who missed the yawn, takes one step back. One after another everybody does the thing they always do, and the giraffe, who fell asleep under the bell, gets up.",
+ "clues": "Maple lies down under the bell. Bristle is digging while the others rest. The bucket stands behind Domino from the start. And each animal shows its trick once before it is needed.",
+ "shots": {
+  "eve": 0,
+  "title": 6,
+  "parade": 11,
+  "snow": 18.5,
+  "kiki": 24.5,
+  "hello": 29.5,
+  "bell": 36,
+  "rule": 44.5,
+  "dance": 48.5,
+  "cosy": 55,
+  "yawn": 60.5,
+  "catch_": 67,
+  "relay": 73.5,
+  "lion": 77.5,
+  "pebble": 80.5,
+  "maple": 83.2,
+  "bram_": 89.5,
+  "asleep": 96.8,
+  "hole": 102.5,
+  "missed": 107,
+  "high": 112.5,
+  "creep": 118.5,
+  "notlion": 123,
+  "back_": 128.5,
+  "kick": 134,
+  "bucket_": 135.7,
+  "roar": 137.7,
+  "trumpet": 141.2,
+  "slide": 144.6,
+  "wake": 148.6,
+  "bong": 150.8,
+  "sky": 153.4,
+  "who": 159.4,
+  "bow": 163.9,
+  "end": 169
+ },
+ "seen": {
+  "eve": "Nine animals walk past a full moon.",
+  "title": "The farm with lamps and flags. Title: The Great Big Yawn.",
+  "parade": "From the smallest to the tallest.",
+  "snow": "Saffi springs about in the snow.",
+  "kiki": "Snow lands on Kiki. She laughs herself off her feet.",
+  "hello": "Maple does the splits to look at Bram.",
+  "bell": "Bram shows them the bell.",
+  "rule": "Nobody sleeps till midnight!",
+  "dance": "Everybody dances round the fire.",
+  "cosy": "Everybody rests round the fire. Bristle digs.",
+  "yawn": "Dumpling yawns.",
+  "catch_": "The yawn drifts to Domino.",
+  "relay": "Juniper, and Saffi.",
+  "lion": "Marmalade.",
+  "pebble": "Pebble.",
+  "maple": "It climbs up the neck of Maple.",
+  "bram_": "Bram says no, yawns, and falls over.",
+  "asleep": "11:57. Everybody sleeps.",
+  "hole": "Snow flies. Bristle looks out of his hole.",
+  "missed": "He looks round.",
+  "high": "11:58. He jumps, and the bell is far too high.",
+  "creep": "He tiptoes to the lion.",
+  "notlion": "He shakes his head.",
+  "back_": "11:59. He walks backwards into Domino.",
+  "kick": "Domino kicks, and a bucket flies.",
+  "bucket_": "It lands on Marmalade.",
+  "roar": "He roars.",
+  "trumpet": "Pebble trumpets.",
+  "slide": "The snow comes down on Kiki, Juniper and Saffi.",
+  "wake": "Maple opens her eyes.",
+  "bong": "She gets up, with her head into the bell. BONG!",
+  "sky": "Fireworks.",
+  "who": "Who rang the bell? Everybody looks at Bristle.",
+  "bow": "They bow to him.",
+  "end": "Happy New Year. And Dumpling yawns."
+ },
+ "voices": {
+  "narrator": {
+   "name": "George",
+   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+   "model_id": "eleven_v4",
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "file": "narrator"
+  },
+  "bram": {
+   "name": "Fjalar, a gruff Scottish dwarf, voice ID `TLS15X9bCEDl1vGoUK57`",
+   "model_id": "eleven_v4",
+   "stability": 0.4,
+   "similarity_boost": 0.75,
+   "file": "bram"
+  }
+ },
+ "lines": [
+  {
+   "id": "01",
+   "who": "narrator",
+   "at": 0.9,
+   "until": 5.8,
+   "say": "On the last night of the year, Bram had visitors.",
+   "tts": "On the last night of the year, Bram had visitors.",
+   "show": []
+  },
+  {
+   "id": "02",
+   "who": "narrator",
+   "at": 11.4,
+   "until": 18,
+   "say": "Nine friends of his brother, who had walked all the way from somewhere warm.",
+   "tts": "Nine friends of his brother, who had walked all the way from somewhere warm.",
+   "show": []
+  },
+  {
+   "id": "03",
+   "who": "narrator",
+   "at": 19.0,
+   "until": 24,
+   "say": "They had never seen snow.",
+   "tts": "They had never seen snow.",
+   "show": []
+  },
+  {
+   "id": "04",
+   "who": "narrator",
+   "at": 25.9,
+   "until": 29.5,
+   "say": "Kiki thought it was the funniest thing in the world.",
+   "tts": "Kiki thought it was the funniest thing in the world.",
+   "show": []
+  },
+  {
+   "id": "05",
+   "who": "narrator",
+   "at": 30.2,
+   "until": 35.8,
+   "say": "And Maple had to do the splits, just to say hello.",
+   "tts": "And Maple had to do the splits, just to say hello.",
+   "show": []
+  },
+  {
+   "id": "06",
+   "who": "narrator",
+   "at": 36.7,
+   "until": 44.3,
+   "say": "Now, every New Year, at midnight, somebody rings the old bell. That is how the new year knows where to come.",
+   "tts": "Now, every New Year, at midnight, somebody rings the old bell. That is how the new year knows where to come.",
+   "show": []
+  },
+  {
+   "id": "07",
+   "who": "bram",
+   "at": 44.75,
+   "until": 48.3,
+   "say": "Nobody sleeps till midnight!",
+   "tts": "Nobody sleeps till midnight!",
+   "show": []
+  },
+  {
+   "id": "08",
+   "who": "narrator",
+   "at": 49.2,
+   "until": 54.5,
+   "say": "So they danced, to stay awake.",
+   "tts": "So they danced, to stay awake.",
+   "show": []
+  },
+  {
+   "id": "09",
+   "who": "narrator",
+   "at": 55.6,
+   "until": 60,
+   "say": "And by eleven o'clock, they were terribly comfortable.",
+   "tts": "And by eleven o'clock, they were terribly comfortable.",
+   "show": []
+  },
+  {
+   "id": "10",
+   "who": "narrator",
+   "at": 61.0,
+   "until": 63.2,
+   "say": "And then, Dumpling yawned.",
+   "tts": "And then, Dumpling yawned.",
+   "show": []
+  },
+  {
+   "id": "11",
+   "who": "narrator",
+   "at": 67.6,
+   "until": 70.4,
+   "say": "The trouble with a yawn is that it's catching.",
+   "tts": "The trouble with a yawn is that it's catching.",
+   "show": []
+  },
+  {
+   "id": "12",
+   "who": "narrator",
+   "at": 73.8,
+   "until": 77.4,
+   "say": "Domino caught it. Then Juniper, and Saffi.",
+   "tts": "Domino caught it. Then Juniper, and Saffi.",
+   "show": []
+  },
+  {
+   "id": "13",
+   "who": "narrator",
+   "at": 78.6,
+   "until": 80.4,
+   "say": "Even Marmalade.",
+   "tts": "Even Marmalade.",
+   "show": []
+  },
+  {
+   "id": "14",
+   "who": "narrator",
+   "at": 84.0,
+   "until": 87.0,
+   "say": "It took a little longer to get all the way up Maple.",
+   "tts": "It took a little longer to get all the way up Maple.",
+   "show": []
+  },
+  {
+   "id": "15",
+   "who": "bram",
+   "at": 89.9,
+   "until": 95.3,
+   "say": "Not me! I never... ever... ever...",
+   "tts": "Not me! I never... ever... ever...",
+   "show": []
+  },
+  {
+   "id": "16",
+   "who": "narrator",
+   "at": 97.6,
+   "until": 102.3,
+   "say": "And at three minutes to midnight, everybody was fast asleep.",
+   "tts": "And at three minutes to midnight, everybody was fast asleep.",
+   "show": []
+  },
+  {
+   "id": "17",
+   "who": "narrator",
+   "at": 104.7,
+   "until": 107,
+   "say": "Well, not quite everybody.",
+   "tts": "Well, not quite everybody.",
+   "show": []
+  },
+  {
+   "id": "18",
+   "who": "narrator",
+   "at": 107.6,
+   "until": 112.3,
+   "say": "Bristle had been busy with a hole. He had missed the whole yawn.",
+   "tts": "Bristle had been busy with a hole. He had missed the whole yawn.",
+   "show": []
+  },
+  {
+   "id": "19",
+   "who": "narrator",
+   "at": 113.2,
+   "until": 117.5,
+   "say": "The bell was very high up. And Bristle was not.",
+   "tts": "The bell was very high up. And Bristle was not.",
+   "show": []
+  },
+  {
+   "id": "20",
+   "who": "narrator",
+   "at": 120.2,
+   "until": 122.5,
+   "say": "He could wake the lion.",
+   "tts": "He could wake the lion.",
+   "show": []
+  },
+  {
+   "id": "21",
+   "who": "narrator",
+   "at": 126.2,
+   "until": 128.4,
+   "say": "He decided not to wake the lion.",
+   "tts": "He decided not to wake the lion.",
+   "show": []
+  },
+  {
+   "id": "22",
+   "who": "narrator",
+   "at": 129.0,
+   "until": 133,
+   "say": "So he took one small step back.",
+   "tts": "So he took one small step back.",
+   "show": []
+  },
+  {
+   "id": "23",
+   "who": "narrator",
+   "at": 154.9,
+   "until": 159.3,
+   "say": "And that is how the new year came, exactly on time.",
+   "tts": "And that is how the new year came, exactly on time.",
+   "show": []
+  },
+  {
+   "id": "24",
+   "who": "bram",
+   "at": 160.0,
+   "until": 161.6,
+   "say": "Who rang the bell?",
+   "tts": "Who rang the bell?",
+   "show": []
+  },
+  {
+   "id": "25",
+   "who": "narrator",
+   "at": 164.6,
+   "until": 168.8,
+   "say": "It took all of them. But only Bristle got a bow.",
+   "tts": "It took all of them. But only Bristle got a bow.",
+   "show": []
+  },
+  {
+   "id": "26",
+   "who": "narrator",
+   "at": 171.0,
+   "until": 175.5,
+   "say": "Happy New Year. Stay up for the good part.",
+   "tts": "Happy New Year. Stay up for the good part.",
+   "show": []
+  },
+  {
+   "id": "27",
+   "who": "bram",
+   "at": 177.2,
+   "until": 179.2,
+   "say": "Oh, no.",
+   "tts": "Oh, no.",
+   "show": []
+  }
+ ],
+ "effects": [
+  {
+   "file": "fx-yawn",
+   "seconds": 4,
+   "what": "Dumpling yawns, twice",
+   "prompt": "One huge, slow, comical yawn of a very big sleepy animal, deep inhale then long falling groan",
+   "at": [
+    [
+     62.7,
+     -15
+    ],
+    [
+     175.9,
+     -17
+    ]
+   ],
+   "filter": "asetrate=33000,aresample=48000"
+  },
+  {
+   "file": "fx-yawn",
+   "seconds": 4,
+   "what": "Domino, Juniper and Maple",
+   "prompt": "One huge, slow, comical yawn of a very big sleepy animal, deep inhale then long falling groan",
+   "at": [
+    [
+     70.2,
+     -21
+    ],
+    [
+     73.7,
+     -22
+    ],
+    [
+     86.9,
+     -20
+    ]
+   ],
+   "filter": "asetrate=50000,aresample=48000"
+  },
+  {
+   "file": "fx-yawn",
+   "seconds": 4,
+   "what": "Saffi",
+   "prompt": "One huge, slow, comical yawn of a very big sleepy animal, deep inhale then long falling groan",
+   "at": [
+    [
+     75.1,
+     -23
+    ]
+   ],
+   "filter": "asetrate=66000,aresample=48000"
+  },
+  {
+   "file": "fx-yawn",
+   "seconds": 4,
+   "what": "Marmalade and Pebble",
+   "prompt": "One huge, slow, comical yawn of a very big sleepy animal, deep inhale then long falling groan",
+   "at": [
+    [
+     78.1,
+     -20
+    ],
+    [
+     80.6,
+     -19
+    ]
+   ],
+   "filter": "asetrate=38000,aresample=48000"
+  },
+  {
+   "file": "fx-laugh",
+   "seconds": 4,
+   "what": "Kiki laughs",
+   "prompt": "A cute cartoon hyena giggling helplessly, high silly animal laughter",
+   "at": [
+    [
+     25.35,
+     -20
+    ],
+    [
+     145.75,
+     -20
+    ]
+   ]
+  },
+  {
+   "file": "fx-snore",
+   "seconds": 8,
+   "what": "Everybody snores",
+   "prompt": "Slow gentle cartoon snoring of several sleeping animals",
+   "bed": [
+    96.9,
+    134.6
+   ],
+   "level": -36
+  },
+  {
+   "file": "fx-bucket",
+   "seconds": 1.5,
+   "what": "The bucket: kicked, and landing",
+   "prompt": "A metal bucket is kicked hard, one hollow tin clang with a short rattle",
+   "at": [
+    [
+     134.62,
+     -13
+    ],
+    [
+     136.88,
+     -13
+    ],
+    [
+     139.6,
+     -24
+    ]
+   ]
+  },
+  {
+   "file": "fx-roar",
+   "seconds": 3,
+   "what": "Marmalade roars",
+   "prompt": "A single mighty lion roar",
+   "at": [
+    [
+     138.45,
+     -9
+    ]
+   ]
+  },
+  {
+   "file": "fx-trumpet",
+   "seconds": 2.5,
+   "what": "Pebble trumpets",
+   "prompt": "An elephant trumpets loudly once",
+   "at": [
+    [
+     142.0,
+     -11
+    ]
+   ]
+  },
+  {
+   "file": "fx-bong",
+   "seconds": 6,
+   "what": "The bell",
+   "prompt": "One single strike of a big old bronze village bell, BONG",
+   "at": [
+    [
+     151.3,
+     -7
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-step",
+   "what": "Steps in the snow",
+   "at": [
+    [
+     0.4,
+     -35
+    ],
+    [
+     0.74,
+     -38
+    ],
+    [
+     1.08,
+     -35
+    ],
+    [
+     1.33,
+     -38
+    ],
+    [
+     1.67,
+     -35
+    ],
+    [
+     2.01,
+     -38
+    ],
+    [
+     2.26,
+     -35
+    ],
+    [
+     2.6,
+     -38
+    ],
+    [
+     2.94,
+     -35
+    ],
+    [
+     3.19,
+     -38
+    ],
+    [
+     3.53,
+     -35
+    ],
+    [
+     3.87,
+     -38
+    ],
+    [
+     4.12,
+     -35
+    ],
+    [
+     4.46,
+     -38
+    ],
+    [
+     4.8,
+     -35
+    ],
+    [
+     5.05,
+     -38
+    ],
+    [
+     5.39,
+     -35
+    ],
+    [
+     5.73,
+     -38
+    ],
+    [
+     11.2,
+     -34
+    ],
+    [
+     11.5,
+     -37
+    ],
+    [
+     11.8,
+     -34
+    ],
+    [
+     12.01,
+     -37
+    ],
+    [
+     12.31,
+     -34
+    ],
+    [
+     12.61,
+     -37
+    ],
+    [
+     12.82,
+     -34
+    ],
+    [
+     13.12,
+     -37
+    ],
+    [
+     13.42,
+     -34
+    ],
+    [
+     13.63,
+     -37
+    ],
+    [
+     13.93,
+     -34
+    ],
+    [
+     14.23,
+     -37
+    ],
+    [
+     14.44,
+     -34
+    ],
+    [
+     14.74,
+     -37
+    ],
+    [
+     15.04,
+     -34
+    ],
+    [
+     15.25,
+     -37
+    ],
+    [
+     15.55,
+     -34
+    ],
+    [
+     15.85,
+     -37
+    ],
+    [
+     16.06,
+     -34
+    ],
+    [
+     16.36,
+     -37
+    ],
+    [
+     16.66,
+     -34
+    ],
+    [
+     16.87,
+     -37
+    ],
+    [
+     17.17,
+     -34
+    ],
+    [
+     17.47,
+     -37
+    ],
+    [
+     17.68,
+     -34
+    ],
+    [
+     17.98,
+     -37
+    ],
+    [
+     118.7,
+     -31
+    ],
+    [
+     119.15,
+     -34
+    ],
+    [
+     119.6,
+     -31
+    ],
+    [
+     119.96,
+     -34
+    ],
+    [
+     120.41,
+     -31
+    ],
+    [
+     120.86,
+     -34
+    ],
+    [
+     121.22,
+     -31
+    ],
+    [
+     129.4,
+     -29
+    ],
+    [
+     130.5,
+     -29
+    ],
+    [
+     131.8,
+     -28
+    ],
+    [
+     102.6,
+     -26
+    ],
+    [
+     102.87,
+     -29
+    ],
+    [
+     103.14,
+     -26
+    ],
+    [
+     103.32,
+     -29
+    ],
+    [
+     103.59,
+     -26
+    ],
+    [
+     103.86,
+     -29
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-flump",
+   "what": "Things that land in the snow",
+   "at": [
+    [
+     19.06,
+     -31
+    ],
+    [
+     19.85,
+     -31
+    ],
+    [
+     20.63,
+     -31
+    ],
+    [
+     21.42,
+     -31
+    ],
+    [
+     22.2,
+     -31
+    ],
+    [
+     22.99,
+     -31
+    ],
+    [
+     23.77,
+     -31
+    ],
+    [
+     25.05,
+     -21
+    ],
+    [
+     95.63,
+     -15
+    ],
+    [
+     114.95,
+     -27
+    ],
+    [
+     115.75,
+     -27
+    ],
+    [
+     116.55,
+     -24
+    ],
+    [
+     145.45,
+     -10
+    ],
+    [
+     145.6,
+     -14
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-whoosh",
+   "what": "The bucket flies",
+   "at": [
+    [
+     134.66,
+     -22,
+     0,
+     1.6
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-boom",
+   "what": "Fireworks, far off",
+   "at": [
+    [
+     153.6,
+     -25
+    ],
+    [
+     154.1,
+     -28
+    ],
+    [
+     154.5,
+     -27
+    ],
+    [
+     155.3,
+     -27
+    ],
+    [
+     156.0,
+     -28
+    ],
+    [
+     156.9,
+     -27
+    ],
+    [
+     157.7,
+     -29
+    ],
+    [
+     158.5,
+     -28
+    ],
+    [
+     161.5,
+     -32
+    ],
+    [
+     164,
+     -33
+    ],
+    [
+     170,
+     -31
+    ],
+    [
+     172.5,
+     -32
+    ],
+    [
+     174,
+     -32
+    ]
+   ],
+   "filter": "lowpass=f=900"
+  },
+  {
+   "have": "pop",
+   "what": "A little chime: hello, Bristle, a thought",
+   "at": [
+    [
+     32.2,
+     -27
+    ],
+    [
+     104.55,
+     -25
+    ],
+    [
+     149.4,
+     -26
+    ],
+    [
+     166.2,
+     -26
+    ]
+   ]
+  },
+  {
+   "have": "amb",
+   "filter": "lowpass=f=700,lowpass=f=700,highpass=f=90",
+   "what": "A still winter night",
+   "bed": [
+    0,
+    180
+   ],
+   "level": -41
+  }
+ ],
+ "music": {
+  "file": "music",
+  "level": -17,
+  "length_ms": 180000,
+  "model_id": "eleven_music_v2_5",
+  "shape": [
+   [
+    0,
+    11
+   ],
+   [
+    5.6,
+    11
+   ],
+   [
+    6.4,
+    3
+   ],
+   [
+    18,
+    0
+   ],
+   [
+    48,
+    1
+   ],
+   [
+    60,
+    1
+   ],
+   [
+    62.5,
+    -3
+   ],
+   [
+    67,
+    -3
+   ],
+   [
+    96,
+    -2
+   ],
+   [
+    106,
+    0
+   ],
+   [
+    128,
+    2
+   ],
+   [
+    134,
+    3
+   ],
+   [
+    151,
+    0
+   ],
+   [
+    153,
+    3
+   ],
+   [
+    159,
+    2
+   ],
+   [
+    163,
+    0
+   ],
+   [
+    174,
+    2
+   ],
+   [
+    176,
+    -4
+   ],
+   [
+    180,
+    -3
+   ]
+  ]
+ }
+}
