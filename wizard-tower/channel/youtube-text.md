@@ -1,7 +1,5 @@
 # Bamboo TV: text to paste into YouTube
 
-If you choose the spelling "Bramboo TV", change the name everywhere below and use `banner-bramboo-tv.jpg`.
-
 ## Channel
 
 **Name:** Bamboo TV

@@ -39,7 +39,7 @@ def profile():
     im=Image.open(R+'profile.png').convert('RGB'); s=900; x,y=68,60; im.crop((x,y,x+s,y+s)).resize((800,800),1).save(O+'profile-picture.png',optimize=True)
 if __name__=='__main__':
     profile()
-    banner('Bamboo TV','banner-bamboo-tv.jpg',166); banner('Bramboo TV','banner-bramboo-tv.jpg',150)
+    banner('Bamboo TV','banner-bamboo-tv.jpg',166)
     thumb('alphabet.png',[('ABC SONG',150,'ryb',400,92,2)],'thumbnail-alphabet.jpg')
     thumb('numbers.png',[('COUNT TO 10!',118,'rogbpk',850,80,0)],'thumbnail-numbers.jpg')
     thumb('colours.png',[('MY BEARD?!',122,'rogbpk',345,72,0)],'thumbnail-colours.jpg')
