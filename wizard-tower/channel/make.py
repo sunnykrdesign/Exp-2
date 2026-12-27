@@ -31,15 +31,15 @@ def thumb(src,lines,out):
 def banner(name,out,big):
     a=Image.open(R+'banner.png').convert('RGB').resize((2048,1143),1); L,T=258,20
     im=Image.fromarray(np.pad(np.asarray(a),((T,1440-1143-T),(L,2560-2048-L),(0,0)),'symmetric')).convert('RGBA')
-    n,tv=name.rsplit(' ',1); A=word(n,big,'rygbopk',hop=.03); B=word(tv,big,'w')
-    gap=-34; W=A.width+gap+B.width; x=522; y=690-max(A.height,B.height)//2
-    im.alpha_composite(A,(x,y)); im.alpha_composite(B,(x+A.width+gap,y+(A.height-B.height)//2)); print(name,'title spans',x,x+W)
+    A=word(name,big,'rygbopk',hop=.03)
+    W=A.width; x=530; y=685-A.height//2
+    im.alpha_composite(A,(x,y)); print(name,'title spans',x,x+W)
     s=word('Songs & stories for little ones',56,'w'); put(im,s,x+W/2,y+A.height+18); save(im,out); return im
 def profile():
     im=Image.open(R+'profile.png').convert('RGB'); s=900; x,y=68,60; im.crop((x,y,x+s,y+s)).resize((800,800),1).save(O+'profile-picture.png',optimize=True)
 if __name__=='__main__':
     profile()
-    banner('Bamboo TV','banner-bamboo-tv.jpg',166)
+    banner('Zoogaon','banner-zoogaon.jpg',212)
     thumb('alphabet.png',[('ABC SONG',150,'ryb',400,92,2)],'thumbnail-alphabet.jpg')
     thumb('numbers.png',[('COUNT TO 10!',118,'rogbpk',850,80,0)],'thumbnail-numbers.jpg')
     thumb('colours.png',[('MY BEARD?!',122,'rogbpk',345,72,0)],'thumbnail-colours.jpg')
