@@ -242,7 +242,7 @@ def main():
     if '--check' in sys.argv: return
     os.makedirs(OUT, exist_ok=True); mix = voice + fx + tune; n = int(.4 * R); mix[-n:] *= np.linspace(1, 0, n)[:, None] ** 1.5; raw = mix.astype(np.float32).tobytes(); src = ['-f', 'f32le', '-ar', str(R), '-ac', '2', '-i', '-']; aim = 'loudnorm=I=-14:TP=-1.5:LRA=11'
     seen = subprocess.run(['ffmpeg', '-hide_banner', *src, '-af', aim + ':print_format=json', '-f', 'null', '-'], input=raw, capture_output=True, check=True).stderr.decode(); q = json.loads(seen[seen.rindex('{'):seen.rindex('}') + 1]) # measured first, so that the loudness is set once and does not wander
-    wav = f'{OUT}/{NAME}.wav'; ff(['-y', *src, '-af', f"{aim}:measured_I={q['input_i']}:measured_TP={q['input_tp']}:measured_LRA={q['input_lra']}:measured_thresh={q['input_thresh']}:offset={q['target_offset']}:linear=true,aresample={R}", wav], raw)
+    wav = f'{OUT}/{NAME}.wav'; ff(['-y', *src, '-af', f"{aim}:measured_I={q['input_i']}:measured_TP={q['input_tp']}:measured_LRA={q['input_lra']}:measured_thresh={q['input_thresh']}:offset={q['target_offset']}:linear=true,alimiter=limit=.82:attack=2:release=60:level=disabled,aresample={R}", wav], raw)
     for l, src_, long, pace in lines:
         if src_: i = int(l['at'] * R); j = i + int(long / pace * R); v = voice[i:j]; e = np.abs(v).max(1); d = 20 * np.log10(rms(v[e > e.max() * .08]) / rms((tune + fx)[i:j])); d < 7 and print(f"NOTE line {l['id']} is only {d:.0f} dB louder than what is under it")
     for tall in ('', '-vertical'):
