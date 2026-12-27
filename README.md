@@ -70,6 +70,8 @@ Trees, logs and stumps are grown by `growPine`, `growLeafy`, `growLog` and `grow
 
 **Ten at the Picnic** (`ten-at-the-picnic-with-sound.mp4`, 2:20, 16:9) is a counting song from 1 to 10. Bram sits at his picnic and counts only one friend, himself. Nine animals join him, and every number brings something to count, from one cake to ten stars. `film/numbers.js` has its scenes and `film/numbers.json` its times; `"base": "abc"` gives it the props and helpers of `abc.js`.
 
+**The Lost Colours** (`wizard-tower/film/the-lost-colours-with-sound.mp4`, 2:18, 16:9) is a song about seven colours. Rain washes every colour out of the village, and Bram brings them back with pots of red, yellow, blue and white, mixing the ones that are missing. Its scenes are in `film/colours.js` and its timing in `film/colours.json`; `STORY=colours bash make.sh` and `merge.py --story colours` build it.
+
 ## The characters
 
 `wizard-tower/characters/` is a library of characters that any story can call in. It starts with nine blocky animals in Bram's style. They are not on the island by themselves: Bram's travelling brother Odo met them on his way, so they turn up when a story gives them a reason.

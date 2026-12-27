@@ -382,7 +382,7 @@ const film = {
   }, holes: [],
   shot(T) { const o = set(T); v2().draw(1 / FPS, 40 + T); return o },
   frame(n) {
-    const T = n / FPS, o = film.shot(T); cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.globalAlpha = 1; cx2.drawImage(canvas, 0, 0, out.width, out.height); cx2.setTransform(scale, 0, 0, scale, 0, 0); const cover = (c, a) => { if (a > 0) { cx2.globalAlpha = Math.min(1, a); cx2.fillStyle = c; cx2.fillRect(0, 0, FW, FH); cx2.globalAlpha = 1 } }
+    const T = n / FPS, o = film.shot(T); cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.globalAlpha = 1; cx2.drawImage(canvas, 0, 0, out.width, out.height); if (typeof grade_ === 'function') grade_(T); cx2.setTransform(scale, 0, 0, scale, 0, 0); const cover = (c, a) => { if (a > 0) { cx2.globalAlpha = Math.min(1, a); cx2.fillStyle = c; cx2.fillRect(0, 0, FW, FH); cx2.globalAlpha = 1 } }
     cover('#fff1d6', o.flash || 0); cover('#05070f', o.dark || 0); captions(T); titles(T); cover('#05070f', lin(LENGTH - .38, LENGTH - .03, T)); return out.toDataURL('image/jpeg', .95)
   }
 }
