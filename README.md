@@ -72,6 +72,8 @@ Trees, logs and stumps are grown by `growPine`, `growLeafy`, `growLog` and `grow
 
 **The Lost Colours** (`wizard-tower/film/the-lost-colours-with-sound.mp4`, 2:18, 16:9) is a song about seven colours. Rain washes every colour out of the village, and Bram brings them back with pots of red, yellow, blue and white, mixing the ones that are missing. Its scenes are in `film/colours.js` and its timing in `film/colours.json`; `STORY=colours bash make.sh` and `merge.py --story colours` build it.
 
+**The Shape Train** (`wizard-tower/film/the-shape-train-with-sound.mp4`, 2:27, 16:9) is a song about eight shapes. Bram finds a box of shapes and builds a train out of them, and the oval lamp turns out to be an egg. Its scenes are in `film/shapes.js` and its timing in `film/shapes.json`; `STORY=shapes bash make.sh` and `merge.py --story shapes` build it.
+
 ## The characters
 
 `wizard-tower/characters/` is a library of characters that any story can call in. It starts with nine blocky animals in Bram's style. They are not on the island by themselves: Bram's travelling brother Odo met them on his way, so they turn up when a story gives them a reason.
