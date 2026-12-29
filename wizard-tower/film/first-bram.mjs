@@ -1,5 +1,5 @@
-/* The first Bram and the first dog. Only Bram's left arm could move, and his right one was always bent round his axe; the dog was sixteen boxes. The thirteen stories up to
-   The New Year Promise were filmed with them, and open.mjs puts them back for those, so that they still come out as they are. New stories get the Bram and the dog who live on
+/* The first Bram and the first animals. Only Bram's left arm could move, and his right one was always bent round his axe; the dog, the cat and all the others on the farm were a few boxes each. The thirteen stories up to
+   The New Year Promise were filmed with them, and open.mjs puts them back for those, so that they still come out as they are. New stories get the Bram and the animals who live on
    the island now, ../characters/bram.js and ../characters/animals.js.
    Every piece takes the place of all that stands in ../index.html from its first mark to its second. */
 export const FIRST = /^(film|christmas|crash|snowman|gift|rocket|yawn|cake|abc|numbers|colours|shapes|promise)$/
@@ -11,11 +11,59 @@ export function firstBram(html) {
   return html
 }
 const PIECES = [
-  ['/* Bram\'s dog. The model and all its joints', '/* ---- end of the dog ---- */\n', String.raw`const dogOf = () => critter('Dog', .95, { legs: four(.085, .17, .075), legY: .19, legC: '#f2e2c9', headAt: [0, .42, .2],
+  ['/* The animals of the village. */', '/* ---- end of the dog ---- */\n', String.raw`/* Animals: small boxes like the dwarf. Each faces +z and has a head and legs that turn at the joint. */
+const petMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true })
+const PO = { ink: false, vary: .02 }
+function critter(name, s, { legs, legY, legC, body, head, headAt }) {
+  const g = new THREE.Group(), trunk = new THREE.Group(), h = new THREE.Group(), part = (f, o = [0, 0, 0]) => { const B = new Batch(); f((c, w, hh, d, x, y, z, rx = 0, ry = 0, rz = 0) => B.add(box(w, hh, d), c, at(x - o[0], y - o[1], z - o[2], rx, ry, rz), PO)); const m = B.build(petMat); m.position.set(0, 0, 0); return m }
+  trunk.add(part(body)); h.position.set(...headAt); h.add(part(head, headAt)); trunk.add(h); g.add(trunk)
+  const L = legs.map(([x, z, w]) => { const q = new THREE.Group(); q.position.set(x, legY, z); q.add(part(b => b(legC, w, legY, w, 0, -legY / 2, 0))); g.add(q); return q })
+  g.name = name; g.scale.setScalar(s); extras.push(g); return { g, trunk, head: h, legs: L, phase: 0, gait: 0, v: 0, face: 0, p: V(0, 0, 0), hold: 0 }
+}
+const four = (x, z, w) => [[-x, z, w], [x, z, w], [-x, -z, w], [x, -z, w]]
+const sheep = () => critter('Sheep', .95, { legs: four(.12, .2, .08), legY: .24, legC: '#4c4149', headAt: [0, .52, .3],
+  body: b => { b('#f1e6d8', .42, .38, .66, 0, .42, 0); b('#fbf3e8', .34, .12, .54, 0, .64, 0); b('#e6d9ca', .48, .26, .5, 0, .42, 0); b('#f1e6d8', .14, .14, .1, 0, .46, -.37) },
+  head: b => { b('#4c4149', .2, .22, .24, 0, .54, .42); b('#fbf3e8', .24, .1, .16, 0, .67, .36); for (const s of [-1, 1]) { b('#4c4149', .12, .05, .07, s * .15, .6, .36, 0, 0, s * -.3); b('#fff', .03, .05, .02, s * .06, .57, .545) } } })
+const cow = (hide = '#6b4636', s = 1.15) => critter('Cow', s, { legs: four(.17, .3, .11), legY: .34, legC: '#efe3d6', headAt: [0, .74, .46],
+  body: b => { b('#efe3d6', .5, .46, .92, 0, .57, 0); b(hide, .52, .3, .3, 0, .62, .2); b(hide, .515, .24, .26, 0, .66, -.26); b('#e8a39a', .2, .08, .2, 0, .32, -.22); b(hide, .05, .4, .05, 0, .55, -.49, .15) },
+  head: b => { b(hide, .28, .28, .3, 0, .8, .6); b('#e8b3a6', .24, .15, .12, 0, .73, .76); for (const s of [-1, 1]) { b('#efe3d6', .05, .14, .05, s * .13, .98, .55, 0, 0, s * -.3); b(hide, .14, .07, .05, s * .2, .86, .52); b('#241c20', .03, .05, .02, s * .09, .84, .755) } } })
+const dogOf = () => critter('Dog', .95, { legs: four(.085, .17, .075), legY: .19, legC: '#f2e2c9', headAt: [0, .42, .2],
   body: b => { b('#c98448', .24, .22, .5, 0, .3, 0); b('#f2e2c9', .2, .1, .4, 0, .2, .03); b('#b1504a', .25, .07, .08, 0, .38, .22); b('#c98448', .07, .2, .07, 0, .47, -.27, .5); b('#f2e2c9', .06, .07, .06, 0, .56, -.3, .5) },
   head: b => { b('#c98448', .24, .22, .22, 0, .5, .3); b('#f2e2c9', .13, .1, .13, 0, .45, .45); b('#241c20', .06, .05, .04, 0, .49, .52); for (const s of [-1, 1]) { b('#8a5530', .06, .16, .1, s * .14, .5, .27); b('#241c20', .035, .045, .02, s * .065, .545, .412) } } })
 `],
-  ['  stepFarm(dt, t); stepDog(dt, t)', '/* ---- end of the dog\'s day ---- */\n', String.raw`  // The dog keeps to the dwarf's footsteps, and sits when he stops. It waits outside when he goes in.
+  ['/* ---------- the other animals ----------', '/* ---- end of the dog\'s day ---- */\n', String.raw`const catOf = () => critter('Cat', .8, { legs: four(.06, .13, .05), legY: .15, legC: '#565766', headAt: [0, .34, .16],
+  body: b => { b('#6c6d80', .18, .17, .4, 0, .23, 0); b('#f0e8de', .1, .12, .04, 0, .24, .2); b('#565766', .185, .08, .06, 0, .28, -.05); b('#6c6d80', .05, .3, .05, 0, .4, -.22, -.25) },
+  head: b => { b('#6c6d80', .2, .17, .17, 0, .4, .24); b('#f0e8de', .1, .07, .05, 0, .365, .33); for (const s of [-1, 1]) { b('#565766', .06, .08, .04, s * .07, .51, .22, 0, 0, s * -.25); b('#e2c04f', .035, .04, .02, s * .05, .42, .33) } } })
+const bird = (name, s, c, wing, duck) => critter(name, s, { legs: [[-.05, 0, .03], [.05, 0, .03]], legY: duck ? .04 : .12, legC: '#e0a03c', headAt: [0, .3, .1],
+  body: b => { b(c, .2, .18, .3, 0, .2, 0); b(wing, .23, .1, .18, 0, .22, -.02); b(c, .12, .14, .08, 0, .28, -.16, -.5) },
+  head: b => { b(duck ? '#3f7a58' : c, .12, .2, .12, 0, .38, .13); b('#e0a03c', .07, .04, .08, 0, .39, .22); if (!duck) { b(C.red, .04, .08, .1, 0, .51, .13); b(C.red, .04, .06, .03, 0, .32, .2) } for (const s of [-1, 1]) b('#241c20', .02, .025, .02, s * .06, .42, .165) } })
+const place = (a, x, z, face, pen) => { a.p.set(x, 0, z); a.face = face; a.pen = pen; a.goal = a.p.clone(); return a }
+const flock = [
+  ...[[4, 9.4, 1], [5.4, 10.3, 2.4], [6.7, 9.5, -1], [7.4, 10.2, .3]].map(([x, z, f], i) => place(sheep(), x, z, f, { ...PEN, m: .5, v: .28, r: .72 })),
+  ...[[1, 8, 1], [1.7, 8.4, 0], [1.9, 9.2, 4], [.2, 8, 2], [1.4, 7.8, 5]].map(([x, z, f], i) => place(bird('Hen', .85, i % 2 ? '#f4ead9' : '#b8744a', i % 2 ? '#e2d3bd' : '#8a5333'), x, z, f, { x: YARD.x + .3, z: 8.15, w: 2, d: 1.1, m: .15, v: .4, r: .34 })),
+  place(cow(), COW.x, COW.z, .4, { ...COW, m: .1, v: .2, r: .5 })]
+const ducks = [0, 1, 2].map(i => bird('Duck', .95, i ? '#b9a78f' : '#efe6da', i ? '#8f7d67' : '#cfc4b4', true)), dog = dogOf(), cat = catOf(), dogTrail = []
+place(cat, FIRE.x - .95, FIRE.z + 1.05, 2.4)
+const moths = Array.from({ length: 6 }, (_, i) => { const g = new THREE.Group(), w = [-1, 1].map(s => { const m = new Batch().add(new THREE.PlaneGeometry(.1, .13).translate(s * .055, 0, 0), ['#f0c65a', '#d98fb5', '#efe6da'][i % 3], at(0, 0, 0, -Math.PI / 2), NOINK).build(petMat); m.castShadow = false; g.add(m); return m }); petMat.side = THREE.DoubleSide; g.name = 'Butterfly'; g.userData = { o: i * 2.1, c: [[-3.4, 5.9], [3.6, 7.3], [8.6, 6.4], [-8.6, 4], [5.9, -5.7], [-4.7, -3]][i] }; extras.push(g); g.wings = w; return g })
+
+function legsOf(a, dt, stride) { a.gait = THREE.MathUtils.damp(a.gait, Math.min(1, a.v / .15), 8, dt); a.phase += a.v * dt / stride * 6.283; const s = Math.sin(a.phase) * .6 * a.gait; a.legs.forEach((l, i) => l.rotation.x = (a.legs.length > 2 ? i === 0 || i === 3 : i) ? s : -s); a.g.position.copy(a.p); a.g.rotation.y = a.face }
+function stepAnimals(dt, t) {
+  for (const [i, a] of flock.entries()) { // wander, stop, graze
+    const q = a.pen, d = a.goal.clone().sub(a.p), gap = d.length()
+    if (a.hold > 0) { a.hold -= dt; a.v = THREE.MathUtils.damp(a.v, 0, 8, dt) }
+    else if (gap < .06) { a.hold = 2 + 5 * Math.random(); for (let k = 0; k < 8; k++) { a.goal.set(q.x + (Math.random() - .5) * (q.w - q.m * 2), 0, q.z + (Math.random() - .5) * (q.d - q.m * 2)); if (!flock.some(b => b !== a && (b.goal.distanceTo(a.goal) < q.r || b.p.distanceTo(a.goal) < q.r))) break } }
+    else { const f = Math.atan2(d.x, d.z); a.face = near01(a.face, f, 4, dt); const ok = Math.cos(a.face - f) > .8 && !flock.some(b => b !== a && b.p.distanceTo(a.p) < q.r && b.p.clone().sub(a.p).dot(d) > 0)
+      a.v = THREE.MathUtils.damp(a.v, ok ? q.v : 0, 6, dt); if (ok) a.p.addScaledVector(d.normalize(), Math.min(gap, a.v * dt)); else if ((a.wait = (a.wait || 0) + dt) > 1.5) { a.wait = 0; a.goal.copy(a.p) } }
+    const peck = a.legs.length === 2, down = a.hold > 1 ? (peck ? Math.max(0, Math.sin(t * 5 + i)) * .9 : .75 * ease(Math.sin(t * .6 + i * 2), -.3, .2)) : 0
+    a.head.rotation.x = THREE.MathUtils.damp(a.head.rotation.x, down, 7, dt); legsOf(a, dt, peck ? .16 : .4)
+  }
+  ducks.forEach((a, i) => { // round the pool and a little way down the river
+    const u = t * .11 - i * .42, x = q => POOL.x + .1 + Math.sin(q) * 1.15, z = q => POOL.z + .75 + Math.cos(q) * 1.0
+    a.g.position.set(x(u), WATER - .07 + Math.sin(t * 2 + i) * .012, z(u)); a.g.rotation.y = Math.atan2(x(u + .02) - x(u), z(u + .02) - z(u)); a.head.rotation.x = .9 * ease(Math.sin(t * .5 + i * 2.2), .9, 1); a.trunk.rotation.x = 0
+  })
+  legsOf(cat, dt, .3); cat.head.rotation.y = Math.sin(t * .7) * .5; cat.trunk.rotation.x = -.3; cat.legs[2].rotation.x = cat.legs[3].rotation.x = -.9
+  moths.forEach(g => { const { o, c } = g.userData, k = t * .5 + o; g.position.set(c[0] + Math.sin(k) * .7 + Math.sin(k * 2.7) * .2, .75 + Math.sin(k * 1.9) * .25, c[1] + Math.cos(k * .8) * .6); g.rotation.y = k; g.wings.forEach((w, i) => w.rotation.z = (i ? 1 : -1) * (.2 + Math.abs(Math.sin(t * 13 + o))) ) })
+  // The dog keeps to the dwarf's footsteps, and sits when he stops. It waits outside when he goes in.
   const h = dwarf.position, last = dogTrail.at(-1)
   if (walk.place === 'roam' && (!last || Math.hypot(h.x - last.x, h.z - last.z) > .1)) dogTrail.push(V(h.x, 0, h.z))
   while (dogTrail.length > 10) dogTrail.shift()
@@ -121,6 +169,22 @@ const dwarf = new THREE.Group(), dwarfHead = new THREE.Group(), body = new THREE
   world.add(dwarf)
   seed = keep
 }`],
+  ['const MEADOW = ', '/* ---------- Ember, the tractor', String.raw`const pig = s => critter('Pig', s, { legs: four(.13, .2, .09), legY: .15, legC: '#d98a86', headAt: [0, .36, .3],
+  body: b => { b('#eba9a2', .4, .34, .66, 0, .32, 0); b('#f0b8b0', .32, .06, .5, 0, .51, 0); b('#7a5542', .41, .12, .3, 0, .21, -.1); b('#d98a86', .05, .12, .05, .03, .42, -.36, .6) },
+  head: b => { b('#eba9a2', .28, .26, .24, 0, .4, .4); b('#d98a86', .16, .12, .08, 0, .36, .55); for (const s of [-1, 1]) { b('#d98a86', .1, .1, .04, s * .1, .55, .42, .5); b('#241c20', .03, .04, .02, s * .08, .45, .525); b('#7a3f42', .025, .04, .02, s * .035, .36, .595) } } })
+const MEADOW = { x: 53, z: -2.3, w: 6.6, d: 3 }, STY = { x: 34.8, z: 15.1, w: 1.9, d: 2.1 }
+flock.push(...[['#6b4636', 1.2, 51, -2.6, 1], ['#3f3a44', 1.15, 54.6, -1.7, -1.4], ['#a8683f', .78, 52.6, -1.3, .3]].map(([c, s, x, z, f]) => place(cow(c, s), x, z, f, { ...MEADOW, m: .6, v: .26, r: 1.3 })),
+  ...[[.95, 34.4, 14.6, 1], [.85, 35.3, 15.6, 3], [.55, 34.5, 15.7, 0]].map(([s, x, z, f]) => place(pig(s), x, z, f, { ...STY, m: .3, v: .22, r: .62 })))
+flock.slice(10).forEach((a, i) => { a.g.position.copy(a.p); tell(a.g, i < 3 ? 'cows' : 'pigs') }); tell(flock[9].g, 'oldbarn')
+const pondDucks = [0, 1, 2].map(i => { const a = bird('Duck', i ? .6 : .95, i ? '#e9c25a' : '#efe6da', i ? '#d9ae4a' : '#cfc4b4', true); a.g.position.set(POND.x, 0, POND.z); return a })
+function stepFarm(dt, t) {
+  pumpFan.rotation.z = -t * 1.3; swing.quaternion.copy(swing.userData.base).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), .28 * Math.sin(t * 1.6)))
+  pondDucks.forEach((a, i) => { const u = t * .16 - i * .32, x = q => POND.x + .3 + Math.sin(q) * 1.1, z = q => POND.z + Math.cos(q) * .95; a.g.position.set(x(u), .0 + Math.sin(t * 2 + i) * .01, z(u)); a.g.rotation.y = Math.atan2(x(u + .02) - x(u), z(u + .02) - z(u)) })
+}
+
+/* ---------- Ember, the tractor`],
+  [' solids, flock, ducks,', ' ground, toWater,', String.raw` solids, flock, dog, ground, toWater,`],
+  ['diffuseColor.rgb = clamp(', 'int kind = int(vGrain.w', String.raw`int kind = int(vGrain.w`],
   ['const ember = new THREE.Group()', 'rack = new THREE.Group()', String.raw`const ember = new THREE.Group(), cart = new THREE.Group(), cabDoor = new THREE.Group(), helm = new THREE.Group(), emberWheels = [], steerers = [], spare = limbs.axe.clone()`],
   ['rack.position.copy(trac(', '// where his axe hangs while he drives', String.raw`spare.position.copy(trac(0, 2.23, -.025)); spare.rotation.set(Math.PI / 2, 0, 1.475); spare.name = 'AxeOnRack'; spare.visible = false; ember.add(spare)`],
   ['spotAt(\'wood\',', ' STUMP.x', String.raw`spotAt('wood', -2.1, 6.6, STUMP.x`],
