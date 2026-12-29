@@ -84,6 +84,7 @@ function set(T) { // puts the whole stage as it is at this moment
   SUN.copy(from(V(0, 0, 0), ...o.sun, 1)); sunAt.x = 1e4; const snap = q => Math.round(q / 2) * 2; aimSun(snap(aim.x), snap(aim.z), o.span ?? 13); if (aim.y > 3) sun.target.position.y = snap(aim.y); sun.target.updateMatrixWorld()
   if (o.shake) { const k = o.shake; cam.x += k * Math.sin(T * 71); cam.y += k * Math.sin(T * 83 + 1) }
   camera.near = o.near ?? .1; camera.far = 1800; camera.aspect = FW / FH; camera.fov = fov; camera.position.copy(cam); camera.updateProjectionMatrix(); camera.lookAt(look); camera.updateMatrixWorld(); controls.target.copy(o.sharp ? cam.clone().add(camera.getWorldDirection(V(0, 0, 0)).multiplyScalar(o.sharp.clone().sub(cam).dot(camera.getWorldDirection(V(0, 0, 0))))) : look)
+  film.leafy = 0; for (const g of LEAF) if (g.visible) { const d = g.position.distanceTo(cam), k = k01(1.6, 3, d); if (k < 1) { const q = g.position.clone().project(camera); if (q.z < 1 && Math.abs(q.x) < 1.3 && Math.abs(q.y) < 1.4) film.leafy++; g.scale.multiplyScalar(Math.max(k, .001)) } } // a leaf that blows past the lens would fill the picture, so it is gone before it gets there
   stars.position.copy(camera.position); stars.scale.setScalar(2); stars.visible = n > .5
   if (o.sunny) { const p = from(cam, ...o.sun, 1300), k = 1300 * o.sunny; dust.put(p.x, p.y, p.z, k * .060, 9, 6.2, 3.2, 1); dust.put(p.x, p.y, p.z, k * .17, 1.5, .85, .38, .9); dust.put(p.x, p.y, p.z, k * .46, .42, .22, .10, .8) }
   smoke.done(); dust.done(); world.updateMatrixWorld(true); return o
