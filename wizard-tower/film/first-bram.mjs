@@ -1,5 +1,6 @@
 /* The first Bram. Only his left arm could move, and his right one was always bent round his axe. The thirteen stories up to The New Year Promise were filmed
    with him, and open.mjs puts him back for them, so that they still come out as they are. New stories get the Bram who lives on the island now, ../characters/bram.js.
+   His dog follows him the old way there, too.
    Every piece takes the place of all that stands in ../index.html from its first mark to its second. */
 export const FIRST = /^(film|christmas|crash|snowman|gift|rocket|yawn|cake|abc|numbers|colours|shapes|promise)$/
 export function firstBram(html) {
@@ -10,6 +11,17 @@ export function firstBram(html) {
   return html
 }
 const PIECES = [
+  ['// The dog keeps to Bram\'s footsteps', 'dog.p.y = ground(dog.p)', String.raw`// The dog keeps to the dwarf's footsteps, and sits when he stops. It waits outside when he goes in.
+  const h = dwarf.position, last = dogTrail.at(-1)
+  if (walk.place === 'roam' && (!last || Math.hypot(h.x - last.x, h.z - last.z) > .1)) dogTrail.push(V(h.x, 0, h.z))
+  while (dogTrail.length > 10) dogTrail.shift()
+  if (walk.place === 'ride') { // it rides along in the trailer
+    const s = Math.sin(drive.cf), c = Math.cos(drive.cf); dog.p.set(drive.cp.x + s * .42 + c * .12, 0, drive.cp.z + c * .42 - s * .12); dog.v = 0; dog.face = drive.cf + .5 * Math.sin(t * .6); dog.sit = 1; legsOf(dog, dt, .34); dog.g.position.y = cart.position.y + .6
+    dog.trunk.rotation.x = -.42; dog.head.rotation.x = .36; dog.trunk.rotation.y = Math.sin(t * 11) * .05; dog.legs[2].rotation.x = dog.legs[3].rotation.x = -1.1; dogTrail.length = 0; stepFarm(dt, t); return
+  }
+  stepFarm(dt, t)
+  const d = (dogTrail[0] || dog.p).clone().sub(dog.p).setY(0), gap = d.length(), moving = gap > (dog.v > .05 ? .05 : .16)
+  dog.v = THREE.MathUtils.damp(dog.v, moving ? Math.min(2.9, gap * 5) : 0, 9, dt); if (gap > .001) dog.p.addScaledVector(d.normalize(), Math.min(gap, dog.v * dt)); dog.p.y = ground(dog.p)`],
   ['/* Bram. The model and all its joints', '/* ---- end of Bram ---- */', String.raw`/* Dwarf. Drawn in his own units (feet at 0, crown at 5.4, facing +z), then scaled to fit the doorway. */
 const dwarf = new THREE.Group(), dwarfHead = new THREE.Group(), body = new THREE.Group(), limbs = {}; body.name = 'DwarfBody'; dwarf.name = 'Dwarf'; dwarfHead.name = 'DwarfHead'
 {
@@ -136,5 +148,6 @@ pail.position.y = -.4; bucket.position.set(.47, -2.35, .2); bucket.visible = fal
   drops.forEach((m, i) => { // poured from the bucket, or thrown by hand
     m.visible = wet || act === 'feed'; if (riding) m.visible = false; if (!m.visible) return
     const k = (t * (wet ? 1.7 : 1.1) + m.userData.o) % 1, s = Math.sin(i * 7.3), out = act === 'fill' ? .55 + .25 * s * k : wet ? .62 + .5 * k : .35 + 1.0 * k * (1 + .3 * s), side = .3 + s * (wet ? .1 : .4) * k`],
+  ['key: \'other\' + see, see }); twin(m, m.geometry, q)', '// now water, now grain', String.raw`key: 'other' + see, see }); twin(m, m.geometry, q)`],
   [' hero, stepDwarf,', ' stepAnimals,', String.raw` stepDwarf, stepAnimals,`]
 ]

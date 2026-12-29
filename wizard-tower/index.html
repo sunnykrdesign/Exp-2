@@ -1321,8 +1321,9 @@ function stepAnimals(dt, t) {
   })
   legsOf(cat, dt, .3); cat.head.rotation.y = Math.sin(t * .7) * .5; cat.trunk.rotation.x = -.3; cat.legs[2].rotation.x = cat.legs[3].rotation.x = -.9
   moths.forEach(g => { const { o, c } = g.userData, k = t * .5 + o; g.position.set(c[0] + Math.sin(k) * .7 + Math.sin(k * 2.7) * .2, .75 + Math.sin(k * 1.9) * .25, c[1] + Math.cos(k * .8) * .6); g.rotation.y = k; g.wings.forEach((w, i) => w.rotation.z = (i ? 1 : -1) * (.2 + Math.abs(Math.sin(t * 13 + o))) ) })
-  // The dog keeps to the dwarf's footsteps, and sits when he stops. It waits outside when he goes in.
-  const h = dwarf.position, last = dogTrail.at(-1)
+  // The dog keeps to Bram's footsteps, sits when he stops, makes way when he turns round, and waits outside when he goes in.
+  const h = dwarf.position, last = dogTrail.at(-1), left = V(Math.cos(walk.face), 0, -Math.sin(walk.face)), off = V(dog.p.x - h.x, 0, dog.p.z - h.z)
+  if (walk.place === 'roam' && !last && (off.length() < .3 || !dog.p.lengthSq())) { off.copy(left).multiplyScalar(.8); dog.p.set(h.x, 0, h.z).add(off) } // they have just been put here together: it starts by his side
   if (walk.place === 'roam' && (!last || Math.hypot(h.x - last.x, h.z - last.z) > .1)) dogTrail.push(V(h.x, 0, h.z))
   while (dogTrail.length > 10) dogTrail.shift()
   if (walk.place === 'ride') { // it rides along in the trailer
@@ -1330,8 +1331,9 @@ function stepAnimals(dt, t) {
     dog.trunk.rotation.x = -.42; dog.head.rotation.x = .36; dog.trunk.rotation.y = Math.sin(t * 11) * .05; dog.legs[2].rotation.x = dog.legs[3].rotation.x = -1.1; dogTrail.length = 0; stepFarm(dt, t); return
   }
   stepFarm(dt, t)
-  const d = (dogTrail[0] || dog.p).clone().sub(dog.p).setY(0), gap = d.length(), moving = gap > (dog.v > .05 ? .05 : .16)
-  dog.v = THREE.MathUtils.damp(dog.v, moving ? Math.min(2.9, gap * 5) : 0, 9, dt); if (gap > .001) dog.p.addScaledVector(d.normalize(), Math.min(gap, dog.v * dt)); dog.p.y = ground(dog.p)
+  const d = (dogTrail[0] || dog.p).clone().sub(dog.p).setY(0), gap = d.length(), far = off.length(), moving = far > .7 && gap > (dog.v > .05 ? .05 : .16)
+  dog.v = THREE.MathUtils.damp(dog.v, moving ? Math.min(2.9, gap * 5, (far - .6) * 5) : 0, 9, dt); if (gap > .001) dog.p.addScaledVector(d.normalize(), Math.min(gap, dog.v * dt))
+  if (far < .65 && walk.place === 'roam') dog.p.addScaledVector(left, (off.dot(left) < 0 ? -1 : 1) * (.65 - far) * Math.min(1, dt * 9)); dog.p.y = ground(dog.p)
   dog.face = near01(dog.face, moving ? Math.atan2(d.x, d.z) : Math.atan2(h.x - dog.p.x, h.z - dog.p.z), moving ? 9 : 3, dt)
   dog.sit = THREE.MathUtils.damp(dog.sit || 0, moving || dog.v > .1 ? 0 : 1, 5, dt); legsOf(dog, dt, .34)
   dog.trunk.rotation.x = -.42 * dog.sit; dog.trunk.position.y = -.02 * dog.sit; dog.legs[2].rotation.x -= 1.1 * dog.sit; dog.legs[3].rotation.x -= 1.1 * dog.sit; dog.head.rotation.x = .36 * dog.sit; dog.trunk.rotation.y = Math.sin(t * 11) * .05 * dog.sit
@@ -2401,7 +2403,7 @@ function makeTwins() {
       const own = T.trees.includes(m), base = name === 'Land' || name === 'FarmLand' ? MAT.land : mat.clippingPlanes?.length ? MAT.tower : mat.side === THREE.DoubleSide ? MAT.both : MAT.solid
       const M = own ? partMat(false, mat.side) : base; const q = twin(m, studied(m, name, drop), M); if (own) faders.push([m, M.userData.fade ??= { value: 1 }]); continue
     }
-    const see = mat.transparent, q = std({ color: mat.color, map: mat.map, vertexColors: mat.vertexColors, transparent: see, opacity: mat.opacity, depthWrite: mat.depthWrite, side: mat.side, roughness: mat.roughness, metalness: mat.metalness, flatShading: mat.flatShading, emissive: mat.emissive, emissiveIntensity: mat.emissiveIntensity }, { kind: null, key: 'other' + see, see }); twin(m, m.geometry, q)
+    const see = mat.transparent, q = std({ color: mat.color, map: mat.map, vertexColors: mat.vertexColors, transparent: see, opacity: mat.opacity, depthWrite: mat.depthWrite, side: mat.side, roughness: mat.roughness, metalness: mat.metalness, flatShading: mat.flatShading, emissive: mat.emissive, emissiveIntensity: mat.emissiveIntensity }, { kind: null, key: 'other' + see, see }); twin(m, m.geometry, q); if (name === 'Drop') movers.push(() => q.color.copy(m.material.color)) // now water, now grain
   }
 }
 /* ---------- trees, by space colonization ----------
