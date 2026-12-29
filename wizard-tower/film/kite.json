@@ -1,0 +1,1187 @@
+{
+ "title": "The Kite That Wouldn't Come Down",
+ "name": "the-kite-that-wouldnt-come-down",
+ "stage": "day",
+ "summer": true,
+ "length": 184,
+ "shots": {
+  "open": 0,
+  "title": 5.6,
+  "hammer": 10.0,
+  "small": 12.4,
+  "big": 17.0,
+  "help": 22.2,
+  "wdog": 24.8,
+  "wsheep": 27.7,
+  "wcow": 30.6,
+  "no": 35.0,
+  "last": 39.6,
+  "not": 44.2,
+  "wait": 49.4,
+  "up": 55.8,
+  "ha": 60.2,
+  "lift": 63.8,
+  "catch": 70.4,
+  "sag": 75.4,
+  "very": 78.0,
+  "pig": 81.8,
+  "sheep": 86.0,
+  "cow": 90.2,
+  "dear": 98.4,
+  "hung": 101.4,
+  "dont": 109.6,
+  "pull": 113.0,
+  "humble": 118.4,
+  "heard": 122.4,
+  "far": 126.8,
+  "post": 132.2,
+  "once": 135.0,
+  "twice": 136.9,
+  "round": 138.8,
+  "dcow": 142.1,
+  "dsheep": 145.2,
+  "dpig": 147.4,
+  "ddog": 149.6,
+  "dbram": 151.8,
+  "thanks": 156.6,
+  "never": 160.6,
+  "next": 164.6,
+  "nobody": 169.2,
+  "again": 172.6,
+  "end": 177.6
+ },
+ "story": "Bram builds the biggest kite the village has ever seen and lets nobody help: it is a one-dwarf job. The wind takes the kite, and Bram with it. The dog catches him by the boot, the pig holds on to the dog, the sheep to the pig and Buttercup the cow to the sheep, and all five go up. Only the littlest duckling is still on the ground, with the other end of the string.",
+ "twist": "The smallest one, who was not allowed to help either, walks round and round a post with the end of the string, and winds everybody down again.",
+ "voices": {
+  "narrator": {
+   "name": "George",
+   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+   "model_id": "eleven_v4",
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "file": "narrator"
+  },
+  "bram": {
+   "name": "Fjalar, a gruff Scottish dwarf, voice ID `TLS15X9bCEDl1vGoUK57`",
+   "model_id": "eleven_v4",
+   "stability": 0.4,
+   "similarity_boost": 0.75,
+   "file": "bram"
+  }
+ },
+ "lines": [
+  {
+   "id": "01",
+   "who": "narrator",
+   "at": 1.2,
+   "until": 5.38,
+   "say": "One windy morning, Bram had a very big idea.",
+   "tts": "One windy morning, Bram had a very big idea.",
+   "show": []
+  },
+  {
+   "id": "02",
+   "who": "narrator",
+   "at": 10.45,
+   "until": 16.31,
+   "say": "He built a kite. Not a small kite. Not a middle-sized kite.",
+   "tts": "He built a kite. Not a small kite. Not a middle-sized kite.",
+   "show": []
+  },
+  {
+   "id": "03",
+   "who": "narrator",
+   "at": 17.7,
+   "until": 20.99,
+   "say": "The biggest kite the village had ever seen!",
+   "tts": "The biggest kite the village had ever seen!",
+   "show": []
+  },
+  {
+   "id": "04",
+   "who": "narrator",
+   "at": 22.8,
+   "until": 24.58,
+   "say": "Everybody wanted to help.",
+   "tts": "Everybody wanted to help.",
+   "show": []
+  },
+  {
+   "id": "05",
+   "who": "narrator",
+   "at": 25.2,
+   "until": 27.38,
+   "say": "The dog wanted to hold the string.",
+   "tts": "The dog wanted to hold the string.",
+   "show": []
+  },
+  {
+   "id": "06",
+   "who": "narrator",
+   "at": 28.1,
+   "until": 30.32,
+   "say": "The sheep wanted to hold the tail.",
+   "tts": "The sheep wanted to hold the tail.",
+   "show": []
+  },
+  {
+   "id": "07",
+   "who": "narrator",
+   "at": 31.1,
+   "until": 34.3,
+   "say": "And Buttercup the cow... wanted to taste it.",
+   "tts": "And Buttercup the cow... wanted to taste it.",
+   "show": []
+  },
+  {
+   "id": "08",
+   "who": "bram",
+   "at": 35.3,
+   "until": 39.13,
+   "say": "No, no, no! This is a one-dwarf job!",
+   "tts": "No, no, no! This is a one-dwarf job!",
+   "show": [],
+   "spans": [
+    [
+     35.3,
+     36.62
+    ],
+    [
+     36.8,
+     38.83
+    ]
+   ]
+  },
+  {
+   "id": "09",
+   "who": "narrator",
+   "at": 40.1,
+   "until": 43.92,
+   "say": "Even the littlest duckling picked up the very end of the string.",
+   "tts": "Even the littlest duckling picked up the very end of the string.",
+   "show": []
+  },
+  {
+   "id": "10",
+   "who": "bram",
+   "at": 44.6,
+   "until": 48.08,
+   "say": "Not you either, little one. One-dwarf job.",
+   "tts": "Not you either, little one. One-dwarf job.",
+   "show": [],
+   "spans": [
+    [
+     44.6,
+     46.16
+    ],
+    [
+     46.58,
+     47.78
+    ]
+   ]
+  },
+  {
+   "id": "11",
+   "who": "narrator",
+   "at": 49.8,
+   "until": 54.33,
+   "say": "So Bram held on, all by himself, and he waited for the wind.",
+   "tts": "So Bram held on, all by himself, and he waited for the wind.",
+   "show": []
+  },
+  {
+   "id": "12",
+   "who": "narrator",
+   "at": 56.5,
+   "until": 58.25,
+   "say": "And up went the kite!",
+   "tts": "And up went the kite!",
+   "show": []
+  },
+  {
+   "id": "13",
+   "who": "bram",
+   "at": 60.7,
+   "until": 63.26,
+   "say": "Ha ha! Look at her go!",
+   "tts": "Ha ha! Look at her go!",
+   "show": [],
+   "spans": [
+    [
+     60.7,
+     62.96
+    ]
+   ]
+  },
+  {
+   "id": "14",
+   "who": "narrator",
+   "at": 64.5,
+   "until": 66.83,
+   "say": "And up... went Bram.",
+   "tts": "And up... went Bram.",
+   "show": []
+  },
+  {
+   "id": "15",
+   "who": "bram",
+   "at": 67.2,
+   "until": 69.1,
+   "say": "Oh. Oh no.",
+   "tts": "Oh. Oh no.",
+   "show": [],
+   "spans": [
+    [
+     67.2,
+     67.47
+    ],
+    [
+     68.07,
+     68.8
+    ]
+   ]
+  },
+  {
+   "id": "16",
+   "who": "narrator",
+   "at": 70.8,
+   "until": 73.94,
+   "say": "The dog ran, and jumped, and caught him by the boot!",
+   "tts": "The dog ran, and jumped, and caught him by the boot!",
+   "show": []
+  },
+  {
+   "id": "17",
+   "who": "narrator",
+   "at": 76.0,
+   "until": 77.32,
+   "say": "That should have done it.",
+   "tts": "That should have done it.",
+   "show": []
+  },
+  {
+   "id": "18",
+   "who": "narrator",
+   "at": 78.7,
+   "until": 80.97,
+   "say": "But it was a very big kite.",
+   "tts": "But it was a very big kite.",
+   "show": []
+  },
+  {
+   "id": "19",
+   "who": "narrator",
+   "at": 82.3,
+   "until": 84.5,
+   "say": "So the pig held on to the dog.",
+   "tts": "So the pig held on to the dog.",
+   "show": []
+  },
+  {
+   "id": "20",
+   "who": "narrator",
+   "at": 86.5,
+   "until": 88.59,
+   "say": "And the sheep held on to the pig.",
+   "tts": "And the sheep held on to the pig.",
+   "show": []
+  },
+  {
+   "id": "21",
+   "who": "narrator",
+   "at": 90.8,
+   "until": 95.15,
+   "say": "And Buttercup held on to the sheep. Nobody can lift Buttercup!",
+   "tts": "And Buttercup held on to the sheep. Nobody can lift Buttercup!",
+   "show": []
+  },
+  {
+   "id": "22",
+   "who": "narrator",
+   "at": 98.9,
+   "until": 99.91,
+   "say": "Oh dear.",
+   "tts": "Oh dear.",
+   "show": []
+  },
+  {
+   "id": "23",
+   "who": "narrator",
+   "at": 102.1,
+   "until": 109.05,
+   "say": "And there they hung. One dwarf... one dog... one pig... one sheep... and one cow.",
+   "tts": "And there they hung. One dwarf... one dog... one pig... one sheep... and one cow.",
+   "show": []
+  },
+  {
+   "id": "24",
+   "who": "bram",
+   "at": 110.1,
+   "until": 112.82,
+   "say": "Don't let go! Nobody let go!",
+   "tts": "Don't let go! Nobody let go!",
+   "show": [],
+   "spans": [
+    [
+     110.1,
+     111.04
+    ],
+    [
+     111.2,
+     112.52
+    ]
+   ]
+  },
+  {
+   "id": "25",
+   "who": "narrator",
+   "at": 113.3,
+   "until": 118.16,
+   "say": "Bram pulled, and he pulled. But he could not pull it down on his own.",
+   "tts": "Bram pulled, and he pulled. But he could not pull it down on his own.",
+   "show": []
+  },
+  {
+   "id": "26",
+   "who": "bram",
+   "at": 119.2,
+   "until": 121.78,
+   "say": "I think... I need some help.",
+   "tts": "I think... I need some help.",
+   "show": [],
+   "spans": [
+    [
+     119.2,
+     119.92
+    ],
+    [
+     120.56,
+     121.48
+    ]
+   ]
+  },
+  {
+   "id": "27",
+   "who": "narrator",
+   "at": 122.8,
+   "until": 126.24,
+   "say": "He said it very quietly. But somebody heard.",
+   "tts": "He said it very quietly. But somebody heard.",
+   "show": []
+  },
+  {
+   "id": "28",
+   "who": "narrator",
+   "at": 127.2,
+   "until": 131.62,
+   "say": "Far below, the littlest duckling still had the other end of the string.",
+   "tts": "Far below, the littlest duckling still had the other end of the string.",
+   "show": []
+  },
+  {
+   "id": "29",
+   "who": "narrator",
+   "at": 132.6,
+   "until": 134.65,
+   "say": "So she walked around the post.",
+   "tts": "So she walked around the post.",
+   "show": []
+  },
+  {
+   "id": "30",
+   "who": "narrator",
+   "at": 135.35,
+   "until": 136.37,
+   "say": "Once around.",
+   "tts": "Once around.",
+   "show": []
+  },
+  {
+   "id": "31",
+   "who": "narrator",
+   "at": 137.25,
+   "until": 138.36,
+   "say": "Twice around.",
+   "tts": "Twice around.",
+   "show": []
+  },
+  {
+   "id": "32",
+   "who": "narrator",
+   "at": 139.2,
+   "until": 141.88,
+   "say": "Round, and round, and round!",
+   "tts": "Round, and round, and round!",
+   "show": []
+  },
+  {
+   "id": "33",
+   "who": "narrator",
+   "at": 142.6,
+   "until": 144.6,
+   "say": "And down came Buttercup!",
+   "tts": "And down came Buttercup!",
+   "show": []
+  },
+  {
+   "id": "34",
+   "who": "narrator",
+   "at": 145.6,
+   "until": 146.91,
+   "say": "Down came the sheep.",
+   "tts": "Down came the sheep.",
+   "show": []
+  },
+  {
+   "id": "35",
+   "who": "narrator",
+   "at": 147.8,
+   "until": 149.27,
+   "say": "Down came the pig.",
+   "tts": "Down came the pig.",
+   "show": []
+  },
+  {
+   "id": "36",
+   "who": "narrator",
+   "at": 150.0,
+   "until": 151.44,
+   "say": "Down came the dog.",
+   "tts": "Down came the dog.",
+   "show": []
+  },
+  {
+   "id": "37",
+   "who": "narrator",
+   "at": 152.3,
+   "until": 155.23,
+   "say": "And last of all... down came Bram.",
+   "tts": "And last of all... down came Bram.",
+   "show": []
+  },
+  {
+   "id": "38",
+   "who": "bram",
+   "at": 157.2,
+   "until": 160.32,
+   "say": "You held the string. Thank you, little one.",
+   "tts": "You held the string. Thank you, little one.",
+   "show": [],
+   "spans": [
+    [
+     157.2,
+     158.44
+    ],
+    [
+     159.05,
+     160.02
+    ]
+   ]
+  },
+  {
+   "id": "39",
+   "who": "bram",
+   "at": 161.1,
+   "until": 164.33,
+   "say": "It was never a one-dwarf job, was it?",
+   "tts": "It was never a one-dwarf job, was it?",
+   "show": [],
+   "spans": [
+    [
+     161.1,
+     161.19
+    ],
+    [
+     161.41,
+     164.03
+    ]
+   ]
+  },
+  {
+   "id": "40",
+   "who": "narrator",
+   "at": 165.1,
+   "until": 168.88,
+   "say": "So the next time the wind blew, everybody held the string.",
+   "tts": "So the next time the wind blew, everybody held the string.",
+   "show": []
+  },
+  {
+   "id": "41",
+   "who": "narrator",
+   "at": 169.8,
+   "until": 171.82,
+   "say": "And nobody flew away.",
+   "tts": "And nobody flew away.",
+   "show": []
+  },
+  {
+   "id": "42",
+   "who": "bram",
+   "at": 174.6,
+   "until": 176.9,
+   "say": "Oh no! Not again!",
+   "tts": "Oh no! Not again!",
+   "show": [],
+   "spans": [
+    [
+     174.6,
+     176.6
+    ]
+   ]
+  },
+  {
+   "id": "43",
+   "who": "narrator",
+   "at": 178.9,
+   "until": 181.94,
+   "say": "Big things are easy... when you share the string.",
+   "tts": "Big things are easy... when you share the string.",
+   "show": []
+  }
+ ],
+ "effects": [
+  {
+   "have": "crash/fx-hammer",
+   "what": "Bram builds",
+   "at": [
+    [
+     10.05,
+     -23
+    ],
+    [
+     10.64,
+     -23
+    ],
+    [
+     11.23,
+     -23
+    ],
+    [
+     11.81,
+     -23
+    ]
+   ]
+  },
+  {
+   "have": "pop",
+   "what": "A small kite, then a middle-sized one; the little kite at the end; the last words",
+   "at": [
+    [
+     12.4,
+     -22
+    ],
+    [
+     14.75,
+     -21
+    ],
+    [
+     172.7,
+     -24
+    ],
+    [
+     180.3,
+     -22
+    ]
+   ]
+  },
+  {
+   "have": "kite/fx-flap",
+   "what": "The kite in the wind",
+   "at": [
+    [
+     53.7,
+     -21,
+     0,
+     6.5
+    ],
+    [
+     60.2,
+     -27,
+     0,
+     10.2
+    ],
+    [
+     78.0,
+     -28,
+     0,
+     4.8
+    ],
+    [
+     101.4,
+     -27,
+     0,
+     21.0
+    ],
+    [
+     169.2,
+     -26,
+     0,
+     3.4
+    ]
+   ]
+  },
+  {
+   "have": "kite/fx-peep",
+   "what": "The littlest duckling",
+   "at": [
+    [
+     42.8,
+     -23,
+     0,
+     1.2
+    ],
+    [
+     47.8,
+     -21,
+     0,
+     1.2
+    ],
+    [
+     125.8,
+     -18,
+     0,
+     1.0
+    ],
+    [
+     159.8,
+     -22,
+     0,
+     0.8
+    ],
+    [
+     164.0,
+     -25,
+     0,
+     0.6
+    ],
+    [
+     173.0,
+     -21,
+     0,
+     1.2
+    ],
+    [
+     176.5,
+     -20,
+     0,
+     1.1
+    ]
+   ]
+  },
+  {
+   "have": "kite/fx-bark",
+   "what": "The dog",
+   "at": [
+    [
+     22.6,
+     -23
+    ],
+    [
+     70.45,
+     -19,
+     0,
+     0.5
+    ],
+    [
+     150.9,
+     -22,
+     0,
+     0.8
+    ],
+    [
+     168.5,
+     -24,
+     0,
+     0.6
+    ]
+   ]
+  },
+  {
+   "have": "kite/fx-moo",
+   "what": "Buttercup: she would like a taste, and she is not used to flying",
+   "at": [
+    [
+     99.6,
+     -14,
+     0,
+     1.8
+    ],
+    [
+     144.2,
+     -22,
+     0,
+     1.0
+    ],
+    [
+     171.7,
+     -24,
+     0,
+     0.9
+    ]
+   ]
+  },
+  {
+   "have": "snowman/fx-lamb",
+   "what": "The sheep",
+   "at": [
+    [
+     23.6,
+     -24
+    ],
+    [
+     89.2,
+     -20
+    ],
+    [
+     146.45,
+     -21
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-snort",
+   "what": "The pig",
+   "at": [
+    [
+     23.2,
+     -24
+    ],
+    [
+     84.6,
+     -19
+    ],
+    [
+     148.65,
+     -20
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-whoosh",
+   "what": "A gust, and everybody goes up",
+   "at": [
+    [
+     5.65,
+     -24
+    ],
+    [
+     53.9,
+     -19
+    ],
+    [
+     55.8,
+     -18
+    ],
+    [
+     65.6,
+     -22
+    ],
+    [
+     71.7,
+     -21,
+     0,
+     1
+    ],
+    [
+     79.6,
+     -22
+    ],
+    [
+     84.2,
+     -24
+    ],
+    [
+     88.4,
+     -24
+    ],
+    [
+     95.8,
+     -19
+    ],
+    [
+     101.4,
+     -22
+    ],
+    [
+     141.4,
+     -22
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-creak",
+   "what": "The string under all that weight",
+   "at": [
+    [
+     75.5,
+     -23
+    ],
+    [
+     94.1,
+     -20
+    ],
+    [
+     113.4,
+     -23
+    ],
+    [
+     115.4,
+     -22
+    ],
+    [
+     134.4,
+     -26
+    ],
+    [
+     137.8,
+     -26
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-step",
+   "what": "Feet",
+   "at": [
+    [
+     70.5,
+     -29
+    ],
+    [
+     70.66,
+     -29
+    ],
+    [
+     70.82,
+     -29
+    ],
+    [
+     70.98,
+     -29
+    ],
+    [
+     71.14,
+     -29
+    ],
+    [
+     71.3,
+     -29
+    ],
+    [
+     71.46,
+     -29
+    ],
+    [
+     81.8,
+     -30
+    ],
+    [
+     81.97,
+     -30
+    ],
+    [
+     82.14,
+     -30
+    ],
+    [
+     82.31,
+     -30
+    ],
+    [
+     82.48,
+     -30
+    ],
+    [
+     82.65,
+     -30
+    ],
+    [
+     82.82,
+     -30
+    ],
+    [
+     86.0,
+     -30
+    ],
+    [
+     86.17,
+     -30
+    ],
+    [
+     86.34,
+     -30
+    ],
+    [
+     86.51,
+     -30
+    ],
+    [
+     86.68,
+     -30
+    ],
+    [
+     86.85,
+     -30
+    ],
+    [
+     87.02,
+     -30
+    ],
+    [
+     90.3,
+     -25
+    ],
+    [
+     90.63,
+     -25
+    ],
+    [
+     90.96,
+     -25
+    ],
+    [
+     91.29,
+     -25
+    ],
+    [
+     132.3,
+     -34
+    ],
+    [
+     132.52,
+     -34
+    ],
+    [
+     132.74,
+     -34
+    ],
+    [
+     132.96,
+     -34
+    ],
+    [
+     133.18,
+     -34
+    ],
+    [
+     133.4,
+     -34
+    ],
+    [
+     133.62,
+     -34
+    ],
+    [
+     133.84,
+     -34
+    ],
+    [
+     134.06,
+     -34
+    ],
+    [
+     134.28,
+     -34
+    ],
+    [
+     134.5,
+     -34
+    ],
+    [
+     134.72,
+     -34
+    ],
+    [
+     134.94,
+     -34
+    ],
+    [
+     135.16,
+     -34
+    ],
+    [
+     135.38,
+     -34
+    ],
+    [
+     135.6,
+     -34
+    ],
+    [
+     135.82,
+     -34
+    ],
+    [
+     136.04,
+     -34
+    ],
+    [
+     136.26,
+     -34
+    ],
+    [
+     136.48,
+     -34
+    ],
+    [
+     136.7,
+     -34
+    ],
+    [
+     136.92,
+     -34
+    ],
+    [
+     137.14,
+     -34
+    ],
+    [
+     137.36,
+     -34
+    ],
+    [
+     137.58,
+     -34
+    ],
+    [
+     137.8,
+     -34
+    ],
+    [
+     138.02,
+     -34
+    ],
+    [
+     138.24,
+     -34
+    ],
+    [
+     138.46,
+     -34
+    ],
+    [
+     138.68,
+     -34
+    ],
+    [
+     138.9,
+     -34
+    ],
+    [
+     139.12,
+     -34
+    ],
+    [
+     139.34,
+     -34
+    ],
+    [
+     139.56,
+     -34
+    ],
+    [
+     139.78,
+     -34
+    ],
+    [
+     140.0,
+     -34
+    ],
+    [
+     140.22,
+     -34
+    ],
+    [
+     140.44,
+     -34
+    ],
+    [
+     140.66,
+     -34
+    ],
+    [
+     140.88,
+     -34
+    ],
+    [
+     141.1,
+     -34
+    ],
+    [
+     141.32,
+     -34
+    ],
+    [
+     141.54,
+     -34
+    ],
+    [
+     141.76,
+     -34
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-flump",
+   "what": "Everybody is down again",
+   "at": [
+    [
+     143.82,
+     -13
+    ],
+    [
+     146.32,
+     -19
+    ],
+    [
+     148.52,
+     -19
+    ],
+    [
+     150.72,
+     -21
+    ],
+    [
+     154.13,
+     -14
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-magic",
+   "what": "Five friends and one string",
+   "at": [
+    [
+     169.3,
+     -25
+    ]
+   ]
+  },
+  {
+   "have": "amb",
+   "filter": "lowpass=f=900,highpass=f=90",
+   "what": "Out of doors",
+   "bed": [
+    0,
+    184
+   ],
+   "level": -42
+  }
+ ],
+ "music": {
+  "file": "music",
+  "level": -17,
+  "length_ms": 184000,
+  "model_id": "eleven_music_v2_5",
+  "shape": [
+   [
+    0,
+    0
+   ],
+   [
+    184,
+    0
+   ]
+  ]
+ }
+}

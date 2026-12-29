@@ -21,4 +21,4 @@ Start with `wizard-tower/studio/catalogue.js`. It lists every character, video a
 - No captions or script written under the picture.
 - Stories suit children of about 2 to 6, and end well.
 - Voices, music and effects come from ElevenLabs. Reuse recordings in `wizard-tower/film/audio/` before making new ones, because new ones cost credits. The voices are named in the `.json` file of each film.
-- The stage in `film/crash.js` still poses the first Bram. The next new video needs his moves written for `bram.js`.
+- New stories by day play on `film/day.js`, with today's Bram and animals; `film/kite.js` shows how. The stage in `film/crash.js` still poses the first Bram, so a new story in the snow needs his moves written for `bram.js`.
