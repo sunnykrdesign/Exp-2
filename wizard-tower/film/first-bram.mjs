@@ -1,6 +1,6 @@
-/* The first Bram. Only his left arm could move, and his right one was always bent round his axe. The thirteen stories up to The New Year Promise were filmed
-   with him, and open.mjs puts him back for them, so that they still come out as they are. New stories get the Bram who lives on the island now, ../characters/bram.js.
-   His dog follows him the old way there, too.
+/* The first Bram and the first dog. Only Bram's left arm could move, and his right one was always bent round his axe; the dog was sixteen boxes. The thirteen stories up to
+   The New Year Promise were filmed with them, and open.mjs puts them back for those, so that they still come out as they are. New stories get the Bram and the dog who live on
+   the island now, ../characters/bram.js and ../characters/animals.js.
    Every piece takes the place of all that stands in ../index.html from its first mark to its second. */
 export const FIRST = /^(film|christmas|crash|snowman|gift|rocket|yawn|cake|abc|numbers|colours|shapes|promise)$/
 export function firstBram(html) {
@@ -11,7 +11,11 @@ export function firstBram(html) {
   return html
 }
 const PIECES = [
-  ['// The dog keeps to Bram\'s footsteps', 'dog.p.y = ground(dog.p)', String.raw`// The dog keeps to the dwarf's footsteps, and sits when he stops. It waits outside when he goes in.
+  ['/* Bram\'s dog. The model and all its joints', '/* ---- end of the dog ---- */\n', String.raw`const dogOf = () => critter('Dog', .95, { legs: four(.085, .17, .075), legY: .19, legC: '#f2e2c9', headAt: [0, .42, .2],
+  body: b => { b('#c98448', .24, .22, .5, 0, .3, 0); b('#f2e2c9', .2, .1, .4, 0, .2, .03); b('#b1504a', .25, .07, .08, 0, .38, .22); b('#c98448', .07, .2, .07, 0, .47, -.27, .5); b('#f2e2c9', .06, .07, .06, 0, .56, -.3, .5) },
+  head: b => { b('#c98448', .24, .22, .22, 0, .5, .3); b('#f2e2c9', .13, .1, .13, 0, .45, .45); b('#241c20', .06, .05, .04, 0, .49, .52); for (const s of [-1, 1]) { b('#8a5530', .06, .16, .1, s * .14, .5, .27); b('#241c20', .035, .045, .02, s * .065, .545, .412) } } })
+`],
+  ['  stepFarm(dt, t); stepDog(dt, t)', '/* ---- end of the dog\'s day ---- */\n', String.raw`  // The dog keeps to the dwarf's footsteps, and sits when he stops. It waits outside when he goes in.
   const h = dwarf.position, last = dogTrail.at(-1)
   if (walk.place === 'roam' && (!last || Math.hypot(h.x - last.x, h.z - last.z) > .1)) dogTrail.push(V(h.x, 0, h.z))
   while (dogTrail.length > 10) dogTrail.shift()
@@ -21,7 +25,12 @@ const PIECES = [
   }
   stepFarm(dt, t)
   const d = (dogTrail[0] || dog.p).clone().sub(dog.p).setY(0), gap = d.length(), moving = gap > (dog.v > .05 ? .05 : .16)
-  dog.v = THREE.MathUtils.damp(dog.v, moving ? Math.min(2.9, gap * 5) : 0, 9, dt); if (gap > .001) dog.p.addScaledVector(d.normalize(), Math.min(gap, dog.v * dt)); dog.p.y = ground(dog.p)`],
+  dog.v = THREE.MathUtils.damp(dog.v, moving ? Math.min(2.9, gap * 5) : 0, 9, dt); if (gap > .001) dog.p.addScaledVector(d.normalize(), Math.min(gap, dog.v * dt)); dog.p.y = ground(dog.p)
+  dog.face = near01(dog.face, moving ? Math.atan2(d.x, d.z) : Math.atan2(h.x - dog.p.x, h.z - dog.p.z), moving ? 9 : 3, dt)
+  dog.sit = THREE.MathUtils.damp(dog.sit || 0, moving || dog.v > .1 ? 0 : 1, 5, dt); legsOf(dog, dt, .34)
+  dog.trunk.rotation.x = -.42 * dog.sit; dog.trunk.position.y = -.02 * dog.sit; dog.legs[2].rotation.x -= 1.1 * dog.sit; dog.legs[3].rotation.x -= 1.1 * dog.sit; dog.head.rotation.x = .36 * dog.sit; dog.trunk.rotation.y = Math.sin(t * 11) * .05 * dog.sit
+}
+`],
   ['/* Bram. The model and all its joints', '/* ---- end of Bram ---- */', String.raw`/* Dwarf. Drawn in his own units (feet at 0, crown at 5.4, facing +z), then scaled to fit the doorway. */
 const dwarf = new THREE.Group(), dwarfHead = new THREE.Group(), body = new THREE.Group(), limbs = {}; body.name = 'DwarfBody'; dwarf.name = 'Dwarf'; dwarfHead.name = 'DwarfHead'
 {
@@ -148,6 +157,11 @@ pail.position.y = -.4; bucket.position.set(.47, -2.35, .2); bucket.visible = fal
   drops.forEach((m, i) => { // poured from the bucket, or thrown by hand
     m.visible = wet || act === 'feed'; if (riding) m.visible = false; if (!m.visible) return
     const k = (t * (wet ? 1.7 : 1.1) + m.userData.o) % 1, s = Math.sin(i * 7.3), out = act === 'fill' ? .55 + .25 * s * k : wet ? .62 + .5 * k : .35 + 1.0 * k * (1 + .3 * s), side = .3 + s * (wet ? .1 : .4) * k`],
-  ['key: \'other\' + see, see }); twin(m, m.geometry, q)', '// now water, now grain', String.raw`key: 'other' + see, see }); twin(m, m.geometry, q)`],
-  [' hero, stepDwarf,', ' stepAnimals,', String.raw` stepDwarf, stepAnimals,`]
+  ['  dog: [\'', '  tractor: [\'', String.raw`  tractor: ['`],
+  [' if (s === \'dog\')', 'const q = placeOf(s)', String.raw` const q = placeOf(s)`],
+  [' hero, stepDwarf,', ' stepAnimals,', String.raw` stepDwarf, stepAnimals,`],
+  ['BARK = 15,', ' FUR = 17', String.raw`BARK = 15, MORTAR = 16`],
+  ['  } else if (k == ${FUR})', '} else if (k == ${BARK})', String.raw`  } else if (k == ${"$"}{BARK})`],
+  ['  if (name === \'Dog\') return', '  if (BEASTS.test(name)) return CLOTH', String.raw`  if (BEASTS.test(name)) return CLOTH`],
+  ['key: \'other\' + see, see }); twin(m, m.geometry, q)', '// now water, now grain', String.raw`key: 'other' + see, see }); twin(m, m.geometry, q)`]
 ]

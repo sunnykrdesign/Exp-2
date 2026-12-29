@@ -22,6 +22,8 @@ A low-poly 3D village on a floating island, in `wizard-tower/`, built around a w
 
 The dwarf tours the village on his own, finding his way around obstacles. He fetches water from the river, waters the crops, chops wood, feeds the animals and warms himself at the fire. Tap the ground, or pick from "Send him to…", to choose where he goes. "Go inside" sends him into the tower, which slices away to show a small furnished room. His axe rides on his back. He takes it in both hands at the chopping stump, hangs it behind the cab when he drives, and leaves it leaning beside the tower door while he is indoors. When his hands are empty his arms hang or swing by his sides. He is scaled in code so that he always fits under the tower door.
 
+His dog goes wherever he goes: a trot behind him on the way, and a run when he has fallen behind. When Bram stops, the dog comes round to his side, sits down and looks up at him, and he lies down when it takes long or when there is a fire. While Bram is in the tower he waits beside the door, falls asleep, and is beside himself with joy when it opens again. On the farm he jumps into Ember's trailer and lets his ears fly. Tap him, or press "Dwarf", and he gives you his paw.
+
 Drag to orbit, scroll or pinch to zoom, right-drag or use two fingers to move across the island. The other buttons switch night, spin and his tour on and off, follow the dwarf, and reset the view.
 
 A bridge leads east to Bram's family farm: a farmhouse, big barn, treehouse, greenhouse, his brother's caravan, an orchard, cows, pigs, a pond and fields. "Drive" sends him to Ember, his red tractor. He climbs the steps, hangs his axe on the rack behind the cab and sits down in the bathtub that serves as her seat. She follows the farm lane by herself until you steer with the arrow keys, WASD or the on-screen pad, and "Get off" lets him climb down again. "Look at…" switches between the village, the farm and everything. Every building belongs to someone in Bram's life; tap one to read its story. The stories are in `STORIES` in `index.html`, ready to use for new films.
@@ -117,10 +119,12 @@ b.pose({ ...POSES.wave, ...FACES.Happy })              // or your own pose: the 
 
 `stride()` makes him walk or run without his feet sliding: `b.pose({ ...stride(u), ...FACES.Happy })`. On the island, `stepDwarf` in `index.html` decides what he does with his hands, feet and face.
 
-After a change to `bram.js`, run `npm install` in `../film` once and then `node bram-to-island.mjs`. It copies him into `index.html` and `wizard-tower.glb` and leaves everything else in them alone. `bash bram-sheet/make.sh` draws the character sheet again; it renders the pictures with Blender.
+**Bram's dog** is in `animals.js`, next to the nine: `animal('dog')`, or `cast('dog')` in a story. He stands 0.60 high and has the same moves and moods as they have, and he can trot, sit the way a dog sits and give you his paw. On the island, `stepDog` in `index.html` decides what he does; there he is `tower.dog`, and `tower.dog.a.act('sit', t)` poses him.
 
-The thirteen stories up to The New Year Promise were filmed with an earlier Bram, whose right arm was always bent. `../film/first-bram.mjs` keeps him, and `open.mjs` puts him back when one of those stories is rendered again, so they come out as they are. New stories get the Bram of the island.
+After a change to `bram.js` or to the dog in `animals.js`, run `npm install` in `../film` once and then `node bram-to-island.mjs`. It copies the two of them into `index.html` and `wizard-tower.glb` and leaves everything else in them alone. `bash bram-sheet/make.sh` draws the character sheet again; it renders the pictures with Blender.
 
-- `animals.js`: all nine, built in code. The notes at its top list everything a character can do. `cast('lion', { size: 2 })` makes a bigger one.
+The thirteen stories up to The New Year Promise were filmed with an earlier Bram, whose right arm was always bent, and an earlier dog. `../film/first-bram.mjs` keeps them, and `open.mjs` puts them back when one of those stories is rendered again, so they come out as they are. New stories get the Bram and the dog of the island.
+
+- `animals.js`: all nine and the dog, built in code. The notes at its top list everything a character can do. `cast('lion', { size: 2 })` makes a bigger one.
 - `index.html`: a page to try them: play the moves and moods, stop at any moment, turn an animal round, stand it next to Bram, and save a 3D model or a cut-out picture. Open it from a web server.
 - `glb/`: each animal as a 3D model with its 14 moves, for Blender, Unity, Godot and other 3D tools. Run `node export.mjs` after a change to `animals.js` (it needs `npm install` in `film/` once).
