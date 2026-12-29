@@ -1586,11 +1586,11 @@ function around(p) { // the next step of his way to p, which goes round Bram's f
   return [1, -1].map(s => (off < 0 ? -s : s) * .95 / g).map(s => V(b.x + z * s, 0, b.z - x * s)).find(q => clear(q.x, q.z, .2)) || p
 }
 const detour = p => { const q = around(p); return q === p ? Math.hypot(p.x - dog.p.x, p.z - dog.p.z) : 1 + q.distanceTo(dog.p) + q.distanceTo(p) }
-function heel() { // the best free place at Bram's side, and which way to sit there
-  const w = walk, b = w.p, d = dog.p, look = w.task?.look, f = look ? Math.atan2(look.x - b.x, look.z - b.z) : w.face; let best = null, low = 1e9
+function heel() { // the best free place at Bram's side, and which way to sit there; at a fire that is the warm side
+  const w = walk, b = w.p, d = dog.p, look = w.task?.look, fire = w.task?.act === 'warm' && look, f = look ? Math.atan2(look.x - b.x, look.z - b.z) : w.face; let best = null, low = 1e9
   for (const r of [HEEL, HEEL + .25]) for (const s of [1, -1]) for (const e of [1.3, 1.7, .95, 2.15]) {
-    const p = V(b.x + Math.sin(f + s * e) * r, 0, b.z + Math.cos(f + s * e) * r), cost = detour(p) + Math.abs(e - 1.3) * .6 + (r > HEEL ? .3 : 0)
-    if (cost < low && roomy(p) && [.3, .6].every(q => clear(lerp(d.x, p.x, q), lerp(d.z, p.z, q), .2))) { best = { p, face: f - s * .8 }; low = cost }
+    const p = V(b.x + Math.sin(f + s * e) * r, 0, b.z + Math.cos(f + s * e) * r), cost = detour(p) + Math.abs(e - 1.3) * .6 + (r > HEEL ? .3 : 0) + (fire ? 4 * Math.hypot(p.x - fire.x, p.z - fire.z) : 0)
+    if (cost < low && roomy(p) && [.3, .6].every(q => clear(lerp(d.x, p.x, q), lerp(d.z, p.z, q), .2))) { best = { p, face: fire ? Math.atan2(fire.x - p.x, fire.z - p.z) : f - s * .8 }; low = cost }
   }
   return best || { p: d.clone(), face: Math.atan2(b.x - d.x, b.z - d.z) }
 }
