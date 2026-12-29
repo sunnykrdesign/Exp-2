@@ -12,7 +12,7 @@
      lion.hold('head', hat)                         puts a thing on its head or back, or in its mouth
 
    In a film none of this has to be imported: a story just says cast('lion'). The README tells more, and index.html beside this file shows all nine.
-   One unit is about a metre: Bram stands 1.24 high. Every animal faces +z. */
+   One unit is about a metre: Bram stands 1.11 high. Every animal faces +z. */
 import * as THREE from 'three'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), { lerp, clamp, degToRad: rad, smoothstep: soft } = THREE.MathUtils, { sin, cos, abs, max, min, sqrt, PI } = Math, TAU = PI * 2

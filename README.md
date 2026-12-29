@@ -92,7 +92,7 @@ Trees, logs and stumps are grown by `growPine`, `growLeafy`, `growLog` and `grow
 | Pebble | `elephant` | 2.20 | trumpets with her trunk in the air |
 | Maple | `giraffe` | 3.00 | does the splits to look you in the eye |
 
-Heights are in the units of the island, where Bram is 1.24 high. Each animal has 14 moves (stand, walk, run, look, talk, yes, no, hello, dance, eat, sit, rest, sleep and its trick) and 7 moods (calm, happy, sad, cross, surprised, scared, sleepy). Any move goes with any mood.
+Heights are in the units of the island, where Bram is 1.11 high. Each animal has 14 moves (stand, walk, run, look, talk, yes, no, hello, dance, eat, sit, rest, sleep and its trick) and 7 moods (calm, happy, sad, cross, surprised, scared, sleepy). Any move goes with any mood.
 
 A story in `film/` asks for one by its animal, at the top, before anything is drawn:
 
@@ -106,6 +106,16 @@ lion.hold('back', dwarf)                               // puts a thing on its 'h
 ```
 
 The same second always gives the same picture, so frames can be rendered in any order. Version 2 paints a character like the other animals of the island. A story that plays in the snow of `crash.js` also sets `lion.floor = gy`, so that the animal stands on the snow.
+
+**Bram** has a character sheet: `bram-character-sheet.png` shows him from every side, his faces, what he does, his size next to his friends, his things and his colours. The Bram on it is `bram.js`, slightly refined and with two arms that move alike. When his hands are empty both arms hang straight down; an arm bends only when it holds something or does something. He is 1.11 high (1.28 with his axe), so he fits under the tower's door, which is 1.36.
+
+```js
+import { bram, POSES, FACES } from './bram.js'
+const b = bram(); scene.add(b.group)
+b.pose({ ...POSES.wave, ...FACES.Happy })              // or your own pose: the notes at the top of bram.js list every joint
+```
+
+The island and all films up to The New Year Promise use the earlier Bram, who is built into `index.html` and whose right arm is always bent. `bash bram-sheet/make.sh` draws the sheet again after a change to `bram.js`; it renders the pictures with Blender.
 
 - `animals.js`: all nine, built in code. The notes at its top list everything a character can do. `cast('lion', { size: 2 })` makes a bigger one.
 - `index.html`: a page to try them: play the moves and moods, stop at any moment, turn an animal round, stand it next to Bram, and save a 3D model or a cut-out picture. Open it from a web server.
