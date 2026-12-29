@@ -80,6 +80,18 @@ Trees, logs and stumps are grown by `growPine`, `growLeafy`, `growLog` and `grow
 
 **The Shape Train** (`wizard-tower/film/the-shape-train-with-sound.mp4`, 2:27, 16:9) is a song about eight shapes. Bram finds a box of shapes and builds a train out of them, and the oval lamp turns out to be an egg. Its scenes are in `film/shapes.js` and its timing in `film/shapes.json`; `STORY=shapes bash make.sh` and `merge.py --story shapes` build it.
 
+## The menu
+
+The button at the top left opens the menu: the island, all characters in 3D, all videos to download, every earlier version, and a message that starts a new story in a new Claude chat. It lives in `wizard-tower/studio/`: `catalogue.js` is the list of what there is, `studio.js` and `studio.css` show it, and `pics/` holds the pictures. While one of its pages is open the island rests. Films leave the menu out (`plain` in `film/open.mjs`).
+
+Downloads come from this project on GitHub, from the branch named at the top of `catalogue.js`. Change it there if the files move to another branch.
+
+### Adding to the menu
+
+- **A character:** add one entry to `characters` in `studio/catalogue.js`. If it is a new kind in `characters/animals.js`, run `node characters/export.mjs lion` for its 3D model and `node studio/pictures.mjs lion` for its pictures, with its own name. A guest who is only in a video needs no `model`, just a picture `pics/<id>.webp`.
+- **A video:** add one entry to the top of `videos`, with a still from it as `pics/<id>.webp`, 720 wide. The characters in `cast` get a link to it by themselves.
+- **A version of the island:** add one entry to the top of `versions`, with the commit that holds it and a picture.
+
 ## The characters
 
 `wizard-tower/characters/` is a library of characters that any story can call in. It starts with nine blocky animals in Bram's style. They are not on the island by themselves: Bram's travelling brother Odo met them on his way, so they turn up when a story gives them a reason.
@@ -131,4 +143,5 @@ The thirteen stories up to The New Year Promise were filmed with an earlier Bram
 
 - `animals.js`: all nine and the animals of the island, built in code. The notes at its top list everything a character can do. `cast('lion', { size: 2 })` makes a bigger one.
 - `index.html`: a page to try them: play the moves and moods, stop at any moment, turn an animal round, stand it next to Bram, and save a 3D model or a cut-out picture. Open it from a web server.
-- `glb/`: each animal as a 3D model with its 14 moves, for Blender, Unity, Godot and other 3D tools. Run `node export.mjs` after a change to `animals.js` (it needs `npm install` in `film/` once).
+- `pictures/`: each character cut out, as a large PNG.
+- `glb/`: each character as a 3D model, the animals with their 14 moves, for Blender, Unity, Godot and other 3D tools. Run `node export.mjs` after a change to `animals.js` (it needs `npm install` in `film/` once).

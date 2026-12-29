@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Wizard tower island</title>
-<meta name="claude:search" content="An interactive 3D village on a floating island, around a wizard's tower with a witch-hat roof, in two versions to choose from: v1, the original low-poly scene, and v2, a cinematic one with blossoming trees, hand-laid stone, soft shadows, sunbeams, mist, falling petals and a clear pond with swimming koi. A blocky bearded dwarf with an axe lives there and has a story for every building. Tap to send him to the bakery, forge, mill, waterfall or his family farm, go inside the tower with him, or drive his red tractor. Orbit, zoom, day and night.">
+<meta name="claude:search" content="An interactive 3D village on a floating island, around a wizard's tower with a witch-hat roof, in two versions to choose from: v1, the original low-poly scene, and v2, a cinematic one with blossoming trees, hand-laid stone, soft shadows, sunbeams, mist, falling petals and a clear pond with swimming koi. A blocky bearded dwarf with an axe lives there and has a story for every building. Tap to send him to the bakery, forge, mill, waterfall or his family farm, go inside the tower with him, or drive his red tractor. Orbit, zoom, day and night. A menu opens a gallery of all characters in 3D, download links for every finished video, the earlier versions of the island, and a message for starting a new story.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark}
@@ -2626,6 +2626,7 @@ canvas.addEventListener('keydown', e => {
 const v2 = { draw: null } // version 2 of the scene, in the second script, draws itself
 const clock = new THREE.Clock(); let t = 2
 renderer.setAnimationLoop(() => {
+  if (window.resting) return void clock.getDelta() // a page of the menu is open
   const dt = Math.min(clock.getDelta(), .05)
   if (!still) t += dt
   night = still ? nightTo : THREE.MathUtils.damp(night, nightTo, 4, dt)
@@ -3449,5 +3450,6 @@ if (!window.film) {
   renderer.domElement.addEventListener('webglcontextlost', () => { if (on) refuse() }); choose(asked() || first, false)
 }
 </script>
+<!-- menu --><link rel="stylesheet" href="studio/studio.css"><script src="studio/catalogue.js"></script><script src="studio/studio.js"></script><!-- /menu -->
 </body>
 </html>

@@ -12,8 +12,10 @@ const script = story => { // a story whose list names a "stage" plays with that 
 /* The characters of ../characters, for a story that asks for one with cast('lion'), cast('cow') or cast('hen'). They stand on the page's own ground, and version 2 paints them like the other animals. */
 const troupe = () => `const cast = (() => { ${fs.readFileSync(path.join(here, '../characters/animals.js'), 'utf8').replace(/^import .*$/m, '').replace(/^export /gm, '')}
 return (kind, o) => { const a = FOWL[kind] ? fowl(kind, o) : animal(kind, o); a.group.traverse(m => m.isMesh && PARTS.set(m.geometry, FOWL[kind] || HOME.includes(kind) ? m.geometry.parts : [[0, m.geometry.attributes.position.count, '#ffffff']])); a.floor = landY; (window.CASTED ??= new Set()).add(a.group.name); world.add(a.group); return a } })()\n`
+/* The page without its menu, which has no part in a film. */
+export const plain = html => html.replace(/<!-- menu -->.*<!-- \/menu -->\n/, '').replace(/ {2}if \(window\.resting\).*\n/, '').replace(/ A menu opens a gallery[^"]*/, '')
 export async function openFilm({ story = 'film', tall = false, quality = 1, width = 1000, height = 1000 } = {}) {
-  let html = fs.readFileSync(path.join(here, '../index.html'), 'utf8'); if (FIRST.test(story)) html = firstBram(html); const swap = (a, b) => { if (html.split(a).length !== 2) throw Error('scene changed, cannot find: ' + a); html = html.replace(a, () => b) }
+  let html = plain(fs.readFileSync(path.join(here, '../index.html'), 'utf8')); if (FIRST.test(story)) html = firstBram(html); const swap = (a, b) => { if (html.split(a).length !== 2) throw Error('scene changed, cannot find: ' + a); html = html.replace(a, () => b) }
   swap('renderer.setAnimationLoop(() => {', 'const pageLoop = (() => {'); const code = script(story), casts = /(?<![.\w])cast\(/.test(code); swap("$('msg').remove()", (casts ? troupe() : '') + code)
   // the patch's ordinary small pumpkins would spoil the story, so sink them out of sight; film.js plants big ones
   swap("at(q, .08, z, 0, rnd(0, 3), 0, s)", "at(q, -1.2, z, 0, rnd(0, 3), 0, s * .5)"); swap("at(q, .08 + .32 * s, z, .2)", "at(q, -1.2, z, .2)")
