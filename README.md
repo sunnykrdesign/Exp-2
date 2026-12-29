@@ -20,7 +20,7 @@ Hand tracking uses MediaPipe Hand Landmarker, loaded from a CDN the first time t
 
 A low-poly 3D village on a floating island, in `wizard-tower/`, built around a wizard's tower. A blocky dwarf with an axe lives there with his dog and cat. A waterfall feeds a river that crosses the village under a bridge, past crop fields, a barn, a windmill, cottages, a campfire, and sheep, hens, ducks and a cow.
 
-The dwarf tours the village on his own, finding his way around obstacles. He fetches water from the river, waters the crops, chops wood, feeds the animals and warms himself at the fire. Tap the ground, or pick from "Send him to…", to choose where he goes. "Go inside" sends him into the tower, which slices away to show a small furnished room. He is scaled in code so that he and his axe always fit under the tower door.
+The dwarf tours the village on his own, finding his way around obstacles. He fetches water from the river, waters the crops, chops wood, feeds the animals and warms himself at the fire. Tap the ground, or pick from "Send him to…", to choose where he goes. "Go inside" sends him into the tower, which slices away to show a small furnished room. His axe rides on his back. He takes it in both hands at the chopping stump, hangs it behind the cab when he drives, and leaves it leaning beside the tower door while he is indoors. When his hands are empty his arms hang or swing by his sides. He is scaled in code so that he always fits under the tower door.
 
 Drag to orbit, scroll or pinch to zoom, right-drag or use two fingers to move across the island. The other buttons switch night, spin and his tour on and off, follow the dwarf, and reset the view.
 
@@ -44,7 +44,7 @@ Ember is modelled in the "Ember, the tractor" part of `index.html`, in units of 
 Trees, logs and stumps are grown by `growPine`, `growLeafy`, `growLog` and `growStump` in the "trees and wood" part of `index.html`.
 
 - `wizard-tower/index.html`: the interactive scene. All geometry is built in code; three.js loads from a CDN, so it needs an internet connection.
-- `wizard-tower/wizard-tower.glb`: the same model for Blender, Unity, Godot and other 3D tools. It has vertex colours, simple textures on the water, and no animation. Buildings, trees, animals and the dwarf's head, legs, left arm and axe are separate parts.
+- `wizard-tower/wizard-tower.glb`: the same model for Blender, Unity, Godot and other 3D tools. It has vertex colours, simple textures on the water, and no animation. Buildings, trees, animals, Bram's joints and his axe are separate parts.
 
 ## The film
 
@@ -107,7 +107,7 @@ lion.hold('back', dwarf)                               // puts a thing on its 'h
 
 The same second always gives the same picture, so frames can be rendered in any order. Version 2 paints a character like the other animals of the island. A story that plays in the snow of `crash.js` also sets `lion.floor = gy`, so that the animal stands on the snow.
 
-**Bram** has a character sheet: `bram-character-sheet.png` shows him from every side, his faces, what he does, his size next to his friends, his things and his colours. The Bram on it is `bram.js`, slightly refined and with two arms that move alike. When his hands are empty both arms hang straight down; an arm bends only when it holds something or does something. He is 1.11 high (1.28 with his axe), so he fits under the tower's door, which is 1.36.
+**Bram** has a character sheet: `bram-character-sheet.png` shows him from every side, his faces, what he does, his size next to his friends, his things and his colours. The Bram on it is `bram.js`, the same one who lives on the island. When his hands are empty both arms hang straight down; an arm bends only when it holds something or does something. He is 1.11 high (1.28 with his axe), so he fits under the tower's door, which is 1.36.
 
 ```js
 import { bram, POSES, FACES } from './bram.js'
@@ -115,7 +115,11 @@ const b = bram(); scene.add(b.group)
 b.pose({ ...POSES.wave, ...FACES.Happy })              // or your own pose: the notes at the top of bram.js list every joint
 ```
 
-The island and all films up to The New Year Promise use the earlier Bram, who is built into `index.html` and whose right arm is always bent. `bash bram-sheet/make.sh` draws the sheet again after a change to `bram.js`; it renders the pictures with Blender.
+`stride()` makes him walk or run without his feet sliding: `b.pose({ ...stride(u), ...FACES.Happy })`. On the island, `stepDwarf` in `index.html` decides what he does with his hands, feet and face.
+
+After a change to `bram.js`, run `npm install` in `../film` once and then `node bram-to-island.mjs`. It copies him into `index.html` and `wizard-tower.glb` and leaves everything else in them alone. `bash bram-sheet/make.sh` draws the character sheet again; it renders the pictures with Blender.
+
+The thirteen stories up to The New Year Promise were filmed with an earlier Bram, whose right arm was always bent. `../film/first-bram.mjs` keeps him, and `open.mjs` puts him back when one of those stories is rendered again, so they come out as they are. New stories get the Bram of the island.
 
 - `animals.js`: all nine, built in code. The notes at its top list everything a character can do. `cast('lion', { size: 2 })` makes a bigger one.
 - `index.html`: a page to try them: play the moves and moods, stop at any moment, turn an animal round, stand it next to Bram, and save a 3D model or a cut-out picture. Open it from a web server.

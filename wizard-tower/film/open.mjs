@@ -1,5 +1,5 @@
 /* Opens ../index.html with a film's story acted out inside it. Needs playwright; the npm packages come from <deps dir> in FILM_DEPS or from node_modules here. */
-import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'
+import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { FIRST, firstBram } from './first-bram.mjs'
 const { chromium } = createRequire(import.meta.url)('playwright'), here = path.dirname(fileURLToPath(import.meta.url)), D = process.env.FILM_DEPS || path.join(here, 'node_modules')
 const script = story => { // a story whose list names a "stage" plays with that film's people, snow and light, and brings only its own shots and titles
   const read = f => fs.readFileSync(path.join(here, f), 'utf8'), list = path.join(here, story + '.json'), stage = fs.existsSync(list) && JSON.parse(read(story + '.json')).stage; if (!stage) return read(story + '.js')
@@ -13,7 +13,7 @@ const script = story => { // a story whose list names a "stage" plays with that 
 const troupe = () => `const cast = (() => { ${fs.readFileSync(path.join(here, '../characters/animals.js'), 'utf8').replace(/^import .*$/m, '').replace(/^export /gm, '')}
 return (kind, o) => { const a = animal(kind, o); a.group.traverse(m => m.isMesh && PARTS.set(m.geometry, [[0, m.geometry.attributes.position.count, '#ffffff']])); a.floor = landY; (window.CASTED ??= new Set()).add(a.group.name); world.add(a.group); return a } })()\n`
 export async function openFilm({ story = 'film', tall = false, quality = 1, width = 1000, height = 1000 } = {}) {
-  let html = fs.readFileSync(path.join(here, '../index.html'), 'utf8'); const swap = (a, b) => { if (html.split(a).length !== 2) throw Error('scene changed, cannot find: ' + a); html = html.replace(a, () => b) }
+  let html = fs.readFileSync(path.join(here, '../index.html'), 'utf8'); if (FIRST.test(story)) html = firstBram(html); const swap = (a, b) => { if (html.split(a).length !== 2) throw Error('scene changed, cannot find: ' + a); html = html.replace(a, () => b) }
   swap('renderer.setAnimationLoop(() => {', 'const pageLoop = (() => {'); const code = script(story), casts = /(?<![.\w])cast\(/.test(code); swap("$('msg').remove()", (casts ? troupe() : '') + code)
   // the patch's ordinary small pumpkins would spoil the story, so sink them out of sight; film.js plants big ones
   swap("at(q, .08, z, 0, rnd(0, 3), 0, s)", "at(q, -1.2, z, 0, rnd(0, 3), 0, s * .5)"); swap("at(q, .08 + .32 * s, z, .2)", "at(q, -1.2, z, .2)")
