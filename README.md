@@ -76,6 +76,8 @@ Trees, logs and stumps are grown by `growPine`, `growLeafy`, `growLog` and `grow
 
 `who-is-snoring-with-sound.mp4` (1920×1080, just under 4 minutes) is a bedtime story: a terrible noise keeps the whole village awake, and Bram takes his lantern and listens to one friend after another, until everybody finds out who it really is. It plays on `film/day.js` by night; its files are `film/snore.js`, `film/snore.json` and `film/audio/snore/`.
 
+`the-mixed-up-farm-with-sound.mp4` (1920×1080, just over 4 minutes) is a sing-along: a cheeky little wind mixes up the animals’ voices, and Bram sings “Old Bram, he had a farm” with every sound wrong until each voice is back where it belongs. It plays on `film/day.js` by day; its files are `film/mixed.js`, `film/mixed.json` and `film/audio/mixed/`.
+
 `the-runaway-alphabet-with-sound.mp4` (1920×1080, 3 minutes) is a song that teaches the alphabet, on the green island in summer: the wind blows Bram's 26 wooden letters away, and he and the nine animals sing them home, from A to Z. Its files are `film/abc.js`, `film/abc.json` (when every letter is sung, and the outlines of the letters, from the MgOpen font that comes with three.js) and `film/audio/abc/`.
 
 **Ten at the Picnic** (`ten-at-the-picnic-with-sound.mp4`, 2:20, 16:9) is a counting song from 1 to 10. Bram sits at his picnic and counts only one friend, himself. Nine animals join him, and every number brings something to count, from one cake to ten stars. `film/numbers.js` has its scenes and `film/numbers.json` its times; `"base": "abc"` gives it the props and helpers of `abc.js`.
