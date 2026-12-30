@@ -7,7 +7,8 @@
      me(u, w, turn, { ... })             Bram, with any pose of hero.pose(); says(T) moves his mouth while he speaks
      P.p(u, w, y)                        a place as the camera sees it: u to the right, w towards us, y above the ground
      shot(u, h, w,  U, H, W,  fov, {})   a camera at the first place that looks at the second
-     cord(), rope(), sparkle(), wind()   string, stars and blown leaves */
+     cord(), rope(), sparkle(), wind()   string, stars and blown leaves
+     glowAt(p, colour, power, reach)     the light of a lantern, for a shot with night: 1 */
 { // its own scope, so names here cannot clash with the scene's
 const STORY = window.STORY, FPS = 30, LENGTH = STORY.length, TALL = !!window.FILM_TALL, [FW, FH] = TALL ? [1080, 1920] : [1920, 1080]
 const v2 = () => window.tower.v2, k01 = (a, b, x) => ease(x, a, b), lin = (a, b, x) => Math.min(1, Math.max(0, (x - a) / (b - a))), hump = (a, b, x) => Math.sin(Math.PI * lin(a, b, x)), mixV = (a, b, k) => a.clone().lerp(b, k)
@@ -38,6 +39,13 @@ const sparkle = (p, s, n, { v = 1.3, life = 1, size = .05, up = .4, a = 1 } = {}
 const STRING = ['#fff3d0', '#e5423a', '#8a5f40'].map((c, i) => Array.from({ length: [170, 70, 40][i] }, () => thing((b, B) => B.add(new THREE.CylinderGeometry(1, 1, 1, 6).rotateX(Math.PI / 2).translate(0, 0, .5), c, null, quiet(0))))), tied = [0, 0, 0] // kite string, ribbon, wood
 const cord = (a, b, r = .012, c = 0) => { const g = STRING[c][tied[c]++]; if (!g) throw Error('no string left'); g.visible = true; g.position.copy(a); g.lookAt(b); g.scale.set(r, r, a.distanceTo(b)) }
 const line_ = (pts, r, c) => { for (let i = 1; i < pts.length; i++) cord(pts[i - 1], pts[i], r, c) }, sagging = (a, b, sag, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const q = mixV(a, b, i / n); q.y -= sag * Math.sin(i / n * Math.PI); return q }), rope = (a, b, sag = 0, n = 8, r, c) => line_(sagging(a, b, sag, n), r, c)
+
+/* ---------- by night ---------- a shot with night: 1 is lit by the moon; moon: [compass, height, size] hangs it in the sky, and glowAt() is the light of a lantern */
+const moonTex = paint(1024, 1024, (x, w) => { const c = w / 2, r = c - 6; x.clearRect(0, 0, w, w); x.save(); x.beginPath(); x.arc(c, c, r, 0, 7); x.clip(); const g = x.createRadialGradient(c * .8, c * .78, r * .1, c, c, r); g.addColorStop(0, '#fff6e2'); g.addColorStop(.7, '#f1e2c4'); g.addColorStop(1, '#cbb893'); x.fillStyle = g; x.fillRect(0, 0, w, w); x.filter = 'blur(16px)'
+  for (const [a, b, s, q] of [[.36, .34, .17, .26], [.52, .27, .11, .22], [.62, .42, .13, .24], [.33, .55, .10, .18], [.47, .5, .08, .14], [.7, .6, .07, .16], [.42, .74, .09, .12], [.24, .42, .08, .2], [.6, .77, .06, .12]]) { x.fillStyle = `rgba(120,116,138,${q * 2.3})`; x.beginPath(); x.ellipse(a * w, b * w, s * w, s * w * .8, a * 5, 0, 7); x.fill() } x.filter = 'blur(2px)'; for (let i = 0; i < 46; i++) { const a = rand(i, 1) * w, b = rand(i, 2) * w, s = 5 + rand(i, 3) ** 3 * 44; x.fillStyle = 'rgba(128,122,142,.22)'; x.beginPath(); x.arc(a, b, s, 0, 7); x.fill(); x.fillStyle = 'rgba(255,250,236,.30)'; x.beginPath(); x.arc(a - s * .16, b - s * .16, s * .78, 0, 7); x.fill() } x.restore() })
+const moon = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshBasicMaterial({ map: moonTex, transparent: true, depthWrite: false })); moon.renderOrder = -5; moon.frustumCulled = false; moon.visible = false; scene.add(moon); stars.renderOrder = -6; READY_.push(() => moonTex.draw())
+const SPARE = [candle, fire, lamps[3], lamps[2], lamps[1], lamps[0]], homeOf = SPARE.map(l => [l.position.clone(), l.color.clone(), l.distance]); let borrowed = 0
+const glowAt = (p, c, power, reach = 6) => { const l = SPARE[borrowed++]; if (!l) return; l.position.copy(p); l.color.set(c); l.intensity = power; l.distance = reach } // lamps of the far-off tower are lent to the farm, so there are never more of them
 
 /* ---------- the cast ---------- */
 const play = (kind, o) => { const a = cast(kind, o); STAGE.push(a.group); a.group.rotation.order = 'YXZ'; return a }
@@ -78,7 +86,7 @@ function dress_(T) { // everybody waits off stage; each shot calls in the ones i
 }
 function set(T) { // puts the whole stage as it is at this moment
   const i = STARTS.findLastIndex(q => T >= q - 1e-6), name = NAMES[i], s = T - STARTS[i], { LOOK, SUN, U } = v2(); dress_(T)
-  pose(40 + T); world.position.y = 0; motes.forEach(m => m.visible = false); fumes.forEach(m => m.visible = false); halos.at(-1).visible = false; light(40 + T);
+  pose(40 + T); world.position.y = 0; motes.forEach(m => m.visible = false); fumes.forEach(m => m.visible = false); halos.at(-1).visible = false; light(40 + T); moon.visible = false; borrowed = 0; SPARE.forEach((l, j) => { l.position.copy(homeOf[j][0]); l.color.copy(homeOf[j][1]); l.distance = homeOf[j][2] })
   const [cam, look, fov, o = {}] = SHOTS[name](s, T), n = o.night ?? 0, aim = o.aim || look;
   night = nightTo = n; LOOK.power = [o.power ?? 12, o.power ?? 2.1]; LOOK.fill = [o.fill ?? 1.95, o.fill ?? 1.15]; LOOK.expose = [o.expose ?? .9, o.expose ?? 1.95]; LOOK.sun = o.dawn ? [[1, .60, .34], [.50, .62, 1]] : [[1, .73, .46], [.55, .67, 1]]; LOOK.sky = [o.dawn ? [.62, .60, .86] : [.50, .68, .80], [.22, .30, .68]]; LOOK.ground = [o.dawn ? [.72, .56, .52] : [.52, .43, .28], [.10, .12, .26]]; LOOK.blur = o.blur ?? 1; LOOK.mist = o.mist; LOOK.wide = 1; { const f = cam.clone().sub(look).setY(0).normalize(), k = o.side ?? .5; LOOK.rim = [f.x + f.z * k, .55, f.z - f.x * k, ...(o.dawn ? [1.0, .80, .62, o.front ?? 2.2] : [.72, .82, 1.0, o.front ?? .45])] } /* a soft light from our side */ U.uAurora.value.set(0, o.dawn ?? 0, 0, 0)
   SUN.copy(from(V(0, 0, 0), ...o.sun, 1)); sunAt.x = 1e4; const snap = q => Math.round(q / 2) * 2; aimSun(snap(aim.x), snap(aim.z), o.span ?? 13); if (aim.y > 3) sun.target.position.y = snap(aim.y); sun.target.updateMatrixWorld()
@@ -86,6 +94,7 @@ function set(T) { // puts the whole stage as it is at this moment
   camera.near = o.near ?? .1; camera.far = 1800; camera.aspect = FW / FH; camera.fov = fov; camera.position.copy(cam); camera.updateProjectionMatrix(); camera.lookAt(look); camera.updateMatrixWorld(); controls.target.copy(o.sharp ? cam.clone().add(camera.getWorldDirection(V(0, 0, 0)).multiplyScalar(o.sharp.clone().sub(cam).dot(camera.getWorldDirection(V(0, 0, 0))))) : look)
   film.leafy = 0; for (const g of LEAF) if (g.visible) { const d = g.position.distanceTo(cam), k = k01(1.6, 3, d); if (k < 1) { const q = g.position.clone().project(camera); if (q.z < 1 && Math.abs(q.x) < 1.3 && Math.abs(q.y) < 1.4) film.leafy++; g.scale.multiplyScalar(Math.max(k, .001)) } } // a leaf that blows past the lens would fill the picture, so it is gone before it gets there
   stars.position.copy(camera.position); stars.scale.setScalar(2); stars.visible = n > .5
+  if (o.moon) { const [az, el, r] = o.moon, d = 1300, p = from(cam, az, el, d), g = d * Math.tan(rad(r)); moon.visible = true; moon.position.copy(p); moon.scale.setScalar(g); moon.lookAt(camera.position); moon.material.color.setScalar(.78 * (o.glare ?? 1)).multiply(new THREE.Color(1, .97, .92)); dust.put(p.x, p.y, p.z, g * 2.3, .09, .12, .22, .8); dust.put(p.x, p.y, p.z, g * 1.4, .12, .12, .15, .7) }
   if (o.sunny) { const p = from(cam, ...o.sun, 1300), k = 1300 * o.sunny; dust.put(p.x, p.y, p.z, k * .060, 9, 6.2, 3.2, 1); dust.put(p.x, p.y, p.z, k * .17, 1.5, .85, .38, .9); dust.put(p.x, p.y, p.z, k * .46, .42, .22, .10, .8) }
   smoke.done(); dust.done(); world.updateMatrixWorld(true); return o
 }
