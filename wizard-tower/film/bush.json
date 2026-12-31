@@ -1,0 +1,1005 @@
+{
+ "title": "Who's Behind the Big Green Bush?",
+ "name": "whos-behind-the-big-green-bush",
+ "stage": "day",
+ "summer": true,
+ "length": 239,
+ "shots": {
+  "open": 0,
+  "title": 11.4,
+  "rules": 15.4,
+  "elephant1": 22.6,
+  "elephant2": 28.8,
+  "elephant3": 34.7,
+  "elephant4": 37.9,
+  "elephant5": 45.9,
+  "giraffe1": 49.9,
+  "giraffe2": 55.1,
+  "giraffe3": 62.5,
+  "giraffe4": 65.7,
+  "giraffe5": 74.9,
+  "zebra1": 79.3,
+  "zebra2": 84.3,
+  "zebra3": 88.9,
+  "zebra4": 91.9,
+  "zebra5": 100.1,
+  "hippo1": 104.1,
+  "hippo2": 109.7,
+  "hippo3": 115.5,
+  "hippo4": 118.5,
+  "hippo5": 126.7,
+  "hyena1": 131.1,
+  "hyena2": 137.1,
+  "hyena3": 142.5,
+  "hyena4": 145.5,
+  "hyena6": 152.9,
+  "hyena5": 157.1,
+  "wait": 161.1,
+  "cow1": 164.9,
+  "cow2": 171.5,
+  "cow3": 175.5,
+  "cow4": 179.9,
+  "cow5": 184.7,
+  "calves": 188.7,
+  "r1": 194.3,
+  "r2": 201.5,
+  "r3": 206.1,
+  "r4": 210.9,
+  "r5": 215.7,
+  "tail1": 220.9,
+  "tail2": 225.9,
+  "end": 232.1
+ },
+ "story": "Bram and his dog are far away, in the warm grasslands, and somebody is hiding behind a big green bush. First the children look, then they listen, and then they say who it is: an elephant, a giraffe, a zebra, a hippo, a hyena, and somebody who has come all the way from the farm. For each of them they hear one true thing, and what its baby is called. The giraffe says nothing at all, and that is how they know her.",
+ "twist": "A tail sways behind the rock from the very first picture, and nobody says a word about it. At the end it turns out to be the lion's.",
+ "voices": {
+  "narrator": {
+   "name": "George",
+   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+   "model_id": "eleven_v4",
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "file": "narrator"
+  },
+  "bram": {
+   "name": "Fjalar, a gruff Scottish dwarf, voice ID `TLS15X9bCEDl1vGoUK57`",
+   "model_id": "eleven_v4",
+   "stability": 0.4,
+   "similarity_boost": 0.75,
+   "file": "bram"
+  }
+ },
+ "lines": [
+  {
+   "id": "01",
+   "who": "narrator",
+   "at": 0.6,
+   "until": 9.33,
+   "say": "Today, Bram and his dog are far away, in the warm grasslands. And somebody is hiding behind the big green bush!",
+   "tts": "Today, Bram and his dog are far away, in the warm grasslands. And somebody is hiding behind the big green bush!",
+   "show": []
+  },
+  {
+   "id": "02",
+   "who": "bram",
+   "at": 9.3,
+   "until": 11.4,
+   "say": "Who is it? Let's find out!",
+   "tts": "Who is it? Let's find out!",
+   "show": [],
+   "spans": [
+    [
+     9.34,
+     9.9
+    ],
+    [
+     10.17,
+     11.1
+    ]
+   ]
+  },
+  {
+   "id": "03",
+   "who": "narrator",
+   "at": 15.9,
+   "until": 22.08,
+   "say": "First, we look. Then, we listen. And then... you tell us who it is!",
+   "tts": "First, we look. Then, we listen. And then... you tell us who it is!",
+   "show": []
+  },
+  {
+   "id": "04",
+   "who": "narrator",
+   "at": 23.1,
+   "until": 28.03,
+   "say": "Look! A long, grey, wiggly nose. Whose nose is that?",
+   "tts": "Look! A long, grey, wiggly nose. Whose nose is that?",
+   "show": []
+  },
+  {
+   "id": "05",
+   "who": "narrator",
+   "at": 29.1,
+   "until": 30.62,
+   "say": "Now, listen...",
+   "tts": "Now, listen...",
+   "show": []
+  },
+  {
+   "id": "06",
+   "who": "bram",
+   "at": 35.6,
+   "until": 37.33,
+   "say": "It's an elephant!",
+   "tts": "It's an elephant!",
+   "show": [],
+   "spans": [
+    [
+     35.64,
+     37.02
+    ]
+   ]
+  },
+  {
+   "id": "07",
+   "who": "narrator",
+   "at": 38.3,
+   "until": 42.74,
+   "say": "Yes! An elephant. Her long nose is called a trunk.",
+   "tts": "Yes! An elephant. Her long nose is called a trunk.",
+   "show": []
+  },
+  {
+   "id": "08",
+   "who": "narrator",
+   "at": 42.9,
+   "until": 44.84,
+   "say": "And she can splash with it!",
+   "tts": "And she can splash with it!",
+   "show": []
+  },
+  {
+   "id": "09",
+   "who": "narrator",
+   "at": 46.3,
+   "until": 48.94,
+   "say": "A baby elephant is called a calf.",
+   "tts": "A baby elephant is called a calf.",
+   "show": []
+  },
+  {
+   "id": "10",
+   "who": "narrator",
+   "at": 50.4,
+   "until": 53.81,
+   "say": "Look up! Two little horns, way up high.",
+   "tts": "Look up! Two little horns, way up high.",
+   "show": []
+  },
+  {
+   "id": "11",
+   "who": "narrator",
+   "at": 55.4,
+   "until": 56.22,
+   "say": "Listen...",
+   "tts": "Listen...",
+   "show": []
+  },
+  {
+   "id": "12",
+   "who": "narrator",
+   "at": 58.1,
+   "until": 62.13,
+   "say": "Not a sound. This one is very, very quiet.",
+   "tts": "Not a sound. This one is very, very quiet.",
+   "show": []
+  },
+  {
+   "id": "13",
+   "who": "bram",
+   "at": 63.4,
+   "until": 65.03,
+   "say": "It's a giraffe!",
+   "tts": "It's a giraffe!",
+   "show": [],
+   "spans": [
+    [
+     63.44,
+     64.74
+    ]
+   ]
+  },
+  {
+   "id": "14",
+   "who": "narrator",
+   "at": 66.1,
+   "until": 70.42,
+   "say": "Yes! A giraffe. The tallest animal in the world!",
+   "tts": "Yes! A giraffe. The tallest animal in the world!",
+   "show": []
+  },
+  {
+   "id": "15",
+   "who": "narrator",
+   "at": 70.6,
+   "until": 73.74,
+   "say": "She eats the leaves at the very top of the tree.",
+   "tts": "She eats the leaves at the very top of the tree.",
+   "show": []
+  },
+  {
+   "id": "16",
+   "who": "narrator",
+   "at": 75.3,
+   "until": 78.6,
+   "say": "And a baby giraffe? That is called a calf, too!",
+   "tts": "And a baby giraffe? That is called a calf, too!",
+   "show": []
+  },
+  {
+   "id": "17",
+   "who": "narrator",
+   "at": 79.8,
+   "until": 82.94,
+   "say": "Ooh! Black stripes, and white stripes.",
+   "tts": "Ooh! Black stripes, and white stripes.",
+   "show": []
+  },
+  {
+   "id": "18",
+   "who": "bram",
+   "at": 89.8,
+   "until": 91.34,
+   "say": "It's a zebra!",
+   "tts": "It's a zebra!",
+   "show": [],
+   "spans": [
+    [
+     89.84,
+     91.04
+    ]
+   ]
+  },
+  {
+   "id": "19",
+   "who": "narrator",
+   "at": 92.3,
+   "until": 94.24,
+   "say": "Yes! A zebra.",
+   "tts": "Yes! A zebra.",
+   "show": []
+  },
+  {
+   "id": "20",
+   "who": "narrator",
+   "at": 95.9,
+   "until": 99.84,
+   "say": "Every zebra has its own stripes. No two are the same!",
+   "tts": "Every zebra has its own stripes. No two are the same!",
+   "show": []
+  },
+  {
+   "id": "21",
+   "who": "narrator",
+   "at": 100.5,
+   "until": 103.03,
+   "say": "A baby zebra is called a foal.",
+   "tts": "A baby zebra is called a foal.",
+   "show": []
+  },
+  {
+   "id": "22",
+   "who": "narrator",
+   "at": 104.6,
+   "until": 108.54,
+   "say": "Oh my! What a great, big, enormous mouth!",
+   "tts": "Oh my! What a great, big, enormous mouth!",
+   "show": []
+  },
+  {
+   "id": "23",
+   "who": "bram",
+   "at": 116.4,
+   "until": 118.11,
+   "say": "It's a hippo!",
+   "tts": "It's a hippo!",
+   "show": [],
+   "spans": [
+    [
+     116.45,
+     117.11
+    ],
+    [
+     117.24,
+     117.8
+    ]
+   ]
+  },
+  {
+   "id": "24",
+   "who": "narrator",
+   "at": 118.9,
+   "until": 120.87,
+   "say": "Yes! A hippo.",
+   "tts": "Yes! A hippo.",
+   "show": []
+  },
+  {
+   "id": "25",
+   "who": "narrator",
+   "at": 122.8,
+   "until": 126.34,
+   "say": "Hippos sit in the water all day long, to keep cool.",
+   "tts": "Hippos sit in the water all day long, to keep cool.",
+   "show": []
+  },
+  {
+   "id": "26",
+   "who": "narrator",
+   "at": 127.1,
+   "until": 130.47,
+   "say": "And a baby hippo? That's right... a calf!",
+   "tts": "And a baby hippo? That's right... a calf!",
+   "show": []
+  },
+  {
+   "id": "27",
+   "who": "narrator",
+   "at": 131.6,
+   "until": 135.9,
+   "say": "Shh... Two round ears, and lots of brown spots.",
+   "tts": "Shh... Two round ears, and lots of brown spots.",
+   "show": []
+  },
+  {
+   "id": "28",
+   "who": "bram",
+   "at": 143.4,
+   "until": 144.79,
+   "say": "It's a hyena!",
+   "tts": "It's a hyena!",
+   "show": [],
+   "spans": [
+    [
+     143.44,
+     144.48
+    ]
+   ]
+  },
+  {
+   "id": "29",
+   "who": "narrator",
+   "at": 145.8,
+   "until": 150.26,
+   "say": "Yes! A hyena. When she is excited, she giggles!",
+   "tts": "Yes! A hyena. When she is excited, she giggles!",
+   "show": []
+  },
+  {
+   "id": "30",
+   "who": "narrator",
+   "at": 153.3,
+   "until": 156.5,
+   "say": "Hyenas live together, in one big family.",
+   "tts": "Hyenas live together, in one big family.",
+   "show": []
+  },
+  {
+   "id": "31",
+   "who": "narrator",
+   "at": 157.5,
+   "until": 159.98,
+   "say": "A baby hyena is called a cub.",
+   "tts": "A baby hyena is called a cub.",
+   "show": []
+  },
+  {
+   "id": "32",
+   "who": "bram",
+   "at": 161.8,
+   "until": 164.29,
+   "say": "Wait... is somebody still in there?",
+   "tts": "Wait... is somebody still in there?",
+   "show": [],
+   "spans": [
+    [
+     161.84,
+     162.22
+    ],
+    [
+     162.64,
+     163.99
+    ]
+   ]
+  },
+  {
+   "id": "33",
+   "who": "narrator",
+   "at": 165.4,
+   "until": 170.45,
+   "say": "Look! Two horns, and a big pink nose. Who could it be?",
+   "tts": "Look! Two horns, and a big pink nose. Who could it be?",
+   "show": []
+  },
+  {
+   "id": "34",
+   "who": "bram",
+   "at": 176.4,
+   "until": 179.47,
+   "say": "A cow? But you live on my farm!",
+   "tts": "A cow? But you live on my farm!",
+   "show": [],
+   "spans": [
+    [
+     176.44,
+     176.53
+    ],
+    [
+     176.66,
+     177.31
+    ],
+    [
+     177.62,
+     179.17
+    ]
+   ]
+  },
+  {
+   "id": "35",
+   "who": "narrator",
+   "at": 180.3,
+   "until": 184.25,
+   "say": "A cow lives on the farm. She only came to see her friends!",
+   "tts": "A cow lives on the farm. She only came to see her friends!",
+   "show": []
+  },
+  {
+   "id": "36",
+   "who": "narrator",
+   "at": 185.1,
+   "until": 187.67,
+   "say": "A baby cow is called a calf.",
+   "tts": "A baby cow is called a calf.",
+   "show": []
+  },
+  {
+   "id": "37",
+   "who": "narrator",
+   "at": 189.1,
+   "until": 193.52,
+   "say": "Four different babies. And every one of them is called a calf!",
+   "tts": "Four different babies. And every one of them is called a calf!",
+   "show": []
+  },
+  {
+   "id": "38",
+   "who": "narrator",
+   "at": 194.7,
+   "until": 199.09,
+   "say": "Can you remember them all? Who has... a long, long trunk?",
+   "tts": "Can you remember them all? Who has... a long, long trunk?",
+   "show": []
+  },
+  {
+   "id": "39",
+   "who": "narrator",
+   "at": 201.8,
+   "until": 203.64,
+   "say": "Who is the tallest of all?",
+   "tts": "Who is the tallest of all?",
+   "show": []
+  },
+  {
+   "id": "40",
+   "who": "narrator",
+   "at": 206.4,
+   "until": 208.7,
+   "say": "Who has black and white stripes?",
+   "tts": "Who has black and white stripes?",
+   "show": []
+  },
+  {
+   "id": "41",
+   "who": "narrator",
+   "at": 211.2,
+   "until": 213.19,
+   "say": "Who has the biggest mouth?",
+   "tts": "Who has the biggest mouth?",
+   "show": []
+  },
+  {
+   "id": "42",
+   "who": "narrator",
+   "at": 216.0,
+   "until": 217.82,
+   "say": "And who loves to giggle?",
+   "tts": "And who loves to giggle?",
+   "show": []
+  },
+  {
+   "id": "43",
+   "who": "narrator",
+   "at": 221.4,
+   "until": 224.09,
+   "say": "But wait. Whose tail is that?",
+   "tts": "But wait. Whose tail is that?",
+   "show": []
+  },
+  {
+   "id": "44",
+   "who": "bram",
+   "at": 228.0,
+   "until": 230.08,
+   "say": "It's... a lion!",
+   "tts": "It's... a lion!",
+   "show": [],
+   "spans": [
+    [
+     228.04,
+     228.46
+    ],
+    [
+     228.65,
+     229.78
+    ]
+   ]
+  },
+  {
+   "id": "45",
+   "who": "bram",
+   "at": 230.25,
+   "until": 231.97,
+   "say": "He was here all along.",
+   "tts": "He was here all along.",
+   "show": [],
+   "spans": [
+    [
+     230.3,
+     231.67
+    ]
+   ]
+  },
+  {
+   "id": "46",
+   "who": "narrator",
+   "at": 232.5,
+   "until": 235.08,
+   "say": "Well done! See you next time.",
+   "tts": "Well done! See you next time.",
+   "show": []
+  },
+  {
+   "id": "47",
+   "who": "bram",
+   "at": 235.2,
+   "until": 236.66,
+   "say": "Goodbye, everybody!",
+   "tts": "Goodbye, everybody!",
+   "show": [],
+   "spans": [
+    [
+     235.24,
+     236.35
+    ]
+   ]
+  }
+ ],
+ "effects": [
+  {
+   "have": "bush/fx-bush",
+   "what": "The bush: a rustle when somebody moves in it, a whoosh when it flies open",
+   "at": [
+    [
+     22.65,
+     -21,
+     0.1,
+     1.2
+    ],
+    [
+     49.95,
+     -21,
+     0.1,
+     1.2
+    ],
+    [
+     79.35,
+     -21,
+     0.1,
+     1.2
+    ],
+    [
+     104.15,
+     -21,
+     0.1,
+     1.2
+    ],
+    [
+     131.15,
+     -21,
+     0.1,
+     1.2
+    ],
+    [
+     164.95,
+     -21,
+     0.1,
+     1.2
+    ],
+    [
+     34.75,
+     -14,
+     1.85,
+     2.75
+    ],
+    [
+     62.55,
+     -14,
+     1.85,
+     2.75
+    ],
+    [
+     88.95,
+     -14,
+     1.85,
+     2.75
+    ],
+    [
+     115.55,
+     -14,
+     1.85,
+     2.75
+    ],
+    [
+     142.55,
+     -14,
+     1.85,
+     2.75
+    ],
+    [
+     175.55,
+     -14,
+     1.85,
+     2.75
+    ],
+    [
+     199.05,
+     -17,
+     1.85,
+     2.75
+    ],
+    [
+     204.05,
+     -17,
+     1.85,
+     2.75
+    ],
+    [
+     208.95,
+     -17,
+     1.85,
+     2.75
+    ],
+    [
+     213.45,
+     -17,
+     1.85,
+     2.75
+    ],
+    [
+     218.25,
+     -17,
+     1.85,
+     2.75
+    ],
+    [
+     5.6,
+     -18,
+     0.1,
+     0.95
+    ],
+    [
+     7.6,
+     -18,
+     0.1,
+     0.95
+    ],
+    [
+     10.55,
+     -18,
+     0.1,
+     0.95
+    ],
+    [
+     11.9,
+     -18,
+     0.1,
+     0.95
+    ],
+    [
+     13.95,
+     -18,
+     0.1,
+     0.95
+    ],
+    [
+     18.1,
+     -18,
+     0.1,
+     0.95
+    ],
+    [
+     161.15,
+     -18,
+     0.1,
+     0.95
+    ],
+    [
+     163.8,
+     -18,
+     0.1,
+     0.95
+    ],
+    [
+     226.0,
+     -15,
+     1.85,
+     2.75
+    ]
+   ]
+  },
+  {
+   "have": "yawn/fx-trumpet",
+   "what": "The elephant",
+   "at": [
+    [
+     30.65,
+     -13,
+     0.22,
+     1.75
+    ],
+    [
+     199.35,
+     -14,
+     0.22,
+     1.75
+    ]
+   ]
+  },
+  {
+   "have": "bush/fx-zebra",
+   "what": "The zebra",
+   "at": [
+    [
+     85.05,
+     -12,
+     0.15,
+     0.85
+    ],
+    [
+     86.25,
+     -12,
+     0.15,
+     0.85
+    ],
+    [
+     94.35,
+     -13,
+     0.15,
+     0.85
+    ],
+    [
+     209.25,
+     -13,
+     0.15,
+     0.85
+    ]
+   ]
+  },
+  {
+   "have": "bush/fx-hippo",
+   "what": "The hippo",
+   "at": [
+    [
+     110.45,
+     -11,
+     0.42,
+     1.85
+    ],
+    [
+     112.35,
+     -11,
+     0.42,
+     1.85
+    ],
+    [
+     120.95,
+     -13,
+     0.42,
+     1.85
+    ],
+    [
+     213.75,
+     -13,
+     0.42,
+     1.85
+    ]
+   ]
+  },
+  {
+   "have": "yawn/fx-laugh",
+   "what": "The hyena giggles",
+   "at": [
+    [
+     137.75,
+     -13,
+     0.1,
+     3.0
+    ],
+    [
+     150.2,
+     -14,
+     0.1,
+     2.4
+    ],
+    [
+     218.55,
+     -14,
+     0.1,
+     1.7
+    ]
+   ]
+  },
+  {
+   "have": "kite/fx-moo",
+   "what": "The cow, who has come a long way",
+   "at": [
+    [
+     172.15,
+     -11,
+     0.55,
+     2.15
+    ]
+   ]
+  },
+  {
+   "have": "yawn/fx-roar",
+   "what": "The lion",
+   "at": [
+    [
+     226.3,
+     -13,
+     0.7,
+     2.05
+    ]
+   ]
+  },
+  {
+   "have": "water",
+   "what": "The elephant and the hippo splash",
+   "at": [
+    [
+     44.65,
+     -17,
+     0,
+     1.2
+    ],
+    [
+     118.55,
+     -26,
+     0,
+     1.0
+    ],
+    [
+     126.18,
+     -22,
+     0,
+     0.5
+    ]
+   ]
+  },
+  {
+   "have": "cake/fx-munch",
+   "what": "The giraffe has her lunch",
+   "at": [
+    [
+     73.6,
+     -15,
+     0.2,
+     1.4
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-magic",
+   "what": "Somebody comes out of the bush",
+   "at": [
+    [
+     35.0,
+     -24
+    ],
+    [
+     62.8,
+     -24
+    ],
+    [
+     89.2,
+     -24
+    ],
+    [
+     115.8,
+     -24
+    ],
+    [
+     142.8,
+     -24
+    ],
+    [
+     175.8,
+     -24
+    ],
+    [
+     226.3,
+     -24
+    ]
+   ]
+  },
+  {
+   "have": "pop",
+   "what": "Four calves, and right answers",
+   "at": [
+    [
+     189.25,
+     -27
+    ],
+    [
+     189.67,
+     -27
+    ],
+    [
+     190.09,
+     -27
+    ],
+    [
+     190.51,
+     -27
+    ],
+    [
+     199.2,
+     -21
+    ],
+    [
+     204.2,
+     -21
+    ],
+    [
+     209.1,
+     -21
+    ],
+    [
+     213.6,
+     -21
+    ],
+    [
+     218.4,
+     -21
+    ]
+   ]
+  }
+ ],
+ "music": {
+  "file": "music",
+  "level": -19,
+  "length_ms": 239000,
+  "model_id": "eleven_music_v2_5",
+  "shape": [
+   [
+    0,
+    0
+   ],
+   [
+    239,
+    0
+   ]
+  ]
+ }
+}

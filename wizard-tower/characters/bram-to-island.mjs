@@ -9,7 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), FILES = Object.fromEn
   for (const f in FILES) {
     const [a, b] = [`/* ${f} { */\n`, `\n/* } ${f} */`], i = html.indexOf(a) + a.length, j = html.indexOf(b); if (i < a.length || j < i - 1) throw Error(`cannot find the two marks of ${f} in index.html`)
     let code = FILES[f].replace(/^\/\*[^]*?\*\/\n/, '').replace(/^import .*\n+/m, '').replace(/^export /gm, '').trim() // without the notes at the top
-    if (f === 'animals.js') code = code.replace(/^  (?!dog\b)\w+\(\) \{\n[^]*?\n  \},\n/gm, '').replace(/(?<=^const TRICKS = \{\n)[^]*?(?=^  dog: )/m, '') // nor the animals that live only in the films
+    if (f === 'animals.js') code = code.replace(/^  (?!dog\b)\w+\(\) \{[^\n]*\n[^]*?\n  \},\n/gm, '').replace(/(?<=^const TRICKS = \{\n)[^]*?(?=^  dog: )/m, '') // nor the animals that live only in the films
     html = html.slice(0, i) + code + html.slice(j)
   }
   fs.writeFileSync(page, html); console.log('index.html: done')
