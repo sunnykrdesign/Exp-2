@@ -1,0 +1,1153 @@
+{
+ "title": "Who's Behind the Barn Door?",
+ "name": "whos-behind-the-barn-door",
+ "stage": "day",
+ "summer": true,
+ "length": 247,
+ "shots": {
+  "open": 0,
+  "title": 8.2,
+  "rules": 12.2,
+  "cow1": 19.4,
+  "cow2": 26.2,
+  "cow3": 31.8,
+  "cow4": 34.8,
+  "cow5": 41.8,
+  "sheep1": 45.8,
+  "sheep2": 51.2,
+  "sheep3": 56.0,
+  "sheep4": 59.0,
+  "sheep5": 66.7,
+  "pig1": 70.6,
+  "pig2": 76.6,
+  "pig3": 81.2,
+  "pig4": 84.4,
+  "pig5": 91.4,
+  "hen1": 95.3,
+  "hen2": 101.1,
+  "hen3": 105.9,
+  "hen4": 108.9,
+  "hen5": 115.6,
+  "duck1": 119.4,
+  "duck2": 124.4,
+  "duck3": 128.8,
+  "duck4": 131.8,
+  "duck5": 139.8,
+  "cat1": 143.7,
+  "cat2": 150.1,
+  "cat3": 154.5,
+  "cat4": 157.5,
+  "cat5": 164.9,
+  "wait": 168.8,
+  "lion1": 172.6,
+  "lion2": 178.4,
+  "lion3": 181.2,
+  "play": 185.2,
+  "lion4": 188.6,
+  "lion5": 196.6,
+  "r1": 200.8,
+  "r2": 207.2,
+  "r3": 211.6,
+  "r4": 216.0,
+  "r5": 220.4,
+  "r6": 224.8,
+  "woof1": 230.2,
+  "woof2": 234.6,
+  "end": 239.6
+ },
+ "story": "Bram has built a little red barn, and somebody is hiding inside. First the children look, then they listen, and then they say who it is: a cow, a sheep, a pig, a hen, a duck, a cat, and somebody who does not live on a farm at all. For every animal they hear its sound, one true thing about it, and what its baby is called.",
+ "twist": "The last one behind the door is a lion. And at the end somebody says woof, who was there in every picture: Bram's own dog.",
+ "voices": {
+  "narrator": {
+   "name": "George",
+   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+   "model_id": "eleven_v4",
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "file": "narrator"
+  },
+  "bram": {
+   "name": "Fjalar, a gruff Scottish dwarf, voice ID `TLS15X9bCEDl1vGoUK57`",
+   "model_id": "eleven_v4",
+   "stability": 0.4,
+   "similarity_boost": 0.75,
+   "file": "bram"
+  }
+ },
+ "lines": [
+  {
+   "id": "01",
+   "who": "narrator",
+   "at": 0.6,
+   "until": 5.75,
+   "say": "Bram has built a little red barn. And somebody is hiding inside!",
+   "tts": "Bram has built a little red barn. And somebody is hiding inside!",
+   "show": []
+  },
+  {
+   "id": "02",
+   "who": "bram",
+   "at": 5.9,
+   "until": 7.96,
+   "say": "Who is it? Let's find out!",
+   "tts": "Who is it? Let's find out!",
+   "show": [],
+   "spans": [
+    [
+     5.9,
+     6.47
+    ],
+    [
+     6.73,
+     7.66
+    ]
+   ]
+  },
+  {
+   "id": "03",
+   "who": "narrator",
+   "at": 12.7,
+   "until": 18.84,
+   "say": "First, we look. Then, we listen. And then... you tell us who it is!",
+   "tts": "First, we look. Then, we listen. And then... you tell us who it is!",
+   "show": []
+  },
+  {
+   "id": "04",
+   "who": "narrator",
+   "at": 19.9,
+   "until": 24.91,
+   "say": "Look! Two horns, and a big pink nose. Who could it be?",
+   "tts": "Look! Two horns, and a big pink nose. Who could it be?",
+   "show": []
+  },
+  {
+   "id": "05",
+   "who": "narrator",
+   "at": 26.5,
+   "until": 27.98,
+   "say": "Now, listen...",
+   "tts": "Now, listen...",
+   "show": []
+  },
+  {
+   "id": "06",
+   "who": "bram",
+   "at": 32.7,
+   "until": 34.23,
+   "say": "It's a cow!",
+   "tts": "It's a cow!",
+   "show": [],
+   "spans": [
+    [
+     32.7,
+     33.93
+    ]
+   ]
+  },
+  {
+   "id": "07",
+   "who": "narrator",
+   "at": 35.2,
+   "until": 37.88,
+   "say": "Yes! A cow says moo.",
+   "tts": "Yes! A cow says moo.",
+   "show": []
+  },
+  {
+   "id": "08",
+   "who": "narrator",
+   "at": 39.5,
+   "until": 41.19,
+   "say": "And cows give us milk.",
+   "tts": "And cows give us milk.",
+   "show": []
+  },
+  {
+   "id": "09",
+   "who": "narrator",
+   "at": 42.2,
+   "until": 44.73,
+   "say": "A baby cow is called a calf.",
+   "tts": "A baby cow is called a calf.",
+   "show": []
+  },
+  {
+   "id": "10",
+   "who": "narrator",
+   "at": 46.3,
+   "until": 50.12,
+   "say": "Ooh! Something white, and very, very fluffy.",
+   "tts": "Ooh! Something white, and very, very fluffy.",
+   "show": []
+  },
+  {
+   "id": "11",
+   "who": "narrator",
+   "at": 51.5,
+   "until": 52.28,
+   "say": "Listen...",
+   "tts": "Listen...",
+   "show": []
+  },
+  {
+   "id": "12",
+   "who": "bram",
+   "at": 56.9,
+   "until": 58.21,
+   "say": "It's a sheep!",
+   "tts": "It's a sheep!",
+   "show": [],
+   "spans": [
+    [
+     56.9,
+     57.91
+    ]
+   ]
+  },
+  {
+   "id": "13",
+   "who": "narrator",
+   "at": 59.4,
+   "until": 62.03,
+   "say": "Yes! A sheep says baa.",
+   "tts": "Yes! A sheep says baa.",
+   "show": []
+  },
+  {
+   "id": "14",
+   "who": "narrator",
+   "at": 63.5,
+   "until": 66.2,
+   "say": "Her fluffy wool makes warm jumpers.",
+   "tts": "Her fluffy wool makes warm jumpers.",
+   "show": []
+  },
+  {
+   "id": "15",
+   "who": "narrator",
+   "at": 67.1,
+   "until": 69.58,
+   "say": "A baby sheep is called a lamb.",
+   "tts": "A baby sheep is called a lamb.",
+   "show": []
+  },
+  {
+   "id": "16",
+   "who": "narrator",
+   "at": 71.1,
+   "until": 75.68,
+   "say": "Look! A curly, wiggly tail! Who has a tail like that?",
+   "tts": "Look! A curly, wiggly tail! Who has a tail like that?",
+   "show": []
+  },
+  {
+   "id": "17",
+   "who": "bram",
+   "at": 82.1,
+   "until": 84.01,
+   "say": "It's a pig!",
+   "tts": "It's a pig!",
+   "show": [],
+   "spans": [
+    [
+     82.1,
+     83.71
+    ]
+   ]
+  },
+  {
+   "id": "18",
+   "who": "narrator",
+   "at": 84.8,
+   "until": 87.47,
+   "say": "Yes! A pig says oink.",
+   "tts": "Yes! A pig says oink.",
+   "show": []
+  },
+  {
+   "id": "19",
+   "who": "narrator",
+   "at": 88.35,
+   "until": 90.79,
+   "say": "Pigs roll in the mud, to keep cool.",
+   "tts": "Pigs roll in the mud, to keep cool.",
+   "show": []
+  },
+  {
+   "id": "20",
+   "who": "narrator",
+   "at": 91.8,
+   "until": 94.3,
+   "say": "A baby pig is called a piglet.",
+   "tts": "A baby pig is called a piglet.",
+   "show": []
+  },
+  {
+   "id": "21",
+   "who": "narrator",
+   "at": 96.3,
+   "until": 99.78,
+   "say": "Oh! An egg! Now, who laid that?",
+   "tts": "Oh! An egg! Now, who laid that?",
+   "show": []
+  },
+  {
+   "id": "22",
+   "who": "bram",
+   "at": 106.8,
+   "until": 108.16,
+   "say": "It's a hen!",
+   "tts": "It's a hen!",
+   "show": [],
+   "spans": [
+    [
+     106.8,
+     107.86
+    ]
+   ]
+  },
+  {
+   "id": "23",
+   "who": "narrator",
+   "at": 109.3,
+   "until": 112.06,
+   "say": "Yes! A hen says cluck, cluck.",
+   "tts": "Yes! A hen says cluck, cluck.",
+   "show": []
+  },
+  {
+   "id": "24",
+   "who": "narrator",
+   "at": 113.5,
+   "until": 115.16,
+   "say": "And hens lay eggs.",
+   "tts": "And hens lay eggs.",
+   "show": []
+  },
+  {
+   "id": "25",
+   "who": "narrator",
+   "at": 116.0,
+   "until": 118.35,
+   "say": "A baby hen is called a chick.",
+   "tts": "A baby hen is called a chick.",
+   "show": []
+  },
+  {
+   "id": "26",
+   "who": "narrator",
+   "at": 120.0,
+   "until": 123.25,
+   "say": "Look down there! Two flat, orange feet.",
+   "tts": "Look down there! Two flat, orange feet.",
+   "show": []
+  },
+  {
+   "id": "27",
+   "who": "bram",
+   "at": 129.7,
+   "until": 131.0,
+   "say": "It's a duck!",
+   "tts": "It's a duck!",
+   "show": [],
+   "spans": [
+    [
+     129.7,
+     130.7
+    ]
+   ]
+  },
+  {
+   "id": "28",
+   "who": "narrator",
+   "at": 132.2,
+   "until": 134.86,
+   "say": "Yes! A duck says quack.",
+   "tts": "Yes! A duck says quack.",
+   "show": []
+  },
+  {
+   "id": "29",
+   "who": "narrator",
+   "at": 135.8,
+   "until": 139.24,
+   "say": "Ducks love to swim, and their feathers keep them dry.",
+   "tts": "Ducks love to swim, and their feathers keep them dry.",
+   "show": []
+  },
+  {
+   "id": "30",
+   "who": "narrator",
+   "at": 140.2,
+   "until": 142.67,
+   "say": "A baby duck is called a duckling.",
+   "tts": "A baby duck is called a duckling.",
+   "show": []
+  },
+  {
+   "id": "31",
+   "who": "narrator",
+   "at": 144.2,
+   "until": 149.05,
+   "say": "Shh... Two pointy ears, and a long, stripy tail.",
+   "tts": "Shh... Two pointy ears, and a long, stripy tail.",
+   "show": []
+  },
+  {
+   "id": "32",
+   "who": "bram",
+   "at": 155.4,
+   "until": 156.8,
+   "say": "It's a cat!",
+   "tts": "It's a cat!",
+   "show": [],
+   "spans": [
+    [
+     155.4,
+     156.5
+    ]
+   ]
+  },
+  {
+   "id": "33",
+   "who": "narrator",
+   "at": 157.9,
+   "until": 160.6,
+   "say": "Yes! A cat says meow.",
+   "tts": "Yes! A cat says meow.",
+   "show": []
+  },
+  {
+   "id": "34",
+   "who": "narrator",
+   "at": 161.4,
+   "until": 164.16,
+   "say": "Cats walk on soft, quiet paws.",
+   "tts": "Cats walk on soft, quiet paws.",
+   "show": []
+  },
+  {
+   "id": "35",
+   "who": "narrator",
+   "at": 165.3,
+   "until": 167.7,
+   "say": "A baby cat is called a kitten.",
+   "tts": "A baby cat is called a kitten.",
+   "show": []
+  },
+  {
+   "id": "36",
+   "who": "bram",
+   "at": 169.5,
+   "until": 171.95,
+   "say": "Wait... is somebody still in there?",
+   "tts": "Wait... is somebody still in there?",
+   "show": [],
+   "spans": [
+    [
+     169.5,
+     169.88
+    ],
+    [
+     170.3,
+     171.65
+    ]
+   ]
+  },
+  {
+   "id": "37",
+   "who": "narrator",
+   "at": 173.1,
+   "until": 178.06,
+   "say": "Oh my! A big, brown mane! That is not a farm animal!",
+   "tts": "Oh my! A big, brown mane! That is not a farm animal!",
+   "show": []
+  },
+  {
+   "id": "38",
+   "who": "bram",
+   "at": 182.1,
+   "until": 184.14,
+   "say": "It's... a lion!",
+   "tts": "It's... a lion!",
+   "show": [],
+   "spans": [
+    [
+     182.1,
+     182.52
+    ],
+    [
+     182.71,
+     183.84
+    ]
+   ]
+  },
+  {
+   "id": "39",
+   "who": "bram",
+   "at": 185.7,
+   "until": 188.08,
+   "say": "Ha! He only came to play!",
+   "tts": "Ha! He only came to play!",
+   "show": [],
+   "spans": [
+    [
+     185.7,
+     185.96
+    ],
+    [
+     186.14,
+     187.78
+    ]
+   ]
+  },
+  {
+   "id": "40",
+   "who": "narrator",
+   "at": 189.0,
+   "until": 191.27,
+   "say": "A lion says roar!",
+   "tts": "A lion says roar!",
+   "show": []
+  },
+  {
+   "id": "41",
+   "who": "narrator",
+   "at": 192.6,
+   "until": 196.2,
+   "say": "Lions live far away, in the warm grasslands.",
+   "tts": "Lions live far away, in the warm grasslands.",
+   "show": []
+  },
+  {
+   "id": "42",
+   "who": "narrator",
+   "at": 197.0,
+   "until": 199.62,
+   "say": "And a baby lion is called a cub.",
+   "tts": "And a baby lion is called a cub.",
+   "show": []
+  },
+  {
+   "id": "43",
+   "who": "narrator",
+   "at": 201.2,
+   "until": 204.59,
+   "say": "Can you remember them all? Who says... moo?",
+   "tts": "Can you remember them all? Who says... moo?",
+   "show": []
+  },
+  {
+   "id": "44",
+   "who": "narrator",
+   "at": 207.5,
+   "until": 209.17,
+   "say": "Who says... baa?",
+   "tts": "Who says... baa?",
+   "show": []
+  },
+  {
+   "id": "45",
+   "who": "narrator",
+   "at": 211.9,
+   "until": 213.52,
+   "say": "Who says... oink?",
+   "tts": "Who says... oink?",
+   "show": []
+  },
+  {
+   "id": "46",
+   "who": "narrator",
+   "at": 216.3,
+   "until": 217.86,
+   "say": "Who says... quack?",
+   "tts": "Who says... quack?",
+   "show": []
+  },
+  {
+   "id": "47",
+   "who": "narrator",
+   "at": 220.7,
+   "until": 222.4,
+   "say": "Who says... meow?",
+   "tts": "Who says... meow?",
+   "show": []
+  },
+  {
+   "id": "48",
+   "who": "narrator",
+   "at": 225.1,
+   "until": 227.45,
+   "say": "And who says... roar?",
+   "tts": "And who says... roar?",
+   "show": []
+  },
+  {
+   "id": "49",
+   "who": "narrator",
+   "at": 230.7,
+   "until": 233.27,
+   "say": "But wait. Who says... woof?",
+   "tts": "But wait. Who says... woof?",
+   "show": []
+  },
+  {
+   "id": "50",
+   "who": "bram",
+   "at": 236.1,
+   "until": 239.21,
+   "say": "My dog! He was here all along.",
+   "tts": "My dog! He was here all along.",
+   "show": [],
+   "spans": [
+    [
+     236.1,
+     237.19
+    ],
+    [
+     237.54,
+     238.91
+    ]
+   ]
+  },
+  {
+   "id": "51",
+   "who": "narrator",
+   "at": 240.0,
+   "until": 242.54,
+   "say": "Well done! See you next time.",
+   "tts": "Well done! See you next time.",
+   "show": []
+  },
+  {
+   "id": "52",
+   "who": "bram",
+   "at": 242.7,
+   "until": 244.12,
+   "say": "Goodbye, everybody!",
+   "tts": "Goodbye, everybody!",
+   "show": [],
+   "spans": [
+    [
+     242.7,
+     243.82
+    ]
+   ]
+  }
+ ],
+ "effects": [
+  {
+   "have": "barn/fx-door",
+   "what": "The barn doors: a creak for the upper half, a bang when they fly open",
+   "at": [
+    [
+     19.42,
+     -20,
+     0.0,
+     0.9
+    ],
+    [
+     45.82,
+     -20,
+     0.0,
+     0.9
+    ],
+    [
+     70.62,
+     -20,
+     0.0,
+     0.9
+    ],
+    [
+     143.72,
+     -20,
+     0.0,
+     0.9
+    ],
+    [
+     172.62,
+     -20,
+     0.0,
+     0.9
+    ],
+    [
+     31.85,
+     -15,
+     2.25,
+     3.1
+    ],
+    [
+     56.05,
+     -15,
+     2.25,
+     3.1
+    ],
+    [
+     81.25,
+     -15,
+     2.25,
+     3.1
+    ],
+    [
+     105.95,
+     -15,
+     2.25,
+     3.1
+    ],
+    [
+     128.85,
+     -15,
+     2.25,
+     3.1
+    ],
+    [
+     154.55,
+     -15,
+     2.25,
+     3.1
+    ],
+    [
+     181.25,
+     -13,
+     2.25,
+     3.1
+    ],
+    [
+     205.17,
+     -18,
+     2.25,
+     3.1
+    ],
+    [
+     209.77,
+     -18,
+     2.25,
+     3.1
+    ],
+    [
+     214.17,
+     -18,
+     2.25,
+     3.1
+    ],
+    [
+     218.57,
+     -18,
+     2.25,
+     3.1
+    ],
+    [
+     222.97,
+     -18,
+     2.25,
+     3.1
+    ],
+    [
+     228.07,
+     -18,
+     2.25,
+     3.1
+    ],
+    [
+     230.75,
+     -18,
+     2.25,
+     3.1
+    ],
+    [
+     0.95,
+     -18,
+     2.25,
+     2.7
+    ],
+    [
+     3.2,
+     -18,
+     2.25,
+     2.7
+    ],
+    [
+     4.3,
+     -18,
+     2.25,
+     2.7
+    ],
+    [
+     7.35,
+     -18,
+     2.25,
+     2.7
+    ],
+    [
+     8.75,
+     -18,
+     2.25,
+     2.7
+    ],
+    [
+     14.9,
+     -18,
+     2.25,
+     2.7
+    ],
+    [
+     95.32,
+     -18,
+     2.25,
+     2.7
+    ],
+    [
+     98.6,
+     -18,
+     2.25,
+     2.7
+    ],
+    [
+     168.85,
+     -18,
+     2.25,
+     2.7
+    ],
+    [
+     171.5,
+     -18,
+     2.25,
+     2.7
+    ]
+   ]
+  },
+  {
+   "have": "kite/fx-moo",
+   "what": "The cow",
+   "at": [
+    [
+     28.05,
+     -11,
+     0.55,
+     2.15
+    ],
+    [
+     37.65,
+     -13,
+     0.55,
+     2.15
+    ],
+    [
+     205.45,
+     -13,
+     0.55,
+     2.15
+    ]
+   ]
+  },
+  {
+   "have": "mixed/fx-baa",
+   "what": "The sheep",
+   "at": [
+    [
+     52.3,
+     -13,
+     0.24,
+     1.9
+    ],
+    [
+     61.8,
+     -14,
+     0.24,
+     1.9
+    ],
+    [
+     210.05,
+     -14,
+     0.24,
+     1.9
+    ]
+   ]
+  },
+  {
+   "have": "mixed/fx-oink",
+   "what": "The pig",
+   "at": [
+    [
+     77.25,
+     -13,
+     0.3,
+     1.15
+    ],
+    [
+     78.45,
+     -13,
+     1.3,
+     2.2
+    ],
+    [
+     87.25,
+     -14,
+     0.3,
+     1.15
+    ],
+    [
+     214.45,
+     -14,
+     0.3,
+     1.15
+    ]
+   ]
+  },
+  {
+   "have": "barn/fx-hen",
+   "what": "The hen",
+   "at": [
+    [
+     101.55,
+     -12,
+     0.4,
+     2.8
+    ],
+    [
+     111.85,
+     -14,
+     0.4,
+     1.95
+    ]
+   ]
+  },
+  {
+   "have": "mixed/fx-quack",
+   "what": "The duck",
+   "at": [
+    [
+     125.15,
+     -13,
+     1.05,
+     1.95
+    ],
+    [
+     126.35,
+     -13,
+     1.05,
+     1.95
+    ],
+    [
+     134.65,
+     -14,
+     1.05,
+     1.95
+    ],
+    [
+     218.85,
+     -14,
+     1.05,
+     1.95
+    ]
+   ]
+  },
+  {
+   "have": "mixed/fx-meow",
+   "what": "The cat",
+   "at": [
+    [
+     150.95,
+     -13,
+     0.66,
+     1.4
+    ],
+    [
+     152.15,
+     -13,
+     0.66,
+     1.4
+    ],
+    [
+     160.4,
+     -14,
+     0.66,
+     1.4
+    ],
+    [
+     223.25,
+     -14,
+     0.66,
+     1.4
+    ]
+   ]
+  },
+  {
+   "have": "yawn/fx-roar",
+   "what": "The lion",
+   "at": [
+    [
+     179.05,
+     -12,
+     0.7,
+     2.05
+    ],
+    [
+     191.0,
+     -14,
+     0.7,
+     2.05
+    ],
+    [
+     228.35,
+     -13,
+     0.7,
+     2.05
+    ]
+   ]
+  },
+  {
+   "have": "kite/fx-bark",
+   "what": "The dog, who was there all along",
+   "at": [
+    [
+     235.0,
+     -12,
+     0.12,
+     0.5
+    ],
+    [
+     235.5,
+     -12,
+     0.12,
+     0.5
+    ]
+   ]
+  },
+  {
+   "have": "kite/fx-peep",
+   "what": "Chicks and ducklings",
+   "at": [
+    [
+     118.15,
+     -20,
+     0.25,
+     0.85
+    ],
+    [
+     118.65,
+     -21,
+     0.25,
+     0.85
+    ],
+    [
+     142.55,
+     -20,
+     0.25,
+     0.85
+    ],
+    [
+     142.95,
+     -21,
+     0.25,
+     0.85
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-magic",
+   "what": "Somebody comes out of the barn",
+   "at": [
+    [
+     32.1,
+     -24
+    ],
+    [
+     56.3,
+     -24
+    ],
+    [
+     81.5,
+     -24
+    ],
+    [
+     106.2,
+     -24
+    ],
+    [
+     129.1,
+     -24
+    ],
+    [
+     154.8,
+     -24
+    ],
+    [
+     181.5,
+     -23
+    ]
+   ]
+  },
+  {
+   "have": "pop",
+   "what": "Milk, a jumper, eggs, and right answers",
+   "at": [
+    [
+     39.48,
+     -19
+    ],
+    [
+     39.88,
+     -20
+    ],
+    [
+     63.62,
+     -19
+    ],
+    [
+     113.55,
+     -19
+    ],
+    [
+     113.9,
+     -19
+    ],
+    [
+     114.25,
+     -19
+    ],
+    [
+     205.3,
+     -21
+    ],
+    [
+     209.9,
+     -21
+    ],
+    [
+     214.3,
+     -21
+    ],
+    [
+     218.7,
+     -21
+    ],
+    [
+     223.1,
+     -21
+    ],
+    [
+     228.2,
+     -21
+    ]
+   ]
+  }
+ ],
+ "music": {
+  "file": "music",
+  "level": -19,
+  "length_ms": 247000,
+  "model_id": "eleven_music_v2_5",
+  "shape": [
+   [
+    0,
+    0
+   ],
+   [
+    247,
+    0
+   ]
+  ]
+ }
+}
