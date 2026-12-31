@@ -1333,21 +1333,6 @@ const horn = (s, q, [x, y, z], bends, w, c) => { // piece by piece, each leaning
 /* ---------- the nine ----------
    legs, body and tail are drawn where they sit; neck, head, jaw and ears each round their own joint. Turned by: neck.tilt (forwards), head.nose (downwards), ear.out (sideways). */
 const KINDS = {
-  lion() { // a cub, with young: true, has no mane yet
-    const young = arguments[1], F = '#e4a24a', D = '#cf8c3a', B = '#fae9c6', M = '#a9482a', N = '#87382a', R = '#c4632f', leg = o => pawed(.225, .195, .10, [.155, .18], [.125, .13], F, B, o)
-    const mane = (s, n, r, z, w, l, d, tip, cs, a0 = 0) => { if (!young) for (let i = 0; i < n; i++) { const a = a0 + i / n * TAU, k = i % 2 ? 1 : .82; s.peg(cs[i % cs.length], w, l * k, d, 0, r * (1 - .06 * cos(a)), z, tip, 0, 0, .5, round(a, new THREE.Matrix4())) } }
-    return { size: young ? .56 : 1.15, name: 'Marmalade', about: 'Has the loudest roar and the softest heart.', trick: 'Roars until his mane shakes',
-      legs: { x: .145, front: [.50, .29], back: [.50, -.33], lengths: [.225, .195, .10], front_: leg(), back_: leg({ thigh: 1.42 }), knee: [-1, -1] },
-      body: s => s.long([[-.46, .615, .24, .24, .4], [-.38, .615, .35, .37, .32], [-.06, .60, .335, .345, .3], [.20, .62, .39, .43, .3], [.35, .645, .36, .41, .32], [.42, .66, .25, .30, .4]], (i, q) => q === 'under' ? B : q === 'top' ? D : F),
-      neck: [{ at: [0, .75, .33], tilt: .62, draw: s => { const q = at(0, .10, .02, -.62 + PI / 2 - 1.45); young ? s.long([[-.19, -.06, .24, .28, .35], [-.05, -.02, .24, .28, .35], [.06, 0, .22, .26, .35]], F, q) : s.long([[-.19, -.06, .32, .36, .35], [-.05, -.02, .44, .48, .35], [.06, 0, .42, .46, .35]], N, q); const o = new Skin(); mane(o, 14, .200, .02, .145, .20, .13, -.45, [N, M]); mane(o, 13, .175, -.09, .15, .20, .14, -.80, [M, N], TAU / 26); mane(o, 10, .13, -.17, .15, .18, .13, -1.10, [N, M]); s.join(o, q) } }],
-      head: { at: [0, .135, .085], nose: .0, big: young ? 1.3 : 1, draw: s => { s.long(young ? [[-.11, .015, .20, .20, .35], [.0, .015, .29, .28, .3]] : [[-.10, .02, .40, .40, .3], [.0, .02, .40, .40, .3]], young ? F : M); mane(s, 14, .165, -.02, .125, .135, .10, -.20, [M, R], TAU / 28)
-        s.long([[-.05, .015, .30, .29, .3], [.115, .015, .30, .285, .3], [.145, .01, .25, .235, .35]], (i, q) => q === 'top' ? D : F); s.long([[.10, -.055, .20, .15, .3], [.235, -.06, .175, .125, .3], [.262, -.06, .14, .09, .35]], B); s.long([[.10, .03, .095, .10, .3], [.245, .0, .07, .045, .3]], F); s.long([[.225, .0, .095, .055, .4], [.268, -.004, .085, .045, .4]], '#5b2c2b'); for (const q of [-1, 1]) for (const [x, y] of [[.062, -.045], [.07, -.075]]) s.box('#c08d56', .012, .012, .012, q * x, y, .262) } },
-      jaw: { at: [0, -.115, .055], open: .75, draw: s => { s.long([[-.03, -.02, .17, .05, .3], [.10, -.024, .155, .05, .3], [.175, -.022, .12, .04, .35]], (i, q) => q === 'top' ? '#7c3a38' : B); s.box('#d8696a', .075, .012, .11, 0, .004, .085); if (!young) for (const [x, l] of [[-.055, .10], [0, .15], [.055, .10]]) s.peg(R, .07, l, .07, x, -.035, .115, PI - .25, 0, 0, .35) } },
-      ear: { at: [.135, .150, .035], out: .52, back: 0, draw: s => s.tall([[-.02, 0, .08, .05, .3], [.04, 0, .11, .055, .35], [.085, 0, .06, .035, .45]], { side: F, edge: F, low: F, top: F, under: '#8a4a34' }) },
-      eye: { at: [.084, .044, .144], size: [.050, .066, .022], turn: .12 }, brow: { at: [.084, .096, .142], size: [.074, .017, .028], turn: .12, c: N },
-      tail: [{ at: [0, .70, -.445], tilt: .75, long: .19, draw: s => s.tall([[-.20, 0, .042, .042, .3], [0, 0, .062, .062, .3]], F) }, { tilt: -.05, long: .17, draw: s => s.tall([[-.18, 0, .036, .036, .3], [0, 0, .042, .042, .3]], F) }, { tilt: .35, long: .15, draw: s => s.tall([[-.21, 0, .03, .03, .3], [-.14, 0, .10, .10, .3], [-.05, 0, .036, .036, .3], [0, 0, .036, .036, .3]], i => i < 2 ? N : F) }],
-      seat: [0, .80, -.12], hat: [0, .23, .02], mouth: [0, -.10, .23], pads: '#e39a8a', walk: [1.05, .40], run: [.50, .50, 'gallop'], sit: .72, crouch: 1.1, chin: .75 }
-  },
   /* ---------- and Bram's own dog ---------- he goes wherever Bram goes. He lives on the island, so he is not one of the nine that Odo met. */
   dog() {
     const F = '#cc8747', D = '#a4633a', B = '#f7ead2', E = '#7a482c', E2 = '#653a26', N = '#2b2026', R = '#b8463f', G = '#e9b34c', P = '#e39a8a', T = '#e4707a'
