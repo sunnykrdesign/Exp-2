@@ -1,0 +1,1079 @@
+{
+ "title": "Who Is Snoring?",
+ "name": "who-is-snoring",
+ "stage": "day",
+ "summer": true,
+ "length": 233,
+ "shots": {
+  "open": 0,
+  "quiet": 6.2,
+  "honk": 9.6,
+  "title": 14.2,
+  "huh": 18.4,
+  "loud": 21.2,
+  "find": 26.8,
+  "lamp": 29.4,
+  "tip1": 32.8,
+  "tip2": 37.35,
+  "tip3": 41.95,
+  "tip4": 46.55,
+  "hayq": 51.2,
+  "pig": 58.8,
+  "small": 61.8,
+  "tracq": 64.3,
+  "cow": 69.5,
+  "slow": 73.9,
+  "hear": 76.6,
+  "who1": 81.1,
+  "cloud": 85.6,
+  "sheep": 93.2,
+  "woolly": 97.4,
+  "walk1": 100.1,
+  "walk2": 104.65,
+  "walk3": 109.25,
+  "walk4": 113.85,
+  "dogq": 118.5,
+  "dog": 124.3,
+  "waggy": 128.7,
+  "tinyq": 131.6,
+  "duck": 136.8,
+  "tiny": 140.4,
+  "recap": 143.6,
+  "sowho": 151.2,
+  "sit": 153.8,
+  "think": 158.4,
+  "snore": 164.6,
+  "was": 170.0,
+  "woke": 173.2,
+  "aha": 179.6,
+  "looked": 182.8,
+  "me": 186.6,
+  "climb": 190.0,
+  "warm": 195.0,
+  "lull": 199.6,
+  "together": 209.6,
+  "band": 214.8,
+  "end": 223.4
+ },
+ "story": "In the middle of a quiet night somebody snores so loudly that the whole farm hops. Bram takes his lantern and tiptoes out to find the snorer. The pig, the cow, the sheep, the dog and the littlest duckling all snore, each in its own way, but not one of them is loud enough.",
+ "twist": "Bram sits down to think, falls asleep, and wakes himself up with his own snore. Nobody is cross: his rumbling beard is the best bed on the farm.",
+ "voices": {
+  "narrator": {
+   "name": "George",
+   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+   "model_id": "eleven_v4",
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "file": "narrator"
+  },
+  "bram": {
+   "name": "Fjalar, a gruff Scottish dwarf, voice ID `TLS15X9bCEDl1vGoUK57`",
+   "model_id": "eleven_v4",
+   "stability": 0.4,
+   "similarity_boost": 0.75,
+   "file": "bram"
+  }
+ },
+ "lines": [
+  {
+   "id": "01",
+   "who": "narrator",
+   "at": 1.0,
+   "until": 6.27,
+   "say": "It was a quiet, quiet night. And everybody was fast asleep.",
+   "tts": "It was a quiet, quiet night. And everybody was fast asleep.",
+   "show": []
+  },
+  {
+   "id": "02",
+   "who": "narrator",
+   "at": 6.7,
+   "until": 9.56,
+   "say": "Well... it was a quiet night.",
+   "tts": "Well... it was a quiet night.",
+   "show": []
+  },
+  {
+   "id": "03",
+   "who": "bram",
+   "at": 19.1,
+   "until": 20.73,
+   "say": "Huh? Who was that?!",
+   "tts": "Huh? Who was that?!",
+   "show": [],
+   "spans": [
+    [
+     19.1,
+     19.38
+    ],
+    [
+     19.75,
+     20.43
+    ]
+   ]
+  },
+  {
+   "id": "04",
+   "who": "narrator",
+   "at": 21.6,
+   "until": 26.8,
+   "say": "Somebody was snoring! The loudest snore in the whole wide village!",
+   "tts": "Somebody was snoring! The loudest snore in the whole wide village!",
+   "show": []
+  },
+  {
+   "id": "05",
+   "who": "bram",
+   "at": 27.2,
+   "until": 29.37,
+   "say": "I will find that snorer!",
+   "tts": "I will find that snorer!",
+   "show": [],
+   "spans": [
+    [
+     27.2,
+     29.07
+    ]
+   ]
+  },
+  {
+   "id": "06",
+   "who": "narrator",
+   "at": 29.8,
+   "until": 32.83,
+   "say": "So Bram took his lantern, and off he went.",
+   "tts": "So Bram took his lantern, and off he went.",
+   "show": []
+  },
+  {
+   "id": "07",
+   "who": "narrator",
+   "at": 51.6,
+   "until": 56.72,
+   "say": "Listen. Somebody is snoring behind the hay. Who snores like that?",
+   "tts": "Listen. Somebody is snoring behind the hay. Who snores like that?",
+   "show": []
+  },
+  {
+   "id": "08",
+   "who": "narrator",
+   "at": 59.2,
+   "until": 60.6,
+   "say": "It's the pig!",
+   "tts": "It's the pig!",
+   "show": []
+  },
+  {
+   "id": "09",
+   "who": "bram",
+   "at": 62.3,
+   "until": 64.17,
+   "say": "No. Too small.",
+   "tts": "No. Too small.",
+   "show": [],
+   "spans": [
+    [
+     62.3,
+     62.67
+    ],
+    [
+     63.09,
+     63.87
+    ]
+   ]
+  },
+  {
+   "id": "10",
+   "who": "narrator",
+   "at": 64.7,
+   "until": 67.31,
+   "say": "And who is snoring behind the tractor?",
+   "tts": "And who is snoring behind the tractor?",
+   "show": []
+  },
+  {
+   "id": "11",
+   "who": "narrator",
+   "at": 69.9,
+   "until": 71.91,
+   "say": "It's Buttercup the cow!",
+   "tts": "It's Buttercup the cow!",
+   "show": []
+  },
+  {
+   "id": "12",
+   "who": "bram",
+   "at": 74.4,
+   "until": 76.37,
+   "say": "No. Too slow.",
+   "tts": "No. Too slow.",
+   "show": [],
+   "spans": [
+    [
+     74.4,
+     74.86
+    ],
+    [
+     75.18,
+     76.07
+    ]
+   ]
+  },
+  {
+   "id": "13",
+   "who": "narrator",
+   "at": 87.8,
+   "until": 92.95,
+   "say": "Oh, look. A cloud has fallen in the grass. And the cloud is snoring!",
+   "tts": "Oh, look. A cloud has fallen in the grass. And the cloud is snoring!",
+   "show": []
+  },
+  {
+   "id": "14",
+   "who": "narrator",
+   "at": 93.7,
+   "until": 96.78,
+   "say": "That's not a cloud. That's the sheep!",
+   "tts": "That's not a cloud. That's the sheep!",
+   "show": []
+  },
+  {
+   "id": "15",
+   "who": "bram",
+   "at": 97.9,
+   "until": 99.94,
+   "say": "No. Too woolly.",
+   "tts": "No. Too woolly.",
+   "show": [],
+   "spans": [
+    [
+     97.9,
+     99.64
+    ]
+   ]
+  },
+  {
+   "id": "16",
+   "who": "narrator",
+   "at": 118.9,
+   "until": 122.49,
+   "say": "Now, who can snore and run at the same time?",
+   "tts": "Now, who can snore and run at the same time?",
+   "show": []
+  },
+  {
+   "id": "17",
+   "who": "narrator",
+   "at": 124.7,
+   "until": 128.44,
+   "say": "It's the dog! He is chasing a ball in his dream.",
+   "tts": "It's the dog! He is chasing a ball in his dream.",
+   "show": []
+  },
+  {
+   "id": "18",
+   "who": "bram",
+   "at": 129.2,
+   "until": 131.36,
+   "say": "No. Too waggy.",
+   "tts": "No. Too waggy.",
+   "show": [],
+   "spans": [
+    [
+     129.2,
+     131.06
+    ]
+   ]
+  },
+  {
+   "id": "19",
+   "who": "narrator",
+   "at": 132.0,
+   "until": 135.61,
+   "say": "And who has the tiniest snore of all? Shhh...",
+   "tts": "And who has the tiniest snore of all? Shhh...",
+   "show": []
+  },
+  {
+   "id": "20",
+   "who": "narrator",
+   "at": 137.3,
+   "until": 139.16,
+   "say": "It's the littlest duckling.",
+   "tts": "It's the littlest duckling.",
+   "show": []
+  },
+  {
+   "id": "21",
+   "who": "bram",
+   "at": 140.9,
+   "until": 143.36,
+   "say": "Aww. Much too tiny.",
+   "tts": "Aww. Much too tiny.",
+   "show": [],
+   "spans": [
+    [
+     140.9,
+     141.54
+    ],
+    [
+     141.87,
+     143.06
+    ]
+   ]
+  },
+  {
+   "id": "22",
+   "who": "narrator",
+   "at": 144.0,
+   "until": 150.84,
+   "say": "Not the pig. Not the cow. Not the sheep. Not the dog. And not the duckling.",
+   "tts": "Not the pig. Not the cow. Not the sheep. Not the dog. And not the duckling.",
+   "show": [],
+   "spans": [
+    [
+     144.0,
+     144.94
+    ],
+    [
+     145.47,
+     146.43
+    ],
+    [
+     146.81,
+     147.65
+    ],
+    [
+     148.09,
+     148.89
+    ],
+    [
+     149.36,
+     150.54
+    ]
+   ]
+  },
+  {
+   "id": "23",
+   "who": "narrator",
+   "at": 151.8,
+   "until": 153.24,
+   "say": "So who was it?",
+   "tts": "So who was it?",
+   "show": []
+  },
+  {
+   "id": "24",
+   "who": "bram",
+   "at": 154.2,
+   "until": 158.28,
+   "say": "I'll just... sit down... and think.",
+   "tts": "I'll just... sit down... and think.",
+   "show": [],
+   "spans": [
+    [
+     154.2,
+     155.69
+    ],
+    [
+     155.94,
+     156.2
+    ],
+    [
+     156.33,
+     156.88
+    ],
+    [
+     157.26,
+     157.98
+    ]
+   ]
+  },
+  {
+   "id": "25",
+   "who": "narrator",
+   "at": 159.0,
+   "until": 162.95,
+   "say": "Bram thought... and he thought... and he thought...",
+   "tts": "Bram thought... and he thought... and he thought...",
+   "show": []
+  },
+  {
+   "id": "26",
+   "who": "narrator",
+   "at": 170.8,
+   "until": 172.43,
+   "say": "It was Bram!",
+   "tts": "It was Bram!",
+   "show": []
+  },
+  {
+   "id": "27",
+   "who": "narrator",
+   "at": 173.6,
+   "until": 177.15,
+   "say": "He snored so loudly, that he woke himself up!",
+   "tts": "He snored so loudly, that he woke himself up!",
+   "show": []
+  },
+  {
+   "id": "28",
+   "who": "bram",
+   "at": 179.9,
+   "until": 182.76,
+   "say": "Aha! There it is! Did you hear it?",
+   "tts": "Aha! There it is! Did you hear it?",
+   "show": [],
+   "spans": [
+    [
+     179.9,
+     180.62
+    ],
+    [
+     180.82,
+     181.56
+    ],
+    [
+     181.79,
+     182.46
+    ]
+   ]
+  },
+  {
+   "id": "29",
+   "who": "narrator",
+   "at": 183.7,
+   "until": 185.63,
+   "say": "Everybody looked at Bram.",
+   "tts": "Everybody looked at Bram.",
+   "show": []
+  },
+  {
+   "id": "30",
+   "who": "bram",
+   "at": 187.2,
+   "until": 189.43,
+   "say": "What? Oh... was it me?",
+   "tts": "What? Oh... was it me?",
+   "show": [],
+   "spans": [
+    [
+     187.2,
+     187.41
+    ],
+    [
+     187.75,
+     188.01
+    ],
+    [
+     188.24,
+     189.13
+    ]
+   ]
+  },
+  {
+   "id": "31",
+   "who": "narrator",
+   "at": 190.4,
+   "until": 194.83,
+   "say": "They could have been cross. But the littlest duckling climbed into his beard.",
+   "tts": "They could have been cross. But the littlest duckling climbed into his beard.",
+   "show": []
+  },
+  {
+   "id": "32",
+   "who": "narrator",
+   "at": 195.5,
+   "until": 199.21,
+   "say": "It was warm, and it rumbled, just like a lullaby.",
+   "tts": "It was warm, and it rumbled, just like a lullaby.",
+   "show": []
+  },
+  {
+   "id": "33",
+   "who": "narrator",
+   "at": 210.0,
+   "until": 214.74,
+   "say": "So they all went to sleep together. And together, they sounded like this.",
+   "tts": "So they all went to sleep together. And together, they sounded like this.",
+   "show": []
+  },
+  {
+   "id": "34",
+   "who": "narrator",
+   "at": 224.4,
+   "until": 229.66,
+   "say": "And if you hear a great big snore tonight... don't worry. It's only Bram.",
+   "tts": "And if you hear a great big snore tonight... don't worry. It's only Bram.",
+   "show": []
+  },
+  {
+   "id": "35",
+   "who": "bram",
+   "at": 230.4,
+   "until": 231.77,
+   "say": "Good night, everybody.",
+   "tts": "Good night, everybody.",
+   "show": [],
+   "spans": [
+    [
+     230.4,
+     231.47
+    ]
+   ]
+  }
+ ],
+ "effects": [
+  {
+   "have": "snore/fx-night",
+   "what": "Crickets all night long",
+   "bed": [
+    0,
+    233
+   ],
+   "level": -30
+  },
+  {
+   "have": "snore/fx-bram",
+   "what": "The great big snore",
+   "at": [
+    [
+     9.65,
+     -13,
+     0,
+     5.0
+    ]
+   ]
+  },
+  {
+   "have": "snore/fx-bram",
+   "what": "The same, asleep on the bale",
+   "at": [
+    [
+     164.65,
+     -13,
+     0,
+     5.3
+    ]
+   ]
+  },
+  {
+   "have": "snore/fx-bram",
+   "what": "The one that wakes him",
+   "at": [
+    [
+     176.05,
+     -13,
+     0,
+     2.5
+    ]
+   ]
+  },
+  {
+   "have": "snore/fx-bram",
+   "what": "A smaller one while he is being told on; the last of the orchestra; and far away under the moon",
+   "at": [
+    [
+     170.0,
+     -27,
+     0,
+     0.75
+    ],
+    [
+     220.4,
+     -14,
+     0,
+     2.9
+    ],
+    [
+     229.4,
+     -34,
+     0,
+     0.9
+    ]
+   ]
+  },
+  {
+   "have": "snore/fx-pig",
+   "what": "The pig",
+   "at": [
+    [
+     56.4,
+     -19,
+     0.3,
+     2.4
+    ],
+    [
+     57.95,
+     -24,
+     3.6,
+     5.2
+    ],
+    [
+     60.3,
+     -23,
+     3.6,
+     5.2
+    ],
+    [
+     215.0,
+     -19,
+     0.3,
+     2.4
+    ]
+   ]
+  },
+  {
+   "have": "snore/fx-cow",
+   "what": "Buttercup",
+   "at": [
+    [
+     67.05,
+     -19,
+     0.2,
+     2.3
+    ],
+    [
+     71.6,
+     -20,
+     3.5,
+     5.5
+    ],
+    [
+     216.5,
+     -19,
+     0.2,
+     1.8
+    ]
+   ]
+  },
+  {
+   "have": "snore/fx-sheep",
+   "what": "The sheep",
+   "at": [
+    [
+     85.7,
+     -23,
+     3.3,
+     4.8
+    ],
+    [
+     91.8,
+     -20,
+     3.3,
+     4.7
+    ],
+    [
+     96.3,
+     -20,
+     3.3,
+     4.5
+    ],
+    [
+     217.9,
+     -19,
+     3.3,
+     4.7
+    ]
+   ]
+  },
+  {
+   "have": "snore/fx-dog",
+   "what": "The dog",
+   "at": [
+    [
+     122.3,
+     -20,
+     0.3,
+     2.3
+    ],
+    [
+     127.9,
+     -25,
+     0.3,
+     1.3
+    ],
+    [
+     218.9,
+     -20,
+     0.3,
+     1.9
+    ]
+   ]
+  },
+  {
+   "have": "snore/fx-duckling",
+   "what": "The littlest duckling",
+   "at": [
+    [
+     135.6,
+     -23,
+     2.8,
+     4.4
+    ],
+    [
+     138.9,
+     -23,
+     2.8,
+     4.3
+    ],
+    [
+     219.75,
+     -21,
+     2.8,
+     4.2
+    ]
+   ]
+  },
+  {
+   "have": "kite/fx-bark",
+   "what": "The dog dreams of a ball",
+   "at": [
+    [
+     128.15,
+     -32,
+     0,
+     0.5
+    ]
+   ]
+  },
+  {
+   "have": "kite/fx-peep",
+   "what": "The duckling climbs up",
+   "at": [
+    [
+     191.95,
+     -23,
+     0,
+     0.8
+    ],
+    [
+     193.9,
+     -22,
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-flump",
+   "what": "Things hop and land",
+   "at": [
+    [
+     10.22,
+     -24
+    ],
+    [
+     10.8,
+     -26
+    ],
+    [
+     165.55,
+     -22
+    ],
+    [
+     179.05,
+     -18
+    ],
+    [
+     154.95,
+     -22
+    ]
+   ]
+  },
+  {
+   "have": "pop",
+   "what": "He sits up; the lantern; a dream; good night",
+   "at": [
+    [
+     18.52,
+     -21
+    ],
+    [
+     125.4,
+     -24
+    ],
+    [
+     230.35,
+     -24
+    ],
+    [
+     144.0,
+     -27
+    ],
+    [
+     145.47,
+     -27
+    ],
+    [
+     146.81,
+     -27
+    ],
+    [
+     148.09,
+     -27
+    ],
+    [
+     149.36,
+     -27
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-clink",
+   "what": "The lantern",
+   "at": [
+    [
+     30.9,
+     -23
+    ],
+    [
+     154.4,
+     -28
+    ],
+    [
+     165.6,
+     -25
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-magic",
+   "what": "Light",
+   "at": [
+    [
+     30.95,
+     -28,
+     0,
+     1.6
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-creak",
+   "what": "The old bed",
+   "at": [
+    [
+     18.45,
+     -26,
+     0,
+     0.8
+    ],
+    [
+     26.8,
+     -28,
+     0,
+     0.7
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-step",
+   "what": "On the tips of his toes",
+   "at": [
+    [
+     33.2,
+     -33
+    ],
+    [
+     33.78,
+     -33
+    ],
+    [
+     34.35,
+     -33
+    ],
+    [
+     34.93,
+     -33
+    ],
+    [
+     35.51,
+     -33
+    ],
+    [
+     36.08,
+     -33
+    ],
+    [
+     36.66,
+     -33
+    ],
+    [
+     37.75,
+     -32
+    ],
+    [
+     38.33,
+     -32
+    ],
+    [
+     38.9,
+     -32
+    ],
+    [
+     39.48,
+     -32
+    ],
+    [
+     40.06,
+     -32
+    ],
+    [
+     40.63,
+     -32
+    ],
+    [
+     41.21,
+     -32
+    ],
+    [
+     51.6,
+     -32
+    ],
+    [
+     52.18,
+     -32
+    ],
+    [
+     52.75,
+     -32
+    ],
+    [
+     53.33,
+     -32
+    ],
+    [
+     64.7,
+     -32
+    ],
+    [
+     65.28,
+     -32
+    ],
+    [
+     65.85,
+     -32
+    ],
+    [
+     100.5,
+     -31
+    ],
+    [
+     101.08,
+     -31
+    ],
+    [
+     101.65,
+     -31
+    ],
+    [
+     102.23,
+     -31
+    ],
+    [
+     102.81,
+     -31
+    ],
+    [
+     103.39,
+     -31
+    ],
+    [
+     103.96,
+     -31
+    ],
+    [
+     105.05,
+     -31
+    ],
+    [
+     105.63,
+     -31
+    ],
+    [
+     106.2,
+     -31
+    ],
+    [
+     106.78,
+     -31
+    ],
+    [
+     107.36,
+     -31
+    ],
+    [
+     107.94,
+     -31
+    ],
+    [
+     108.51,
+     -31
+    ],
+    [
+     118.9,
+     -32
+    ],
+    [
+     119.48,
+     -32
+    ],
+    [
+     120.05,
+     -32
+    ],
+    [
+     120.63,
+     -32
+    ],
+    [
+     132.0,
+     -33
+    ],
+    [
+     132.58,
+     -33
+    ],
+    [
+     133.15,
+     -33
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-whoosh",
+   "what": "He points at it",
+   "at": [
+    [
+     179.6,
+     -24,
+     0,
+     0.6
+    ],
+    [
+     192.2,
+     -28,
+     0,
+     0.5
+    ]
+   ]
+  }
+ ],
+ "music": {
+  "file": "music",
+  "level": -17,
+  "length_ms": 233000,
+  "model_id": "eleven_music_v2_5",
+  "shape": [
+   [
+    0,
+    0
+   ],
+   [
+    233,
+    0
+   ]
+  ]
+ }
+}

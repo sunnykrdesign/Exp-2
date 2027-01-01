@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Bram: character sheet</title>
+<style>
+  :root { --ink: #231a2c; --sun: #ffd42e; --paper: #f7f8fa; --slate: #3b4560; --sky: #d5e8f3 }
+  * { box-sizing: border-box; margin: 0 } body { position: relative; width: 2480px; height: 1754px; overflow: hidden; background: var(--paper); color: var(--ink); font: 600 24px/1.3 Nunito }
+  h1, h2 { font-family: Fraunces; font-weight: 900; letter-spacing: -.015em } h2 { font-size: 42px; line-height: 1 } h2 + p { font-size: 26px }
+  section, aside, .abs, img { position: absolute } b { font-weight: 800 }
+  .head { position: absolute; display: flex; align-items: baseline; gap: 26px; white-space: nowrap }
+  .c { text-align: center; transform: translateX(-50%); white-space: nowrap; font-weight: 800 }
+</style>
+<body><script type="module">
+const { places, paint } = window.DATA, R = [], add = (...h) => R.push(...h), S = 696, E = 2424, LOW = 1374
+const tag = (t, x, y, st = '') => add(`<div class="abs c" style="left:${x}px;top:${y}px;${st}">${t}</div>`), head = (t, p, x, y, st = '') => add(`<div class="head" style="left:${x}px;top:${y}px;${st}"><h2>${t}</h2><p>${p}</p></div>`), box = (x, y, w, h, c) => add(`<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${c}"></div>`)
+const stand = (n, X, Y, k = 1) => { const p = Object.fromEntries(Object.entries(places[n]).map(([q, v]) => [q, v * k])), soft = `linear-gradient(90deg, transparent, #000 ${p.side}px, #000 calc(100% - ${p.side}px), transparent), linear-gradient(0deg, transparent, #000 ${p.low * .85}px)`; add(`<img src="${n}.png" style="left:${X - p.x}px;top:${Y - p.y}px;width:${p.w}px;height:${p.h}px;${n.startsWith('face') ? '' : `mask:${soft};mask-composite:intersect`}">`) } // his feet are at (X, Y)
+const row = (names, from, to, put) => { const p = names.map(n => places[n]), gap = (to - from - p.reduce((s, q) => s + q.r - q.l, 0)) / (names.length - 1); let x = from; names.forEach((n, i) => { put(n, x - p[i].l, i); x += p[i].r - p[i].l + gap }); return gap } // side by side with equal gaps
+
+// who he is
+box(0, 0, 640, LOW, 'var(--sun)'); add(`<h1 class="abs" style="left:46px;top:50px;font-size:194px;line-height:.86">Bram</h1>`, `<p class="abs" style="left:54px;top:236px;font:800 33px/1.2 Nunito">He grumbles first. Then he helps.</p>`); add('<div class="abs" style="left:0;top:0;width:640px;height:1374px;overflow:hidden">'); stand('hero', 376, 1052); add('</div>')
+const facts = [['Height', '1.11 m, or 1.28 m with his axe'], ['Work', 'Blacksmith at his own forge'], ['Home', 'The old wizard’s tower'], ['Voice', 'Deep and gruff'], ['Heart', 'Softer than he lets on']]
+add(`<dl class="abs" style="left:54px;top:1128px;width:560px;display:grid;grid-template-columns:106px 1fr;gap:8px 0;font-size:27px;line-height:1.25">${facts.map(([a, b]) => `<dt style="font-weight:800">${a}</dt><dd>${b}</dd>`).join('')}</dl>`)
+
+// from every side
+head('From every side', 'With empty hands he stands like this: both arms hang straight down.', S, 46)
+const G = 574, line = (u, a, b) => { const y = G - u * 80; add(`<div class="abs" style="left:${S}px;width:${E - S}px;top:${y - 1}px;border-top:2px ${u ? 'dashed' : 'solid'} #231a2c30"></div>`, `<div class="abs" style="right:${2480 - E}px;top:${y - 32}px;font-weight:800;font-size:24px;line-height:1.2">${a}</div>`); if (b) add(`<div class="abs" style="right:${2480 - E}px;top:${y + 3}px;font-size:21px;line-height:1.2">${b}</div>`) }
+line(5.4, '1.11 m', 'head'); line(3.88, '0.80 m', 'shoulders'); line(2.05, '0.42 m', 'belt'); line(0, '0 m')
+const sides = { front: 'Front', front34: 'Three-quarter', side: 'Right side', back34: 'Three-quarter back', back: 'Back' }; row(Object.keys(sides).map(n => 'turn-' + n), S + 4, E - 116, (n, X) => { stand(n, X, G); const p = places[n]; tag(sides[n.slice(5)], X + (n === 'turn-side' ? 0 : (p.l + p.r) / 2), G + 18) })
+
+// his faces
+box(640, 650, 1840, 300, 'var(--slate)'); head('His faces', 'Eyebrows and moustache do the talking: up when he is glad, down when he is not.', S, 670, 'color:#fff')
+'Calm Happy Laughing Grumpy Surprised Worried Sleepy Cheeky'.split(' ').forEach((n, i) => { const X = S + 108 + i * 216, p = places['face-' + n]; add(`<img src="face-${n}.png" style="left:${X - p.x}px;top:${950 - p.h}px;width:${p.w}px;height:${p.h}px">`); tag(n, X, 717, 'color:#fff') })
+
+// what he does
+head('What he does', 'An arm bends only when it holds something or does something.', S, 972)
+const acts = { walk: 'Walking', wave: 'Waving', point: 'Pointing', axe: 'Off to work', back: 'Axe on his back', forge: 'At the forge', lamp: 'Lighting the way', cheer: 'Cheering' }; row(Object.keys(acts).map(n => 'pose-' + n), S, E, (n, X) => { stand(n, X, 1316); tag(acts[n.slice(5)], X, 1332) })
+
+// next to his friends, what he carries, his colours
+box(0, LOW, 2480, 380, 'var(--sky)'); const Y = 1680, K = .96; stand('row', 54, Y, K); head('Next to his friends', 'He always fits under the tower door.', 54, 1398)
+for (const p of places.row.each) tag(`${p.name === 'door' ? 'The door' : p.name}<br><span style="font-weight:600">${p.name === 'door' ? '1.36' : p.tall.toFixed(2)} m</span>`, 54 + p.x * K, Y + 8, 'font-size:20px;line-height:1.15')
+add(`<h2 class="abs" style="left:1392px;top:1398px">What he carries</h2>`); stand('prop-axe', 1392 - places['prop-axe'].l, 1576); tag('Axe', 1650, 1580, 'font-size:20px'); [['hammer', 'Forge hammer', 1452], ['lamp', 'Lantern', 1596], ['roll', 'Bedroll', 1722]].forEach(([n, t, X]) => { stand('prop-' + n, X, 1698); tag(t, X, 1710, 'font-size:20px') })
+add(`<h2 class="abs" style="left:1834px;top:1398px">His colours</h2>`); const lum = c => [1, 3, 5].reduce((s, i, k) => { const v = parseInt(c.slice(i, i + 2), 16) / 255; return s + [.2126, .7152, .0722][k] * (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4) }, 0)
+paint.forEach(([n, c], i) => add(`<div class="abs" style="left:${1834 + i % 4 * 150}px;top:${1452 + Math.floor(i / 4) * 92}px;width:140px"><div style="height:52px;background:${c};color:${1.05 / (lum(c) + .05) > (lum(c) + .05) / .0624 ? '#fff' : '#231a2c'};font:600 20px/52px Nunito;text-align:center">${c}</div><div style="font:800 21px/30px Nunito">${n}</div></div>`))
+document.body.insertAdjacentHTML('beforeend', R.join(''))
+</script></body></html>

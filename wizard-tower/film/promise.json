@@ -1,0 +1,1256 @@
+{
+ "title": "The New Year Promise",
+ "name": "the-new-year-promise",
+ "stage": "crash",
+ "length": 300,
+ "story": "After the last firework Bram puts up a board and asks everybody for a New Year promise: no roaring, no kicking, no jumping, no laughing. He promises never to grumble. The village becomes perfectly behaved and perfectly dull. That evening Bram gets stuck in an old hole in the snow, and because he promised not to grumble, nobody hears him. Bristle, the smallest, breaks her promise first, and then every habit they had given up is exactly what saves him.",
+ "twist": "Everything they promised to stop is what Bram needs. The new promise has only one line: just be you.",
+ "clues": "The hole is one of Bristle's, from last year. The laugh Kiki holds in on New Year's morning only comes out at the rescue. The snowball rolling past while everybody sits still is the most exciting thing that day.",
+ "shots": {
+  "eve": 0,
+  "title": 7.5,
+  "board": 12.5,
+  "vlion": 22,
+  "velephant": 27,
+  "vzebra": 32,
+  "vjump": 37,
+  "vgiraffe": 43,
+  "vhippo": 48,
+  "vwarthog": 53.5,
+  "vhyena": 59,
+  "vbram": 66.5,
+  "worked": 75,
+  "quiet": 82.5,
+  "feet": 88.5,
+  "breakfast": 94,
+  "lump": 101,
+  "burst": 110.5,
+  "dull": 117,
+  "wood": 129,
+  "fall": 135,
+  "stuck": 141,
+  "vowed": 145.5,
+  "polite": 153,
+  "dark": 161.5,
+  "search": 168,
+  "smallest": 175.5,
+  "friend": 180,
+  "up": 186.5,
+  "light": 191.5,
+  "breath": 196.5,
+  "heard": 203.5,
+  "grumble": 209.3,
+  "lovely": 216.3,
+  "jump": 221,
+  "kick": 225,
+  "dig": 228.3,
+  "eat": 231.5,
+  "pull": 237.3,
+  "look": 243,
+  "poor": 247.8,
+  "laugh": 253,
+  "hug": 260,
+  "new_": 264.3,
+  "you": 271.2,
+  "end": 274,
+  "never": 284.5,
+  "last": 291.6
+ },
+ "seen": {
+  "eve": "The last firework, and an idea",
+  "title": "He builds a board",
+  "board": "This year, we will all be better!",
+  "vlion": "no roaring",
+  "velephant": "no trumpets",
+  "vzebra": "no kicking",
+  "vjump": "no jumping about",
+  "vgiraffe": "head down",
+  "vhippo": "mouth shut",
+  "vwarthog": "no more holes",
+  "vhyena": "no laughing. Difficult already",
+  "vbram": "no grumbling",
+  "worked": "The best behaved village in the whole wide world",
+  "quiet": "Good morning, very quietly",
+  "feet": "to everybody's feet",
+  "breakfast": "The breakfast looks back",
+  "lump": "How... lovely.",
+  "burst": "She very nearly burst",
+  "dull": "very, very good. And very, very dull",
+  "wood": "To fetch some firewood",
+  "fall": "He did not see the hole",
+  "stuck": "Right up to his beard",
+  "vowed": "But a promise is a promise",
+  "polite": "Only if it's not too much trouble",
+  "dark": "And Bram did not come home",
+  "search": "Only feet. Only a whisper",
+  "smallest": "looked up at the board",
+  "friend": "But a friend is a friend",
+  "up": "And up. And up",
+  "light": "One little light",
+  "breath": "A very deep breath",
+  "heard": "He does what he does best",
+  "grumble": "Who put a hole here?",
+  "lovely": "The most beautiful grumble",
+  "jump": "Right over the snowdrift",
+  "kick": "Out of the way",
+  "dig": "Bristle dug",
+  "eat": "All the snow in one bite",
+  "pull": "And pulled",
+  "look": "Everybody looked at everybody",
+  "poor": "Oh, poor Kiki",
+  "laugh": "Nobody could stop",
+  "hug": "The whole noisy lot of you",
+  "new_": "Off they come, and a new one",
+  "you": "Just be you",
+  "end": "Happy New Year",
+  "never": "never, ever again. Until",
+  "last": "Well. Almost never"
+ },
+ "voices": {
+  "narrator": {
+   "name": "George",
+   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+   "model_id": "eleven_v4",
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "file": "narrator"
+  },
+  "bram": {
+   "name": "Fjalar, a gruff Scottish dwarf, voice ID `TLS15X9bCEDl1vGoUK57`",
+   "model_id": "eleven_v4",
+   "stability": 0.4,
+   "similarity_boost": 0.75,
+   "file": "bram"
+  }
+ },
+ "lines": [
+  {
+   "id": "01",
+   "who": "narrator",
+   "at": 1.2,
+   "until": 6.45,
+   "say": "The very last firework had only just gone out, when Bram had an idea.",
+   "tts": "The very last firework had only just gone out, when Bram had an idea.",
+   "show": []
+  },
+  {
+   "id": "02",
+   "who": "narrator",
+   "at": 13.0,
+   "until": 17.66,
+   "say": "He put up a big board, and asked everybody for a New Year promise.",
+   "tts": "He put up a big board, and asked everybody for a New Year promise.",
+   "show": []
+  },
+  {
+   "id": "03",
+   "who": "bram",
+   "at": 18.0,
+   "until": 21.06,
+   "say": "This year, we will all be better!",
+   "tts": "This year, we will all be better!",
+   "show": []
+  },
+  {
+   "id": "04",
+   "who": "narrator",
+   "at": 22.6,
+   "until": 25.13,
+   "say": "Marmalade promised not to roar.",
+   "tts": "Marmalade promised not to roar.",
+   "show": []
+  },
+  {
+   "id": "05",
+   "who": "narrator",
+   "at": 27.6,
+   "until": 29.76,
+   "say": "Pebble promised not to trumpet.",
+   "tts": "Pebble promised not to trumpet.",
+   "show": []
+  },
+  {
+   "id": "06",
+   "who": "narrator",
+   "at": 32.6,
+   "until": 34.81,
+   "say": "Domino promised not to kick.",
+   "tts": "Domino promised not to kick.",
+   "show": []
+  },
+  {
+   "id": "07",
+   "who": "narrator",
+   "at": 37.6,
+   "until": 40.97,
+   "say": "Saffi and Juniper promised to stop jumping about.",
+   "tts": "Saffi and Juniper promised to stop jumping about.",
+   "show": []
+  },
+  {
+   "id": "08",
+   "who": "narrator",
+   "at": 43.6,
+   "until": 46.13,
+   "say": "Maple promised to keep her head down.",
+   "tts": "Maple promised to keep her head down.",
+   "show": []
+  },
+  {
+   "id": "09",
+   "who": "narrator",
+   "at": 48.6,
+   "until": 51.49,
+   "say": "Dumpling promised to keep her big mouth shut.",
+   "tts": "Dumpling promised to keep her big mouth shut.",
+   "show": []
+  },
+  {
+   "id": "10",
+   "who": "narrator",
+   "at": 54.1,
+   "until": 56.69,
+   "say": "Bristle promised, no more holes.",
+   "tts": "Bristle promised, no more holes.",
+   "show": []
+  },
+  {
+   "id": "11",
+   "who": "narrator",
+   "at": 59.6,
+   "until": 64.13,
+   "say": "And Kiki promised not to laugh. That one was already difficult.",
+   "tts": "And Kiki promised not to laugh. That one was already difficult.",
+   "show": []
+  },
+  {
+   "id": "12",
+   "who": "narrator",
+   "at": 67.1,
+   "until": 70.96,
+   "say": "And Bram? Bram promised never to grumble again.",
+   "tts": "And Bram? Bram promised never to grumble again.",
+   "show": []
+  },
+  {
+   "id": "13",
+   "who": "bram",
+   "at": 71.5,
+   "until": 73.46,
+   "say": "Not one grumble!",
+   "tts": "Not one grumble!",
+   "show": []
+  },
+  {
+   "id": "14",
+   "who": "narrator",
+   "at": 75.6,
+   "until": 81.16,
+   "say": "And it worked! By morning, it was the best behaved village in the whole wide world.",
+   "tts": "And it worked! By morning, it was the best behaved village in the whole wide world.",
+   "show": []
+  },
+  {
+   "id": "15",
+   "who": "narrator",
+   "at": 83.1,
+   "until": 86.92,
+   "say": "Marmalade said good morning, very, very quietly.",
+   "tts": "Marmalade said good morning, very, very quietly.",
+   "show": []
+  },
+  {
+   "id": "16",
+   "who": "narrator",
+   "at": 89.1,
+   "until": 91.81,
+   "say": "Maple said good morning to everybody's feet.",
+   "tts": "Maple said good morning to everybody's feet.",
+   "show": []
+  },
+  {
+   "id": "17",
+   "who": "narrator",
+   "at": 94.7,
+   "until": 98.95,
+   "say": "Dumpling looked at her breakfast. And her breakfast looked at Dumpling.",
+   "tts": "Dumpling looked at her breakfast. And her breakfast looked at Dumpling.",
+   "show": []
+  },
+  {
+   "id": "18",
+   "who": "narrator",
+   "at": 101.5,
+   "until": 105.98,
+   "say": "Then a big lump of snow fell on Bram's head. And Bram said...",
+   "tts": "Then a big lump of snow fell on Bram's head. And Bram said...",
+   "show": []
+  },
+  {
+   "id": "19",
+   "who": "bram",
+   "at": 107.3,
+   "until": 109.56,
+   "say": "How... lovely.",
+   "tts": "How... lovely.",
+   "show": []
+  },
+  {
+   "id": "20",
+   "who": "narrator",
+   "at": 111.0,
+   "until": 115.19,
+   "say": "Kiki saw the whole thing. She very nearly burst.",
+   "tts": "Kiki saw the whole thing. She very nearly burst.",
+   "show": []
+  },
+  {
+   "id": "21",
+   "who": "narrator",
+   "at": 117.8,
+   "until": 127.33,
+   "say": "Nobody roared. Nobody jumped. Nobody laughed. It was all very, very good. And it was very, very dull.",
+   "tts": "Nobody roared. Nobody jumped. Nobody laughed. It was all very, very good. And it was very, very dull.",
+   "show": []
+  },
+  {
+   "id": "22",
+   "who": "narrator",
+   "at": 129.7,
+   "until": 133.14,
+   "say": "That evening, Bram went out to fetch some firewood.",
+   "tts": "That evening, Bram went out to fetch some firewood.",
+   "show": []
+  },
+  {
+   "id": "23",
+   "who": "narrator",
+   "at": 135.9,
+   "until": 140.77,
+   "say": "He did not see the hole. It was one of Bristle's. From last year.",
+   "tts": "He did not see the hole. It was one of Bristle's. From last year.",
+   "show": []
+  },
+  {
+   "id": "24",
+   "who": "narrator",
+   "at": 141.5,
+   "until": 144.18,
+   "say": "He was stuck, right up to his beard.",
+   "tts": "He was stuck, right up to his beard.",
+   "show": []
+  },
+  {
+   "id": "25",
+   "who": "narrator",
+   "at": 146.1,
+   "until": 152.01,
+   "say": "He could have grumbled so loudly that the whole village would hear. But a promise is a promise.",
+   "tts": "He could have grumbled so loudly that the whole village would hear. But a promise is a promise.",
+   "show": []
+  },
+  {
+   "id": "26",
+   "who": "bram",
+   "at": 153.6,
+   "until": 157.81,
+   "say": "Excuse me? Hello? Only if it is not too much trouble.",
+   "tts": "Excuse me? Hello? Only if it is not too much trouble.",
+   "show": []
+  },
+  {
+   "id": "27",
+   "who": "narrator",
+   "at": 158.5,
+   "until": 160.48,
+   "say": "So nobody heard him at all.",
+   "tts": "So nobody heard him at all.",
+   "show": []
+  },
+  {
+   "id": "28",
+   "who": "narrator",
+   "at": 162.0,
+   "until": 166.78,
+   "say": "It got dark. It got cold. And Bram did not come home.",
+   "tts": "It got dark. It got cold. And Bram did not come home.",
+   "show": []
+  },
+  {
+   "id": "29",
+   "who": "narrator",
+   "at": 168.5,
+   "until": 174.17,
+   "say": "They went to look for him. But Maple could only see feet. And Marmalade could only whisper.",
+   "tts": "They went to look for him. But Maple could only see feet. And Marmalade could only whisper.",
+   "show": []
+  },
+  {
+   "id": "30",
+   "who": "narrator",
+   "at": 176.0,
+   "until": 179.26,
+   "say": "Then the smallest one of all looked up at the board.",
+   "tts": "Then the smallest one of all looked up at the board.",
+   "show": []
+  },
+  {
+   "id": "31",
+   "who": "narrator",
+   "at": 180.5,
+   "until": 185.54,
+   "say": "A promise is a promise, thought Bristle. But a friend is a friend.",
+   "tts": "A promise is a promise, thought Bristle. But a friend is a friend.",
+   "show": []
+  },
+  {
+   "id": "32",
+   "who": "narrator",
+   "at": 187.0,
+   "until": 190.69,
+   "say": "So Maple looked up. And up. And up.",
+   "tts": "So Maple looked up. And up. And up.",
+   "show": []
+  },
+  {
+   "id": "33",
+   "who": "narrator",
+   "at": 191.9,
+   "until": 195.84,
+   "say": "And far away in the dark, she saw one little light.",
+   "tts": "And far away in the dark, she saw one little light.",
+   "show": []
+  },
+  {
+   "id": "34",
+   "who": "narrator",
+   "at": 197.0,
+   "until": 199.75,
+   "say": "Then Marmalade took a very deep breath.",
+   "tts": "Then Marmalade took a very deep breath.",
+   "show": []
+  },
+  {
+   "id": "35",
+   "who": "narrator",
+   "at": 204.0,
+   "until": 208.9,
+   "say": "And out in the snow, Bram heard it. So he did what he does best.",
+   "tts": "And out in the snow, Bram heard it. So he did what he does best.",
+   "show": []
+  },
+  {
+   "id": "36",
+   "who": "bram",
+   "at": 209.6,
+   "until": 216.05,
+   "say": "Who put a hole here? My beard is frozen! My boots are full of snow! And my tea will be cold!",
+   "tts": "Who put a hole here? My beard is frozen! My boots are full of snow! And my tea will be cold!",
+   "show": []
+  },
+  {
+   "id": "37",
+   "who": "narrator",
+   "at": 216.7,
+   "until": 220.2,
+   "say": "It was the most beautiful grumble they had ever heard.",
+   "tts": "It was the most beautiful grumble they had ever heard.",
+   "show": []
+  },
+  {
+   "id": "38",
+   "who": "narrator",
+   "at": 221.4,
+   "until": 224.6,
+   "say": "Saffi and Juniper jumped right over the snowdrift.",
+   "tts": "Saffi and Juniper jumped right over the snowdrift.",
+   "show": []
+  },
+  {
+   "id": "39",
+   "who": "narrator",
+   "at": 225.3,
+   "until": 227.82,
+   "say": "Domino kicked the rest of it out of the way.",
+   "tts": "Domino kicked the rest of it out of the way.",
+   "show": []
+  },
+  {
+   "id": "40",
+   "who": "narrator",
+   "at": 228.7,
+   "until": 230.31,
+   "say": "Bristle dug.",
+   "tts": "Bristle dug.",
+   "show": []
+  },
+  {
+   "id": "41",
+   "who": "narrator",
+   "at": 231.9,
+   "until": 236.53,
+   "say": "Dumpling opened her big mouth, and moved all the snow in one bite.",
+   "tts": "Dumpling opened her big mouth, and moved all the snow in one bite.",
+   "show": []
+  },
+  {
+   "id": "42",
+   "who": "narrator",
+   "at": 237.7,
+   "until": 240.8,
+   "say": "And Pebble blew her trumpet, and pulled.",
+   "tts": "And Pebble blew her trumpet, and pulled.",
+   "show": []
+  },
+  {
+   "id": "43",
+   "who": "narrator",
+   "at": 243.4,
+   "until": 247.12,
+   "say": "Everybody looked at Bram. Bram looked at everybody.",
+   "tts": "Everybody looked at Bram. Bram looked at everybody.",
+   "show": []
+  },
+  {
+   "id": "44",
+   "who": "narrator",
+   "at": 248.1,
+   "until": 251.43,
+   "say": "And Kiki... oh, poor Kiki.",
+   "tts": "And Kiki... oh, poor Kiki.",
+   "show": []
+  },
+  {
+   "id": "45",
+   "who": "narrator",
+   "at": 253.5,
+   "until": 259.7,
+   "say": "It was the first laugh of the whole new year. And once it was out, nobody could stop.",
+   "tts": "It was the first laugh of the whole new year. And once it was out, nobody could stop.",
+   "show": []
+  },
+  {
+   "id": "46",
+   "who": "bram",
+   "at": 260.4,
+   "until": 263.78,
+   "say": "Oh, come here, the whole noisy lot of you!",
+   "tts": "Oh, come here, the whole noisy lot of you!",
+   "show": []
+  },
+  {
+   "id": "47",
+   "who": "narrator",
+   "at": 264.8,
+   "until": 271.2,
+   "say": "So they took all the old promises down. And Bram wrote a new one. Just one, for everybody.",
+   "tts": "So they took all the old promises down. And Bram wrote a new one. Just one, for everybody.",
+   "show": []
+  },
+  {
+   "id": "48",
+   "who": "bram",
+   "at": 271.6,
+   "until": 273.16,
+   "say": "Just be you.",
+   "tts": "Just be you.",
+   "show": []
+  },
+  {
+   "id": "49",
+   "who": "narrator",
+   "at": 274.6,
+   "until": 279.77,
+   "say": "Happy New Year. You don't have to be somebody new. We like the one we've got.",
+   "tts": "Happy New Year. You don't have to be somebody new. We like the one we've got.",
+   "show": []
+  },
+  {
+   "id": "50",
+   "who": "narrator",
+   "at": 285.0,
+   "until": 288.24,
+   "say": "And Bram never, ever grumbled again.",
+   "tts": "And Bram never, ever grumbled again.",
+   "show": []
+  },
+  {
+   "id": "51",
+   "who": "bram",
+   "at": 289.6,
+   "until": 291.17,
+   "say": "Who put that there?",
+   "tts": "Who put that there?",
+   "show": []
+  },
+  {
+   "id": "52",
+   "who": "narrator",
+   "at": 292.2,
+   "until": 294.63,
+   "say": "Well. Almost never.",
+   "tts": "Well. Almost never.",
+   "show": []
+  }
+ ],
+ "effects": [
+  {
+   "have": "crash/fx-boom",
+   "what": "Fireworks",
+   "at": [
+    [
+     0.5,
+     -13
+    ],
+    [
+     274.3,
+     -24
+    ],
+    [
+     274.9,
+     -27
+    ],
+    [
+     275.7,
+     -27
+    ],
+    [
+     277,
+     -28
+    ],
+    [
+     278.4,
+     -28
+    ],
+    [
+     279.9,
+     -25
+    ],
+    [
+     281,
+     -28
+    ],
+    [
+     282.6,
+     -29
+    ]
+   ],
+   "filter": "lowpass=f=1100"
+  },
+  {
+   "have": "crash/fx-hammer",
+   "what": "Bram hammers; each promise is pinned up",
+   "at": [
+    [
+     8.0,
+     -22
+    ],
+    [
+     8.588,
+     -22
+    ],
+    [
+     9.176,
+     -22
+    ],
+    [
+     9.764,
+     -22
+    ],
+    [
+     10.352,
+     -22
+    ],
+    [
+     10.94,
+     -22
+    ],
+    [
+     11.527999999999999,
+     -22
+    ],
+    [
+     12.116,
+     -22
+    ],
+    [
+     22.9,
+     -21
+    ],
+    [
+     27.9,
+     -21
+    ],
+    [
+     32.9,
+     -21
+    ],
+    [
+     39.4,
+     -21
+    ],
+    [
+     43.9,
+     -21
+    ],
+    [
+     48.9,
+     -21
+    ],
+    [
+     54.4,
+     -21
+    ],
+    [
+     59.9,
+     -21
+    ],
+    [
+     68.7,
+     -21
+    ]
+   ]
+  },
+  {
+   "have": "yawn/fx-roar",
+   "what": "Marmalade: nearly, and then with all her might",
+   "at": [
+    [
+     199.95,
+     -12
+    ],
+    [
+     275.0,
+     -25,
+     0,
+     1.6
+    ]
+   ]
+  },
+  {
+   "have": "yawn/fx-trumpet",
+   "what": "Pebble",
+   "at": [
+    [
+     238.2,
+     -15
+    ]
+   ]
+  },
+  {
+   "have": "yawn/fx-laugh",
+   "what": "Kiki laughs",
+   "at": [
+    [
+     59.0,
+     -19,
+     0,
+     1.5
+    ],
+    [
+     251.35,
+     -13
+    ],
+    [
+     254.2,
+     -17
+    ],
+    [
+     257.2,
+     -19
+    ],
+    [
+     260.0,
+     -26,
+     0,
+     2.4
+    ],
+    [
+     293.6,
+     -20
+    ],
+    [
+     296.4,
+     -22
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-snort",
+   "what": "Kiki holds it in",
+   "at": [
+    [
+     62.7,
+     -24
+    ],
+    [
+     64.3,
+     -23
+    ],
+    [
+     112.6,
+     -24
+    ],
+    [
+     115.9,
+     -19
+    ],
+    [
+     250.2,
+     -22
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-flump",
+   "what": "Snow, and Bram in it",
+   "at": [
+    [
+     103.35,
+     -12
+    ],
+    [
+     136.7,
+     -12
+    ],
+    [
+     222.9,
+     -23
+    ],
+    [
+     223.7,
+     -23
+    ],
+    [
+     226.1,
+     -13
+    ],
+    [
+     241.7,
+     -17
+    ],
+    [
+     289.05,
+     -14
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-whoosh",
+   "what": "Things that fly past",
+   "at": [
+    [
+     37.4,
+     -27,
+     0,
+     0.8
+    ],
+    [
+     38.2,
+     -27,
+     0,
+     0.8
+    ],
+    [
+     183.85,
+     -26,
+     0,
+     1
+    ],
+    [
+     204.0,
+     -24,
+     0,
+     1.2
+    ],
+    [
+     221.7,
+     -22,
+     0,
+     1
+    ],
+    [
+     222.5,
+     -22,
+     0,
+     1
+    ],
+    [
+     233.2,
+     -20,
+     0,
+     1.2
+    ],
+    [
+     240.7,
+     -18,
+     0,
+     1
+    ],
+    [
+     265.3,
+     -26,
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-paper",
+   "what": "Promises come off",
+   "at": [
+    [
+     183.8,
+     -20
+    ],
+    [
+     265.4,
+     -22
+    ],
+    [
+     265.9,
+     -24
+    ],
+    [
+     266.4,
+     -23
+    ]
+   ]
+  },
+  {
+   "have": "cake/fx-munch",
+   "what": "One big bite of snow",
+   "at": [
+    [
+     234.95,
+     -17,
+     0,
+     1.6
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-slam",
+   "what": "Dumpling shuts her mouth",
+   "at": [
+    [
+     50.62,
+     -23
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-step",
+   "what": "Steps in the snow",
+   "at": [
+    [
+     129.1,
+     -28
+    ],
+    [
+     129.53,
+     -31
+    ],
+    [
+     129.96,
+     -28
+    ],
+    [
+     130.3,
+     -31
+    ],
+    [
+     130.73,
+     -28
+    ],
+    [
+     131.16,
+     -31
+    ],
+    [
+     131.5,
+     -28
+    ],
+    [
+     131.93,
+     -31
+    ],
+    [
+     132.36,
+     -28
+    ],
+    [
+     132.7,
+     -31
+    ],
+    [
+     133.13,
+     -28
+    ],
+    [
+     133.56,
+     -31
+    ],
+    [
+     133.9,
+     -28
+    ],
+    [
+     134.33,
+     -31
+    ],
+    [
+     135.05,
+     -28
+    ],
+    [
+     135.48,
+     -31
+    ],
+    [
+     135.91,
+     -28
+    ],
+    [
+     168.2,
+     -32
+    ],
+    [
+     168.68,
+     -35
+    ],
+    [
+     169.16,
+     -32
+    ],
+    [
+     169.55,
+     -35
+    ],
+    [
+     170.03,
+     -32
+    ],
+    [
+     170.51,
+     -35
+    ],
+    [
+     170.9,
+     -32
+    ],
+    [
+     171.38,
+     -35
+    ],
+    [
+     171.86,
+     -32
+    ],
+    [
+     172.25,
+     -35
+    ],
+    [
+     172.73,
+     -32
+    ],
+    [
+     173.21,
+     -35
+    ],
+    [
+     228.5,
+     -29
+    ],
+    [
+     228.73,
+     -32
+    ],
+    [
+     228.96,
+     -29
+    ],
+    [
+     229.1,
+     -32
+    ],
+    [
+     229.33,
+     -29
+    ],
+    [
+     229.56,
+     -32
+    ],
+    [
+     229.7,
+     -29
+    ],
+    [
+     229.93,
+     -32
+    ],
+    [
+     230.16,
+     -29
+    ],
+    [
+     230.3,
+     -32
+    ],
+    [
+     230.53,
+     -29
+    ],
+    [
+     230.76,
+     -32
+    ],
+    [
+     230.9,
+     -29
+    ],
+    [
+     284.7,
+     -28
+    ],
+    [
+     285.07,
+     -31
+    ],
+    [
+     285.44,
+     -28
+    ],
+    [
+     285.72,
+     -31
+    ],
+    [
+     286.09,
+     -28
+    ],
+    [
+     286.46,
+     -31
+    ],
+    [
+     286.74,
+     -28
+    ],
+    [
+     287.11,
+     -31
+    ],
+    [
+     287.48,
+     -28
+    ],
+    [
+     287.76,
+     -31
+    ],
+    [
+     288.13,
+     -28
+    ],
+    [
+     288.5,
+     -31
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-clink",
+   "what": "The lantern lands",
+   "at": [
+    [
+     137.1,
+     -24
+    ]
+   ]
+  },
+  {
+   "have": "pop",
+   "what": "A little chime: an idea, breakfast blinks, a light, a new promise",
+   "at": [
+    [
+     5.2,
+     -22
+    ],
+    [
+     97.0,
+     -24
+    ],
+    [
+     193.0,
+     -22
+    ],
+    [
+     271.5,
+     -20
+    ]
+   ]
+  },
+  {
+   "have": "amb",
+   "filter": "lowpass=f=700,lowpass=f=700,highpass=f=90",
+   "what": "A still winter night",
+   "bed": [
+    0,
+    300
+   ],
+   "level": -41
+  }
+ ],
+ "music": {
+  "file": "music",
+  "level": -17,
+  "length_ms": 300000,
+  "model_id": "eleven_music_v2_5",
+  "shape": [
+   [
+    0,
+    1
+   ],
+   [
+    6.6,
+    1
+   ],
+   [
+    7,
+    -4
+   ],
+   [
+    12,
+    -1
+   ],
+   [
+    13,
+    0
+   ],
+   [
+    198.9,
+    0
+   ],
+   [
+    199.6,
+    -8
+   ],
+   [
+    202.6,
+    -8
+   ],
+   [
+    203.4,
+    0
+   ],
+   [
+    300,
+    0
+   ]
+  ]
+ },
+ "base": "cake"
+}

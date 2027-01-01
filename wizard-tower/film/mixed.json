@@ -1,0 +1,1989 @@
+{
+ "title": "The Mixed-Up Farm",
+ "name": "the-mixed-up-farm",
+ "stage": "day",
+ "summer": true,
+ "length": 245,
+ "shots": {
+  "open": 0,
+  "hello": 9.0,
+  "wind": 17.0,
+  "spin": 22.0,
+  "mixed": 26.0,
+  "title": 29.6,
+  "cow": 33.6,
+  "a1": 39.6,
+  "a2": 43.65,
+  "a3": 47.8,
+  "a4": 52.35,
+  "a5": 56.5,
+  "cowq": 60.7,
+  "moo": 67.1,
+  "boop1": 74.7,
+  "pig": 83.3,
+  "b1": 89.3,
+  "b2": 93.3,
+  "b3": 97.1,
+  "b4": 100.7,
+  "b5": 104.85,
+  "pigq": 109.15,
+  "oink": 119.15,
+  "boop2": 125.75,
+  "dog": 133.15,
+  "c1": 138.95,
+  "c2": 142.9,
+  "c3": 146.7,
+  "c4": 150.3,
+  "c5": 154.45,
+  "dogq": 158.75,
+  "woof": 166.65,
+  "boop3": 173.05,
+  "own": 181.65,
+  "d1": 186.05,
+  "d2": 189.95,
+  "d3": 193.8,
+  "d4": 198.4,
+  "d5": 202.6,
+  "back": 208.2,
+  "spin2": 212.6,
+  "crow": 216.2,
+  "rooster": 222.8,
+  "know": 226.8,
+  "boop4": 230.2,
+  "right": 233.8,
+  "end": 238.2
+ },
+ "story": "Every morning Bram says good morning to the farm, and the farm says good morning to Bram. But today a cheeky little wind whirls by, spins everybody round and mixes up all their voices. The cow says quack, the duckling says moo, the pig says baa and the dog says meow. Bram sings about it, and the children know better.",
+ "twist": "Nose to nose, and boop: that is how a voice finds its way home. Then the wind comes back, and it is Bram who crows, and the rooster who speaks like Bram.",
+ "voices": {
+  "narrator": {
+   "name": "George",
+   "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+   "model_id": "eleven_v4",
+   "stability": 0.5,
+   "similarity_boost": 0.75,
+   "file": "narrator"
+  },
+  "bram": {
+   "name": "Fjalar, a gruff Scottish dwarf, voice ID `TLS15X9bCEDl1vGoUK57`",
+   "model_id": "eleven_v4",
+   "stability": 0.4,
+   "similarity_boost": 0.75,
+   "file": "bram"
+  }
+ },
+ "lines": [
+  {
+   "id": "01",
+   "who": "narrator",
+   "at": 2.9,
+   "until": 8.79,
+   "say": "Every morning, Bram says good morning to the farm. And the farm says good morning to Bram.",
+   "tts": "Every morning, Bram says good morning to the farm. And the farm says good morning to Bram.",
+   "show": []
+  },
+  {
+   "id": "02",
+   "who": "bram",
+   "at": 9.4,
+   "until": 11.44,
+   "say": "Good morning, everybody!",
+   "tts": "Good morning, everybody!",
+   "show": [],
+   "spans": [
+    [
+     9.4,
+     11.14
+    ]
+   ]
+  },
+  {
+   "id": "03",
+   "who": "narrator",
+   "at": 17.4,
+   "until": 21.77,
+   "say": "But today... a cheeky little wind came whirling by.",
+   "tts": "But today... a cheeky little wind came whirling by.",
+   "show": []
+  },
+  {
+   "id": "04",
+   "who": "narrator",
+   "at": 22.4,
+   "until": 25.75,
+   "say": "It spun them round, and round, and round!",
+   "tts": "It spun them round, and round, and round!",
+   "show": []
+  },
+  {
+   "id": "05",
+   "who": "narrator",
+   "at": 26.5,
+   "until": 29.33,
+   "say": "And it mixed up all their voices!",
+   "tts": "And it mixed up all their voices!",
+   "show": []
+  },
+  {
+   "id": "06",
+   "who": "bram",
+   "at": 34.1,
+   "until": 35.57,
+   "say": "Good morning, Buttercup!",
+   "tts": "Good morning, Buttercup!",
+   "show": [],
+   "spans": [
+    [
+     34.1,
+     35.27
+    ]
+   ]
+  },
+  {
+   "id": "07",
+   "who": "bram",
+   "at": 37.8,
+   "until": 38.75,
+   "say": "Quack?!",
+   "tts": "Quack?!",
+   "show": [],
+   "spans": [
+    [
+     37.8,
+     38.45
+    ]
+   ]
+  },
+  {
+   "id": "08",
+   "who": "narrator",
+   "at": 61.0,
+   "until": 64.2,
+   "say": "Oh no! Cows don't say quack! What does a cow say?",
+   "tts": "Oh no! Cows don't say quack! What does a cow say?",
+   "show": []
+  },
+  {
+   "id": "09",
+   "who": "narrator",
+   "at": 65.6,
+   "until": 67.02,
+   "say": "Yes! Moo!",
+   "tts": "Yes! Moo!",
+   "show": []
+  },
+  {
+   "id": "10",
+   "who": "narrator",
+   "at": 67.4,
+   "until": 69.5,
+   "say": "So, who has the cow's moo?",
+   "tts": "So, who has the cow's moo?",
+   "show": []
+  },
+  {
+   "id": "11",
+   "who": "narrator",
+   "at": 72.0,
+   "until": 74.56,
+   "say": "It's the littlest duckling!",
+   "tts": "It's the littlest duckling!",
+   "show": []
+  },
+  {
+   "id": "12",
+   "who": "bram",
+   "at": 75.1,
+   "until": 78.89,
+   "say": "I know! Nose to nose... and boop!",
+   "tts": "I know! Nose to nose... and boop!",
+   "show": [],
+   "spans": [
+    [
+     75.1,
+     75.65
+    ],
+    [
+     75.85,
+     77.12
+    ],
+    [
+     77.6,
+     78.09
+    ],
+    [
+     78.28,
+     78.59
+    ]
+   ]
+  },
+  {
+   "id": "13",
+   "who": "bram",
+   "at": 83.8,
+   "until": 85.19,
+   "say": "Good morning, pig!",
+   "tts": "Good morning, pig!",
+   "show": [],
+   "spans": [
+    [
+     83.8,
+     84.89
+    ]
+   ]
+  },
+  {
+   "id": "14",
+   "who": "bram",
+   "at": 87.5,
+   "until": 88.46,
+   "say": "Baa?!",
+   "tts": "Baa?!",
+   "show": [],
+   "spans": [
+    [
+     87.5,
+     88.16
+    ]
+   ]
+  },
+  {
+   "id": "15",
+   "who": "narrator",
+   "at": 109.45,
+   "until": 116.46,
+   "say": "Oh dear. Pigs don't say baa! What does a pig say?",
+   "tts": "Oh dear. Pigs don't say baa! What does a pig say?",
+   "show": []
+  },
+  {
+   "id": "16",
+   "who": "narrator",
+   "at": 117.45,
+   "until": 119.12,
+   "say": "Yes! Oink!",
+   "tts": "Yes! Oink!",
+   "show": []
+  },
+  {
+   "id": "17",
+   "who": "narrator",
+   "at": 119.45,
+   "until": 121.48,
+   "say": "And who has the pig's oink?",
+   "tts": "And who has the pig's oink?",
+   "show": []
+  },
+  {
+   "id": "18",
+   "who": "narrator",
+   "at": 123.95,
+   "until": 125.51,
+   "say": "It's the sheep!",
+   "tts": "It's the sheep!",
+   "show": []
+  },
+  {
+   "id": "19",
+   "who": "bram",
+   "at": 126.15,
+   "until": 128.96,
+   "say": "Nose to nose... and boop!",
+   "tts": "Nose to nose... and boop!",
+   "show": [],
+   "spans": [
+    [
+     126.15,
+     127.31
+    ],
+    [
+     127.77,
+     128.21
+    ],
+    [
+     128.39,
+     128.66
+    ]
+   ]
+  },
+  {
+   "id": "20",
+   "who": "bram",
+   "at": 133.65,
+   "until": 135.04,
+   "say": "Good morning, dog!",
+   "tts": "Good morning, dog!",
+   "show": [],
+   "spans": [
+    [
+     133.65,
+     134.74
+    ]
+   ]
+  },
+  {
+   "id": "21",
+   "who": "bram",
+   "at": 137.15,
+   "until": 138.19,
+   "say": "Meow?!",
+   "tts": "Meow?!",
+   "show": [],
+   "spans": [
+    [
+     137.15,
+     137.89
+    ]
+   ]
+  },
+  {
+   "id": "22",
+   "who": "narrator",
+   "at": 159.05,
+   "until": 163.96,
+   "say": "Oh, no, no, no. Dogs don't say meow! What does a dog say?",
+   "tts": "Oh, no, no, no. Dogs don't say meow! What does a dog say?",
+   "show": []
+  },
+  {
+   "id": "23",
+   "who": "narrator",
+   "at": 164.95,
+   "until": 166.61,
+   "say": "Yes! Woof!",
+   "tts": "Yes! Woof!",
+   "show": []
+  },
+  {
+   "id": "24",
+   "who": "narrator",
+   "at": 166.95,
+   "until": 169.01,
+   "say": "And who has the dog's woof?",
+   "tts": "And who has the dog's woof?",
+   "show": []
+  },
+  {
+   "id": "25",
+   "who": "narrator",
+   "at": 171.25,
+   "until": 172.83,
+   "say": "It's the cat!",
+   "tts": "It's the cat!",
+   "show": []
+  },
+  {
+   "id": "26",
+   "who": "narrator",
+   "at": 173.45,
+   "until": 176.09,
+   "say": "Nose to nose... and...",
+   "tts": "Nose to nose... and...",
+   "show": []
+  },
+  {
+   "id": "27",
+   "who": "narrator",
+   "at": 176.95,
+   "until": 177.51,
+   "say": "Boop!",
+   "tts": "Boop!",
+   "show": []
+  },
+  {
+   "id": "28",
+   "who": "narrator",
+   "at": 182.15,
+   "until": 185.71,
+   "say": "And now, everybody had their very own voice again.",
+   "tts": "And now, everybody had their very own voice again.",
+   "show": []
+  },
+  {
+   "id": "29",
+   "who": "narrator",
+   "at": 208.8,
+   "until": 211.77,
+   "say": "But the cheeky little wind... came back.",
+   "tts": "But the cheeky little wind... came back.",
+   "show": []
+  },
+  {
+   "id": "30",
+   "who": "narrator",
+   "at": 216.6,
+   "until": 218.53,
+   "say": "Bram? Are you all right?",
+   "tts": "Bram? Are you all right?",
+   "show": []
+  },
+  {
+   "id": "31",
+   "who": "bram",
+   "at": 223.4,
+   "until": 225.85,
+   "say": "Oh no! That's my voice!",
+   "tts": "Oh no! That's my voice!",
+   "show": [],
+   "spans": []
+  },
+  {
+   "id": "32",
+   "who": "narrator",
+   "at": 227.2,
+   "until": 229.81,
+   "say": "Oh, Bram! You know what to do!",
+   "tts": "Oh, Bram! You know what to do!",
+   "show": []
+  },
+  {
+   "id": "33",
+   "who": "bram",
+   "at": 234.2,
+   "until": 235.87,
+   "say": "Good morning, everybody!",
+   "tts": "Good morning, everybody!",
+   "show": [],
+   "spans": [
+    [
+     234.2,
+     235.57
+    ]
+   ]
+  },
+  {
+   "id": "34",
+   "who": "narrator",
+   "at": 239.0,
+   "until": 242.26,
+   "say": "Good morning, farm. And good morning, you!",
+   "tts": "Good morning, farm. And good morning, you!",
+   "show": []
+  }
+ ],
+ "sung": [
+  [
+   39.77,
+   40.11,
+   "old"
+  ],
+  [
+   40.19,
+   40.59,
+   "bram"
+  ],
+  [
+   40.63,
+   40.71,
+   "he"
+  ],
+  [
+   40.77,
+   40.99,
+   "had"
+  ],
+  [
+   41.03,
+   41.09,
+   "a"
+  ],
+  [
+   41.23,
+   41.75,
+   "farm"
+  ],
+  [
+   41.85,
+   42.04,
+   "eieio"
+  ],
+  [
+   42.09,
+   42.27,
+   "eieio"
+  ],
+  [
+   42.32,
+   42.51,
+   "eieio"
+  ],
+  [
+   42.56,
+   42.75,
+   "eieio"
+  ],
+  [
+   42.79,
+   42.98,
+   "eieio"
+  ],
+  [
+   43.69,
+   43.83,
+   "and"
+  ],
+  [
+   43.91,
+   44.05,
+   "on"
+  ],
+  [
+   44.11,
+   44.27,
+   "that"
+  ],
+  [
+   44.35,
+   44.63,
+   "farm"
+  ],
+  [
+   44.69,
+   44.83,
+   "he"
+  ],
+  [
+   44.91,
+   45.15,
+   "had"
+  ],
+  [
+   45.21,
+   45.27,
+   "a"
+  ],
+  [
+   45.39,
+   45.85,
+   "cow"
+  ],
+  [
+   46.01,
+   46.21,
+   "eieio"
+  ],
+  [
+   46.26,
+   46.46,
+   "eieio"
+  ],
+  [
+   46.51,
+   46.72,
+   "eieio"
+  ],
+  [
+   46.77,
+   46.97,
+   "eieio"
+  ],
+  [
+   47.02,
+   47.22,
+   "eieio"
+  ],
+  [
+   47.49,
+   47.73,
+   "with"
+  ],
+  [
+   47.77,
+   47.85,
+   "a"
+  ],
+  [
+   47.97,
+   48.33,
+   "quack"
+  ],
+  [
+   48.53,
+   48.95,
+   "quack"
+  ],
+  [
+   49.05,
+   49.53,
+   "here"
+  ],
+  [
+   49.59,
+   49.79,
+   "and"
+  ],
+  [
+   49.83,
+   49.91,
+   "a"
+  ],
+  [
+   50.01,
+   50.37,
+   "quack"
+  ],
+  [
+   50.53,
+   50.97,
+   "quack"
+  ],
+  [
+   51.07,
+   51.55,
+   "there"
+  ],
+  [
+   52.11,
+   52.37,
+   "here"
+  ],
+  [
+   52.43,
+   52.49,
+   "a"
+  ],
+  [
+   52.61,
+   52.97,
+   "quack"
+  ],
+  [
+   53.17,
+   53.41,
+   "there"
+  ],
+  [
+   53.45,
+   53.55,
+   "a"
+  ],
+  [
+   53.63,
+   53.97,
+   "quack"
+  ],
+  [
+   54.27,
+   54.99,
+   "everywhere"
+  ],
+  [
+   55.05,
+   55.13,
+   "a"
+  ],
+  [
+   55.21,
+   55.53,
+   "quack"
+  ],
+  [
+   55.71,
+   56.05,
+   "quack"
+  ],
+  [
+   56.31,
+   56.67,
+   "old"
+  ],
+  [
+   56.75,
+   57.11,
+   "bram"
+  ],
+  [
+   57.21,
+   57.29,
+   "he"
+  ],
+  [
+   57.35,
+   57.57,
+   "had"
+  ],
+  [
+   57.63,
+   57.71,
+   "a"
+  ],
+  [
+   57.83,
+   58.31,
+   "farm"
+  ],
+  [
+   58.41,
+   58.6,
+   "eieio"
+  ],
+  [
+   58.65,
+   58.83,
+   "eieio"
+  ],
+  [
+   58.88,
+   59.07,
+   "eieio"
+  ],
+  [
+   59.12,
+   59.31,
+   "eieio"
+  ],
+  [
+   59.35,
+   59.54,
+   "eieio"
+  ],
+  [
+   59.89,
+   60.11,
+   "no"
+  ],
+  [
+   89.49,
+   89.85,
+   "old"
+  ],
+  [
+   89.93,
+   90.33,
+   "bram"
+  ],
+  [
+   90.39,
+   90.47,
+   "he"
+  ],
+  [
+   90.53,
+   90.73,
+   "had"
+  ],
+  [
+   90.79,
+   90.87,
+   "a"
+  ],
+  [
+   90.99,
+   91.45,
+   "farm"
+  ],
+  [
+   91.59,
+   91.78,
+   "eieio"
+  ],
+  [
+   91.83,
+   92.01,
+   "eieio"
+  ],
+  [
+   92.06,
+   92.25,
+   "eieio"
+  ],
+  [
+   92.3,
+   92.49,
+   "eieio"
+  ],
+  [
+   92.53,
+   92.72,
+   "eieio"
+  ],
+  [
+   93.43,
+   93.57,
+   "and"
+  ],
+  [
+   93.65,
+   93.77,
+   "on"
+  ],
+  [
+   93.83,
+   93.99,
+   "that"
+  ],
+  [
+   94.09,
+   94.33,
+   "farm"
+  ],
+  [
+   94.41,
+   94.57,
+   "he"
+  ],
+  [
+   94.65,
+   94.87,
+   "had"
+  ],
+  [
+   94.93,
+   94.97,
+   "a"
+  ],
+  [
+   95.11,
+   95.37,
+   "pig"
+  ],
+  [
+   95.73,
+   95.92,
+   "eieio"
+  ],
+  [
+   95.97,
+   96.16,
+   "eieio"
+  ],
+  [
+   96.21,
+   96.4,
+   "eieio"
+  ],
+  [
+   96.45,
+   96.64,
+   "eieio"
+  ],
+  [
+   96.69,
+   96.88,
+   "eieio"
+  ],
+  [
+   97.25,
+   97.47,
+   "with"
+  ],
+  [
+   97.53,
+   97.61,
+   "a"
+  ],
+  [
+   97.77,
+   98.13,
+   "oink"
+  ],
+  [
+   98.27,
+   98.69,
+   "oink"
+  ],
+  [
+   98.79,
+   99.27,
+   "here"
+  ],
+  [
+   99.33,
+   99.71,
+   "and"
+  ],
+  [
+   99.71,
+   99.73,
+   "a"
+  ],
+  [
+   99.83,
+   100.25,
+   "oink"
+  ],
+  [
+   100.35,
+   100.55,
+   "there"
+  ],
+  [
+   100.87,
+   101.09,
+   "here"
+  ],
+  [
+   101.17,
+   101.21,
+   "a"
+  ],
+  [
+   101.39,
+   101.71,
+   "oink"
+  ],
+  [
+   101.89,
+   102.11,
+   "there"
+  ],
+  [
+   102.21,
+   102.23,
+   "a"
+  ],
+  [
+   102.43,
+   102.69,
+   "oink"
+  ],
+  [
+   102.99,
+   103.69,
+   "everywhere"
+  ],
+  [
+   103.73,
+   103.85,
+   "a"
+  ],
+  [
+   103.97,
+   104.25,
+   "oink"
+  ],
+  [
+   104.49,
+   104.75,
+   "oink"
+  ],
+  [
+   105.03,
+   105.37,
+   "old"
+  ],
+  [
+   105.45,
+   105.85,
+   "bram"
+  ],
+  [
+   105.91,
+   105.99,
+   "he"
+  ],
+  [
+   106.05,
+   106.25,
+   "had"
+  ],
+  [
+   106.31,
+   106.39,
+   "a"
+  ],
+  [
+   106.51,
+   106.85,
+   "farm"
+  ],
+  [
+   107.15,
+   107.34,
+   "eieio"
+  ],
+  [
+   107.38,
+   107.57,
+   "eieio"
+  ],
+  [
+   107.61,
+   107.8,
+   "eieio"
+  ],
+  [
+   107.85,
+   108.03,
+   "eieio"
+  ],
+  [
+   108.08,
+   108.26,
+   "eieio"
+  ],
+  [
+   108.61,
+   108.81,
+   "no"
+  ],
+  [
+   139.15,
+   139.51,
+   "old"
+  ],
+  [
+   139.57,
+   139.97,
+   "bram"
+  ],
+  [
+   140.01,
+   140.09,
+   "he"
+  ],
+  [
+   140.15,
+   140.37,
+   "had"
+  ],
+  [
+   140.43,
+   140.51,
+   "a"
+  ],
+  [
+   140.63,
+   141.11,
+   "farm"
+  ],
+  [
+   141.25,
+   141.44,
+   "eieio"
+  ],
+  [
+   141.48,
+   141.67,
+   "eieio"
+  ],
+  [
+   141.71,
+   141.9,
+   "eieio"
+  ],
+  [
+   141.95,
+   142.13,
+   "eieio"
+  ],
+  [
+   142.18,
+   142.36,
+   "eieio"
+  ],
+  [
+   143.07,
+   143.19,
+   "and"
+  ],
+  [
+   143.27,
+   143.41,
+   "on"
+  ],
+  [
+   143.47,
+   143.63,
+   "that"
+  ],
+  [
+   143.73,
+   143.97,
+   "farm"
+  ],
+  [
+   144.05,
+   144.21,
+   "he"
+  ],
+  [
+   144.29,
+   144.51,
+   "had"
+  ],
+  [
+   144.57,
+   144.61,
+   "a"
+  ],
+  [
+   144.77,
+   145.07,
+   "dog"
+  ],
+  [
+   145.37,
+   145.56,
+   "eieio"
+  ],
+  [
+   145.61,
+   145.79,
+   "eieio"
+  ],
+  [
+   145.84,
+   146.03,
+   "eieio"
+  ],
+  [
+   146.08,
+   146.27,
+   "eieio"
+  ],
+  [
+   146.31,
+   146.5,
+   "eieio"
+  ],
+  [
+   146.89,
+   147.11,
+   "with"
+  ],
+  [
+   147.17,
+   147.29,
+   "a"
+  ],
+  [
+   147.37,
+   147.61,
+   "meow"
+  ],
+  [
+   147.89,
+   148.11,
+   "meow"
+  ],
+  [
+   148.41,
+   148.89,
+   "here"
+  ],
+  [
+   148.99,
+   149.19,
+   "and"
+  ],
+  [
+   149.25,
+   149.35,
+   "a"
+  ],
+  [
+   149.45,
+   149.89,
+   "meow"
+  ],
+  [
+   149.99,
+   150.27,
+   "there"
+  ],
+  [
+   150.49,
+   150.71,
+   "here"
+  ],
+  [
+   150.79,
+   150.87,
+   "a"
+  ],
+  [
+   151.01,
+   151.33,
+   "meow"
+  ],
+  [
+   151.53,
+   151.77,
+   "there"
+  ],
+  [
+   151.85,
+   151.91,
+   "a"
+  ],
+  [
+   152.03,
+   152.35,
+   "meow"
+  ],
+  [
+   152.63,
+   153.33,
+   "everywhere"
+  ],
+  [
+   153.41,
+   153.45,
+   "a"
+  ],
+  [
+   153.59,
+   153.89,
+   "meow"
+  ],
+  [
+   154.11,
+   154.31,
+   "meow"
+  ],
+  [
+   154.65,
+   155.03,
+   "old"
+  ],
+  [
+   155.09,
+   155.43,
+   "bram"
+  ],
+  [
+   155.53,
+   155.61,
+   "he"
+  ],
+  [
+   155.67,
+   155.89,
+   "had"
+  ],
+  [
+   155.95,
+   156.03,
+   "a"
+  ],
+  [
+   156.15,
+   156.51,
+   "farm"
+  ],
+  [
+   156.77,
+   156.96,
+   "eieio"
+  ],
+  [
+   157.0,
+   157.19,
+   "eieio"
+  ],
+  [
+   157.23,
+   157.42,
+   "eieio"
+  ],
+  [
+   157.47,
+   157.65,
+   "eieio"
+  ],
+  [
+   157.7,
+   157.88,
+   "eieio"
+  ],
+  [
+   158.25,
+   158.45,
+   "no"
+  ],
+  [
+   186.23,
+   186.57,
+   "old"
+  ],
+  [
+   186.67,
+   187.03,
+   "bram"
+  ],
+  [
+   187.09,
+   187.17,
+   "he"
+  ],
+  [
+   187.25,
+   187.45,
+   "had"
+  ],
+  [
+   187.49,
+   187.61,
+   "a"
+  ],
+  [
+   187.73,
+   188.11,
+   "farm"
+  ],
+  [
+   188.33,
+   188.52,
+   "eieio"
+  ],
+  [
+   188.57,
+   188.75,
+   "eieio"
+  ],
+  [
+   188.8,
+   188.99,
+   "eieio"
+  ],
+  [
+   189.04,
+   189.23,
+   "eieio"
+  ],
+  [
+   189.27,
+   189.46,
+   "eieio"
+  ],
+  [
+   190.15,
+   190.25,
+   "and"
+  ],
+  [
+   190.33,
+   190.51,
+   "now"
+  ],
+  [
+   190.55,
+   190.67,
+   "they"
+  ],
+  [
+   190.79,
+   191.01,
+   "sing"
+  ],
+  [
+   191.07,
+   191.27,
+   "the"
+  ],
+  [
+   191.35,
+   191.55,
+   "way"
+  ],
+  [
+   191.61,
+   191.75,
+   "they"
+  ],
+  [
+   191.83,
+   192.11,
+   "should"
+  ],
+  [
+   192.45,
+   192.64,
+   "eieio"
+  ],
+  [
+   192.69,
+   192.88,
+   "eieio"
+  ],
+  [
+   192.93,
+   193.12,
+   "eieio"
+  ],
+  [
+   193.17,
+   193.36,
+   "eieio"
+  ],
+  [
+   193.41,
+   193.6,
+   "eieio"
+  ],
+  [
+   193.99,
+   194.21,
+   "with"
+  ],
+  [
+   194.27,
+   194.35,
+   "a"
+  ],
+  [
+   194.47,
+   194.67,
+   "moo"
+  ],
+  [
+   194.99,
+   195.19,
+   "moo"
+  ],
+  [
+   195.51,
+   195.99,
+   "here"
+  ],
+  [
+   196.09,
+   196.29,
+   "and"
+  ],
+  [
+   196.35,
+   196.41,
+   "a"
+  ],
+  [
+   196.49,
+   196.89,
+   "quack"
+  ],
+  [
+   196.99,
+   197.49,
+   "quack"
+  ],
+  [
+   197.55,
+   197.91,
+   "there"
+  ],
+  [
+   198.59,
+   198.85,
+   "here"
+  ],
+  [
+   198.93,
+   199.03,
+   "a"
+  ],
+  [
+   199.17,
+   199.35,
+   "oink"
+  ],
+  [
+   199.65,
+   199.87,
+   "there"
+  ],
+  [
+   199.93,
+   199.99,
+   "a"
+  ],
+  [
+   200.13,
+   200.57,
+   "meow"
+  ],
+  [
+   200.67,
+   200.91,
+   "woof"
+  ],
+  [
+   200.95,
+   201.11,
+   "and"
+  ],
+  [
+   201.19,
+   201.69,
+   "meow"
+  ],
+  [
+   201.81,
+   202.45,
+   "everywhere"
+  ],
+  [
+   202.79,
+   202.97,
+   "old"
+  ],
+  [
+   203.23,
+   203.59,
+   "bram"
+  ],
+  [
+   203.67,
+   203.73,
+   "he"
+  ],
+  [
+   203.81,
+   204.01,
+   "had"
+  ],
+  [
+   204.07,
+   204.17,
+   "a"
+  ],
+  [
+   204.29,
+   204.65,
+   "farm"
+  ],
+  [
+   204.87,
+   205.08,
+   "eieio"
+  ],
+  [
+   205.13,
+   205.34,
+   "eieio"
+  ],
+  [
+   205.39,
+   205.6,
+   "eieio"
+  ],
+  [
+   205.65,
+   205.86,
+   "eieio"
+  ],
+  [
+   205.91,
+   206.12,
+   "eieio"
+  ]
+ ],
+ "effects": [
+  {
+   "have": "snowman/fx-lamb",
+   "what": "A real baa, softly under the sung ones",
+   "at": [
+    [
+     97.72,
+     -25,
+     0.84,
+     1.32
+    ],
+    [
+     98.22,
+     -25,
+     0.84,
+     1.32
+    ],
+    [
+     99.78,
+     -25,
+     0.84,
+     1.32
+    ],
+    [
+     101.34,
+     -25,
+     0.84,
+     1.32
+    ],
+    [
+     102.38,
+     -25,
+     0.84,
+     1.32
+    ],
+    [
+     103.92,
+     -25,
+     0.84,
+     1.32
+    ],
+    [
+     104.44,
+     -25,
+     0.84,
+     1.32
+    ]
+   ]
+  },
+  {
+   "have": "mixed/fx-crow",
+   "what": "The rooster; Bram, who crows; the rooster with his own voice again",
+   "at": [
+    [
+     0,
+     -14,
+     0.0,
+     2.75
+    ],
+    [
+     218.78,
+     -12,
+     0.0,
+     2.75
+    ],
+    [
+     235.4,
+     -20,
+     0.0,
+     2.75
+    ]
+   ]
+  },
+  {
+   "have": "kite/fx-moo",
+   "what": "Good morning from the cow; the duckling with the voice of the cow; the cow has it back; together",
+   "at": [
+    [
+     11.25,
+     -13,
+     0.55,
+     2.15
+    ],
+    [
+     69.7,
+     -9,
+     0.55,
+     2.15
+    ],
+    [
+     79.55,
+     -13,
+     0.55,
+     2.15
+    ],
+    [
+     235.7,
+     -18,
+     0.55,
+     2.15
+    ]
+   ]
+  },
+  {
+   "have": "mixed/fx-quack",
+   "what": "The cow says quack; the duckling has it back",
+   "at": [
+    [
+     35.65,
+     -13,
+     1.05,
+     1.95
+    ],
+    [
+     81.35,
+     -16,
+     1.05,
+     1.95
+    ],
+    [
+     236.25,
+     -20,
+     1.05,
+     1.95
+    ]
+   ]
+  },
+  {
+   "have": "kite/fx-peep",
+   "what": "The duckling",
+   "at": [
+    [
+     12.7,
+     -19,
+     0.25,
+     0.85
+    ],
+    [
+     13.15,
+     -19,
+     0.25,
+     0.85
+    ],
+    [
+     22.85,
+     -24,
+     0.25,
+     0.85
+    ]
+   ]
+  },
+  {
+   "have": "mixed/fx-oink",
+   "what": "The pig; the sheep with the voice of the pig",
+   "at": [
+    [
+     13.7,
+     -15,
+     0.3,
+     1.15
+    ],
+    [
+     121.45,
+     -13,
+     0.3,
+     1.15
+    ],
+    [
+     122.3,
+     -13,
+     1.3,
+     2.2
+    ],
+    [
+     129.6,
+     -15,
+     0.3,
+     1.15
+    ],
+    [
+     236.1,
+     -20,
+     0.3,
+     1.15
+    ]
+   ]
+  },
+  {
+   "have": "mixed/fx-baa",
+   "what": "The sheep; the pig with the voice of the sheep",
+   "at": [
+    [
+     14.3,
+     -17,
+     0.24,
+     2.1
+    ],
+    [
+     85.2,
+     -13,
+     0.24,
+     2.1
+    ],
+    [
+     131.0,
+     -15,
+     0.24,
+     2.1
+    ],
+    [
+     236.25,
+     -21,
+     0.24,
+     2.1
+    ]
+   ]
+  },
+  {
+   "have": "kite/fx-bark",
+   "what": "The dog; the cat with the voice of the dog",
+   "at": [
+    [
+     15.15,
+     -15,
+     0.12,
+     0.5
+    ],
+    [
+     15.47,
+     -15,
+     0.12,
+     0.5
+    ],
+    [
+     169.05,
+     -12,
+     0.12,
+     0.5
+    ],
+    [
+     170.1,
+     -12,
+     0.12,
+     0.5
+    ],
+    [
+     177.95,
+     -15,
+     0.12,
+     0.5
+    ],
+    [
+     178.6,
+     -15,
+     0.12,
+     0.5
+    ],
+    [
+     236.45,
+     -20,
+     0.12,
+     0.5
+    ],
+    [
+     236.8,
+     -20,
+     0.12,
+     0.5
+    ]
+   ]
+  },
+  {
+   "have": "mixed/fx-meow",
+   "what": "The cat; the dog with the voice of the cat",
+   "at": [
+    [
+     15.8,
+     -17,
+     0.66,
+     1.4
+    ],
+    [
+     135.2,
+     -13,
+     0.66,
+     1.4
+    ],
+    [
+     179.5,
+     -15,
+     0.66,
+     1.4
+    ],
+    [
+     236.75,
+     -21,
+     0.66,
+     1.4
+    ]
+   ]
+  },
+  {
+   "have": "mixed/fx-whirl",
+   "what": "The cheeky little wind",
+   "at": [
+    [
+     17.0,
+     -19
+    ],
+    [
+     22.0,
+     -20
+    ],
+    [
+     29.6,
+     -24
+    ],
+    [
+     209.0,
+     -23
+    ],
+    [
+     212.3,
+     -15
+    ],
+    [
+     241.8,
+     -26
+    ]
+   ]
+  },
+  {
+   "have": "mixed/narrator",
+   "what": "Boop, for Bram and the rooster",
+   "at": [
+    [
+     231.48,
+     -12,
+     58.88,
+     59.4
+    ]
+   ]
+  },
+  {
+   "have": "pop",
+   "what": "Boop",
+   "at": [
+    [
+     78.26,
+     -17
+    ],
+    [
+     128.37,
+     -17
+    ],
+    [
+     176.93,
+     -17
+    ],
+    [
+     231.53,
+     -17
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-magic",
+   "what": "The voices find their way home",
+   "at": [
+    [
+     78.28,
+     -23
+    ],
+    [
+     128.39,
+     -23
+    ],
+    [
+     176.95,
+     -23
+    ],
+    [
+     231.55,
+     -23
+    ]
+   ]
+  },
+  {
+   "have": "crash/fx-flump",
+   "what": "He lands, a little giddy",
+   "at": [
+    [
+     26.0,
+     -26
+    ],
+    [
+     216.2,
+     -26
+    ]
+   ]
+  }
+ ],
+ "music": {
+  "file": "music",
+  "level": -17,
+  "length_ms": 245000,
+  "model_id": "eleven_music_v2_5",
+  "shape": [
+   [
+    0,
+    0
+   ],
+   [
+    245,
+    0
+   ]
+  ]
+ }
+}
